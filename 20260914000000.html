@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="重复的去练习，重复多了就是积累，积累多了就是经验，经验多了就是应变！  排障别慌，先建立一个排查框架很多人遇到线上故障第一反应就是 top 一把看看，发现 load 高就开始查 CPU，结果查了半天发现 CPU 其实没啥问题，真正的瓶颈在 IO。 我现在养成的习惯是按一个固定的顺序走： 整体负载 → 瓶颈类型（CPU&#x2F;内存&#x2F;磁盘&#x2F;网络）→ 定位进程 → 分析根因 →">
+<meta property="og:type" content="article">
+<meta property="og:title" content="线上服务器突然变慢，我花了2小时才定位到一个定时任务——聊聊Linux系统排障那些事">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20260914000000.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="重复的去练习，重复多了就是积累，积累多了就是经验，经验多了就是应变！  排障别慌，先建立一个排查框架很多人遇到线上故障第一反应就是 top 一把看看，发现 load 高就开始查 CPU，结果查了半天发现 CPU 其实没啥问题，真正的瓶颈在 IO。 我现在养成的习惯是按一个固定的顺序走： 整体负载 → 瓶颈类型（CPU&#x2F;内存&#x2F;磁盘&#x2F;网络）→ 定位进程 → 分析根因 →">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-09-13T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-09-14T04:07:23.210Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="Java、Linux、Docker、Node">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20260914000000.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>线上服务器突然变慢，我花了2小时才定位到一个定时任务——聊聊Linux系统排障那些事 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20260914000000.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          线上服务器突然变慢，我花了2小时才定位到一个定时任务——聊聊Linux系统排障那些事
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-09-14 00:00:00 / 修改时间：12:07:23" itemprop="dateCreated datePublished" datetime="2026-09-14T00:00:00+08:00">2026-09-14</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p><strong>重复的去练习，重复多了就是积累，积累多了就是经验，经验多了就是应变！</strong></p>
+</blockquote>
+<h2 id="排障别慌，先建立一个排查框架"><a href="#排障别慌，先建立一个排查框架" class="headerlink" title="排障别慌，先建立一个排查框架"></a>排障别慌，先建立一个排查框架</h2><p>很多人遇到线上故障第一反应就是 top 一把看看，发现 load 高就开始查 CPU，结果查了半天发现 CPU 其实没啥问题，真正的瓶颈在 IO。</p>
+<p>我现在养成的习惯是按一个固定的顺序走：</p>
+<p><strong>整体负载 → 瓶颈类型（CPU&#x2F;内存&#x2F;磁盘&#x2F;网络）→ 定位进程 → 分析根因 → 解决问题</strong></p>
+<p>从宏观到微观，从现象到本质。听起来像废话，但真出事的时候脑子容易乱，有个框架不至于跑偏。</p>
+<h2 id="第一步：uptime-看负载，top-看全貌"><a href="#第一步：uptime-看负载，top-看全貌" class="headerlink" title="第一步：uptime 看负载，top 看全貌"></a>第一步：uptime 看负载，top 看全貌</h2><p>上来先敲一个 uptime：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ uptime</span><br><span class="line">15:32:10 up 67 days, 4:21, 3 users, load average: 23.45, 18.72, 12.36</span><br></pre></td></tr></table></figure>
+
+<p>load average 三个数字分别是 1 分钟、5 分钟、15 分钟的平均负载。怎么判断高不高？跟 CPU 核心数比：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ nproc</span><br><span class="line">4</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>load &lt; 核心数：正常</li>
+<li>load ≈ 核心数 × 2：比较忙了</li>
+<li>load &gt; 核心数 × 2：过载，需要排查</li>
+</ul>
+<p>我这台 4 核的机器 load 到了 23，明显过载。但 load 高不代表 CPU 高——load 衡量的是「等待运行的任务队列长度」，IO 等待的进程也会把 load 拉上去。</p>
+<p>接下来 top 看一眼全貌：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">$ top</span><br><span class="line">top - 15:32:15 up 67 days, 4:21, 3 users, load average: 23.45, 18.72, 12.36</span><br><span class="line">Tasks: 218 total,   2 running, 216 sleeping,   0 stopped,   0 zombie</span><br><span class="line">%Cpu(s):  12.3 us,  5.6 sy,  0.0 ni, 38.2 id, 42.8 wa,  0.0 hi,  1.1 si,  0.0 st</span><br><span class="line">MiB Mem :   7821.3 total,    312.5 free,   5843.2 used,   1665.6 buff/cache</span><br><span class="line">MiB Swap:   2048.0 total,   1536.0 free,    512.0 used.   1423.4 avail Mem</span><br></pre></td></tr></table></figure>
+
+<p>重点关注 <code>%Cpu(s)</code> 这一行：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>异常阈值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>us</td>
+<td>用户态 CPU</td>
+<td>&gt;70% 有 CPU 密集型任务</td>
+</tr>
+<tr>
+<td>sy</td>
+<td>内核态 CPU</td>
+<td>&gt;30% 大量系统调用</td>
+</tr>
+<tr>
+<td>wa</td>
+<td>IO 等待</td>
+<td>&gt;20% 磁盘 IO 有瓶颈</td>
+</tr>
+<tr>
+<td>id</td>
+<td>空闲</td>
+<td>越低越忙</td>
+</tr>
+<tr>
+<td>st</td>
+<td>被虚拟化偷走的</td>
+<td>&gt;10% 宿主机超卖</td>
+</tr>
+</tbody></table>
+<p>我那次的情况，wa 高达 42.8%，id 还有 38%，us 才 12%。典型的 IO 瓶颈，不是 CPU 的问题。但我一开始没注意 wa 这个指标，盯着 us 看了半天，浪费了不少时间。</p>
+<p><strong>踩坑提醒</strong>：很多人一看 load 高就以为是 CPU 的事，但 load 高 + wa 高的组合说明是 IO 问题。先分清瓶颈类型再往下查，方向错了后面全白费。</p>
+<h2 id="CPU-排查：找到那个吃-CPU-的进程"><a href="#CPU-排查：找到那个吃-CPU-的进程" class="headerlink" title="CPU 排查：找到那个吃 CPU 的进程"></a>CPU 排查：找到那个吃 CPU 的进程</h2><p>虽然我那次不是 CPU 问题，但 CPU 排查用得最多，放在前面说。</p>
+<p>判断是不是 CPU 瓶颈很简单：us + sy &gt; 90%，id &lt; 10%，基本就是了。</p>
+<p>找到 CPU 高的进程：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># top 默认就是按 CPU 排序</span><br><span class="line">$ top -o %CPU</span><br><span class="line"># 或者用 ps</span><br><span class="line">$ ps aux --sort=-%cpu | head -20</span><br></pre></td></tr></table></figure>
+
+<p>找到进程之后，关键是弄清楚它在干什么。</p>
+<p><strong>方法一：strace 跟踪系统调用</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">$ strace -p &lt;PID&gt; -c -t</span><br><span class="line"># 按 Ctrl+C 结束后会显示统计</span><br><span class="line">% time     seconds  usecs/call     calls    errors syscall</span><br><span class="line">------ ----------- ----------- --------- --------- --------</span><br><span class="line"> 85.23    1.234567         123     10000           write</span><br><span class="line">  8.45    0.123456          12     10000           read</span><br><span class="line">  4.32    0.054321           5     10000           open</span><br></pre></td></tr></table></figure>
+
+<p>如果 write 占了 85% 的时间，那基本可以断定这个进程在疯狂写数据。配合 <code>lsof -p &lt;PID&gt;</code> 看看它在写哪个文件。</p>
+<p><strong>方法二：perf 分析 CPU 热点</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 采样 30 秒</span><br><span class="line">$ perf record -p &lt;PID&gt; -g -- sleep 30</span><br><span class="line"># 查看结果</span><br><span class="line">$ perf report</span><br></pre></td></tr></table></figure>
+
+<p>perf 能看到函数级别的 CPU 消耗，对 Java&#x2F;Go&#x2F;C++ 程序定位热点代码特别有用。</p>
+<p><strong>方法三：Java 进程专用</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"># 先找到 CPU 最高的线程</span><br><span class="line">$ top -Hp &lt;PID&gt;</span><br><span class="line"># 把线程 ID 转成 16 进制</span><br><span class="line">$ printf &quot;0x%x&quot; &lt;Thread_PID&gt;</span><br><span class="line"># 在 jstack 中搜索</span><br><span class="line">$ jstack &lt;PID&gt; | grep -A 30 &quot;0x&lt;hex&gt;&quot;</span><br></pre></td></tr></table></figure>
+
+<p>这套组合拳在排查 Java 应用的时候特别好使，能直接看到某个线程在执行什么代码。</p>
+<h2 id="内存排查：别被-free-h-骗了"><a href="#内存排查：别被-free-h-骗了" class="headerlink" title="内存排查：别被 free -h 骗了"></a>内存排查：别被 free -h 骗了</h2><p>内存问题排查，第一个命令就是 free -h：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ free -h</span><br><span class="line">              total        used        free      shared  buff/cache   available</span><br><span class="line">Mem:          7.6Gi       5.8Gi       234Mi       123Mi       1.6Gi       1.4Gi</span><br><span class="line">Swap:         2.0Gi       512Mi       1.5Gi</span><br></pre></td></tr></table></figure>
+
+<p>新手容易犯的错误：看到 free 只剩 234M 就觉得内存不够了。<strong>不对，要看 available</strong>。Linux 会把空闲内存拿去做缓存（buff&#x2F;cache），这部分在需要的时候是可以释放的。available 才是真正可用的内存。</p>
+<p>但如果 Swap 开始被使用了，说明物理内存确实不够了。Swap 的读写速度比内存慢几十倍，一旦开始频繁换入换出，性能断崖式下降。</p>
+<p>找内存大户：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"># 按内存排序</span><br><span class="line">$ ps aux --sort=-%mem | head -20</span><br><span class="line"># 看某个进程的实际内存占用</span><br><span class="line">$ cat /proc/&lt;PID&gt;/status | grep -E &quot;VmRSS|VmSize&quot;</span><br><span class="line">VmSize:  4523412 kB  # 虚拟内存（不重要）</span><br><span class="line">VmRSS:   3321456 kB  # 实际物理内存（看这个）</span><br></pre></td></tr></table></figure>
+
+<p>VmRSS 才是进程真正占用的物理内存，VmSize 包含了很多映射但没实际分配的空间，看着大但不代表真的用了那么多。</p>
+<h3 id="内存泄漏怎么抓"><a href="#内存泄漏怎么抓" class="headerlink" title="内存泄漏怎么抓"></a>内存泄漏怎么抓</h3><p>如果发现某个进程的内存在持续增长：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"># 每 5 分钟记录一次内存</span><br><span class="line">$ while true; do</span><br><span class="line">    echo &quot;$(date &#x27;+%Y-%m-%d %H:%M:%S&#x27;) $(ps -p &lt;PID&gt; -o rss= | awk &#x27;&#123;print $1/1024&quot;MB&quot;&#125;&#x27;)&quot; &gt;&gt; /tmp/mem_monitor.log</span><br><span class="line">    sleep 300</span><br><span class="line">done</span><br></pre></td></tr></table></figure>
+
+<p>跑个一两天，把数据画个图看趋势。如果是一条稳步上升的线，八成就是内存泄漏。</p>
+<p>Java 应用可以直接 dump 堆内存分析：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"># dump 堆内存</span><br><span class="line">$ jmap -dump:format=b,file=/tmp/heap.hprof &lt;PID&gt;</span><br><span class="line"># 用 MAT 或 VisualVM 分析</span><br></pre></td></tr></table></figure>
+
+<h3 id="OOM-Killer-翻旧账"><a href="#OOM-Killer-翻旧账" class="headerlink" title="OOM Killer 翻旧账"></a>OOM Killer 翻旧账</h3><p>进程莫名其妙挂了？可能是被 OOM Killer 干掉的：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ dmesg | grep -i &quot;out of memory&quot;</span><br><span class="line">$ dmesg | grep -i &quot;killed process&quot;</span><br></pre></td></tr></table></figure>
+
+<p>如果看到类似这样的日志：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[Thu Sep  3 02:34:56 2026] Out of memory: Killed process 12345 (java) total-vm:4523412kB, anon-rss:3321456kB</span><br></pre></td></tr></table></figure>
+
+<p>那就是内存不够被系统杀掉了。要么加内存，要么优化应用的内存使用，要么调整 OOM score 让系统优先杀其他不重要的进程。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"># 降低某个进程被 OOM Kill 的优先级（-1000 到 1000，越低越不容易被杀）</span><br><span class="line">$ echo -500 &gt; /proc/&lt;PID&gt;/oom_score_adj</span><br></pre></td></tr></table></figure>
+
+<h2 id="磁盘-IO-排查：那次翻车的元凶"><a href="#磁盘-IO-排查：那次翻车的元凶" class="headerlink" title="磁盘 IO 排查：那次翻车的元凶"></a>磁盘 IO 排查：那次翻车的元凶</h2><p>回到我那次的故障。wa 高达 42%，确定是 IO 瓶颈后，用 iostat 看磁盘状态：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ iostat -xz 2</span><br><span class="line">Device      r/s     w/s   rkB/s    wkB/s  await  %util</span><br><span class="line">sda        12.00  380.00  96.00  52480.00  45.23  99.80</span><br></pre></td></tr></table></figure>
+
+<p>%util 都 99.8% 了，磁盘基本被打满。wkB&#x2F;s 有 51MB&#x2F;s 的写入，明显有东西在疯狂写数据。</p>
+<p>用 iotop 找到罪魁祸首：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ iotop -oP</span><br><span class="line">Total DISK READ:       0.00 B/s | Total DISK WRITE:      51.23 M/s</span><br><span class="line">  PID  PRIO  USER     DISK READ  DISK WRITE  COMMAND</span><br><span class="line">12345  be/4  mysql     0.00 B/s   48.56 M/s  mysqld</span><br><span class="line"> 6789  be/4  root      0.00 B/s    2.67 M/s  rsync</span><br></pre></td></tr></table></figure>
+
+<p>MySQL 在疯狂写？但业务逻辑不应该有这么大的写入量。接着查磁盘空间：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ df -h</span><br><span class="line">Filesystem      Size  Used Avail Use%  Mounted on</span><br><span class="line">/dev/sda1       100G   98G  2.0G   98% /</span><br></pre></td></tr></table></figure>
+
+<p>98% 了！赶紧看哪里占的空间：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">$ du -sh /* 2&gt;/dev/null | sort -rh | head -10</span><br><span class="line">62G    /var</span><br><span class="line">18G    /home</span><br><span class="line">8.2G   /usr</span><br><span class="line">...</span><br><span class="line">$ du -sh /var/* 2&gt;/dev/null | sort -rh | head -5</span><br><span class="line">58G    /var/log</span><br><span class="line">2.1G   /var/lib</span><br><span class="line">...</span><br><span class="line">$ ls -lhS /var/log/*.log | head -5</span><br><span class="line">-rw-r--r-- 1 root root 54G Sep  3 15:30 /var/log/app-debug.log</span><br></pre></td></tr></table></figure>
+
+<p>找到了！一个 debug 级别的日志文件涨到了 54G。这个定时任务每分钟跑一次数据同步脚本，脚本里把日志级别设成了 DEBUG，每次执行都写一堆调试信息。磁盘快满的时候，MySQL 的 binlog 和 redo log 写入变慢，触发了大量的磁盘等待，load 就这么飙上去了。</p>
+<p><strong>紧急处理</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 清空日志文件（注意不是 rm，因为进程还在写，rm 了 inode 不释放）</span><br><span class="line">$ &gt; /var/log/app-debug.log</span><br><span class="line"># 确认空间释放</span><br><span class="line">$ df -h</span><br></pre></td></tr></table></figure>
+
+<p>注意这里用 <code>&gt;</code> 重定向而不是 <code>rm</code>。如果直接 rm，进程还持有文件句柄，磁盘空间不会释放，你会发现删了文件但 <code>df -h</code> 显示的使用率没变。这时候要么重启那个进程，要么用 <code>lsof | grep deleted</code> 找到还在占用的进程。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"># 如果误用了 rm，可以找到还在占用的进程</span><br><span class="line">$ lsof | grep deleted | grep &quot;app-debug&quot;</span><br><span class="line">java   12345 root  5w  REG  8,1  54000000000  /var/log/app-debug.log (deleted)</span><br><span class="line"># 通过 /proc 清空文件内容释放空间</span><br><span class="line">$ &gt; /proc/12345/fd/5</span><br></pre></td></tr></table></figure>
+
+<h3 id="事后加固"><a href="#事后加固" class="headerlink" title="事后加固"></a>事后加固</h3><p>光解决当前问题还不够，得防止再犯。</p>
+<p><strong>配置 logrotate</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">$ cat /etc/logrotate.d/app-debug</span><br><span class="line">/var/log/app-debug.log &#123;</span><br><span class="line">    daily</span><br><span class="line">    rotate 7</span><br><span class="line">    compress</span><br><span class="line">    missingok</span><br><span class="line">    notifempty</span><br><span class="line">    size 1G</span><br><span class="line">    copytruncate</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里用 <code>copytruncate</code> 而不是默认的 <code>create</code> 方式，是因为很多应用不支持日志文件被重命名后重新打开（没有做 SIGHUP 处理）。<code>copytruncate</code> 的方式是先复制一份再清空原文件，应用无感知。</p>
+<p><strong>磁盘监控告警</strong>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/bash</span></span><br><span class="line"><span class="comment"># disk_alert.sh - 磁盘使用率告警</span></span><br><span class="line">THRESHOLD=85</span><br><span class="line"><span class="built_in">df</span> -h | awk <span class="string">&#x27;NR&gt;1 &#123;gsub(/%/,&quot;&quot;,$5); if($5 &gt; &#x27;</span><span class="string">&quot;&#x27;&quot;</span><span class="string">&#x27;$THRESHOLD&#x27;</span><span class="string">&quot;&#x27;&quot;</span><span class="string">&#x27;) print $6&quot;: &quot;$5&quot;%&quot;&#125;&#x27;</span> | <span class="keyword">while</span> <span class="built_in">read</span> line; <span class="keyword">do</span></span><br><span class="line">    <span class="comment"># 发告警，比如调企业微信机器人</span></span><br><span class="line">    curl -s <span class="string">&quot;https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=YOUR_KEY&quot;</span> \</span><br><span class="line">        -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">        -d <span class="string">&#x27;&#123;&quot;msgtype&quot;:&quot;text&quot;,&quot;text&quot;:&#123;&quot;content&quot;:&quot;磁盘告警: &#x27;</span><span class="string">&quot;<span class="variable">$line</span>&quot;</span><span class="string">&#x27;&quot;&#125;&#125;&#x27;</span></span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></table></figure>
+
+<p>扔到 crontab 里每小时跑一次就行。</p>
+<h3 id="inode-满了也是个坑"><a href="#inode-满了也是个坑" class="headerlink" title="inode 满了也是个坑"></a>inode 满了也是个坑</h3><p>有一种情况比较隐蔽：<code>df -h</code> 显示磁盘空间还有，但是写文件报 <code>No space left on device</code>。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ df -h</span><br><span class="line">Filesystem      Size  Used Avail Use%  Mounted on</span><br><span class="line">/dev/sda1       100G   60G   40G   60% /</span><br><span class="line">$ touch /tmp/test</span><br><span class="line">touch: cannot touch &#x27;/tmp/test&#x27;: No space left on device</span><br></pre></td></tr></table></figure>
+
+<p>这时候查 inode：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ df -i</span><br><span class="line">Filesystem     Inodes   IUsed   IFree IUse% Mounted on</span><br><span class="line">/dev/sda1     6553600 6553600       0  100% /</span><br></pre></td></tr></table></figure>
+
+<p>inode 满了！通常是某个目录下有海量小文件。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 找 inode 消耗大户</span><br><span class="line">$ find / -xdev -printf &#x27;%h\n&#x27; | sort | uniq -c | sort -rn | head -10</span><br><span class="line"> 3245678 /var/spool/postfix/maildrop</span><br><span class="line">   12345 /tmp/session</span><br></pre></td></tr></table></figure>
+
+<p>邮件队列里堆了三百多万个小文件…定时任务的 cron 报错邮件没人收，全堆在这儿了。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 批量删除（文件太多 rm 会报参数过长）</span><br><span class="line">$ find /var/spool/postfix/maildrop -type f -delete</span><br><span class="line"># 或者用 xargs 分批删</span><br><span class="line">$ find /var/spool/postfix/maildrop -type f | xargs -n 1000 rm -f</span><br></pre></td></tr></table></figure>
+
+<h2 id="网络排查：TIME-WAIT-和连接数"><a href="#网络排查：TIME-WAIT-和连接数" class="headerlink" title="网络排查：TIME_WAIT 和连接数"></a>网络排查：TIME_WAIT 和连接数</h2><p>网络问题相对好判断，通常表现为连接超时、响应慢、丢包。</p>
+<p><strong>查看连接状态</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">$ ss -s</span><br><span class="line">Total: 2345</span><br><span class="line">TCP:   1890 (estab 567, closed 423, orphaned 12, timewait 888)</span><br><span class="line">$ ss -tan | awk &#x27;&#123;print $1&#125;&#x27; | sort | uniq -c | sort -rn</span><br><span class="line">   888 TIME-WAIT</span><br><span class="line">   567 ESTAB</span><br><span class="line">   234 CLOSE-WAIT</span><br><span class="line">   123 FIN-WAIT-2</span><br><span class="line">    78 LISTEN</span><br></pre></td></tr></table></figure>
+
+<p>TIME_WAIT 多到 888 个，这对于端口回收是有压力的。系统默认可用端口范围：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ cat /proc/sys/net/ipv4/ip_local_port_range</span><br><span class="line">32768   60999</span><br></pre></td></tr></table></figure>
+
+<p>大概 28000 个端口。TIME_WAIT 默认 60 秒才释放，如果短连接并发高，端口很容易耗尽。</p>
+<p><strong>优化内核参数</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"># 开启 TIME_WAIT 快速回收</span><br><span class="line">$ sysctl -w net.ipv4.tcp_tw_reuse=1</span><br><span class="line"># 扩大端口范围</span><br><span class="line">$ sysctl -w net.ipv4.ip_local_port_range=&quot;1024 65535&quot;</span><br><span class="line"># 持久化写入 /etc/sysctl.conf</span><br><span class="line">$ cat &gt;&gt; /etc/sysctl.conf &lt;&lt; &#x27;EOF&#x27;</span><br><span class="line">net.ipv4.tcp_tw_reuse = 1</span><br><span class="line">net.ipv4.ip_local_port_range = 1024 65535</span><br><span class="line">net.core.somaxconn = 65535</span><br><span class="line">net.ipv4.tcp_max_syn_backlog = 65535</span><br><span class="line">EOF</span><br><span class="line">$ sysctl -p</span><br></pre></td></tr></table></figure>
+
+<p><strong>CLOSE_WAIT 暴增</strong>是另一个常见问题。CLOSE_WAIT 说明对端已经关闭连接了，但本地没有调用 close()，通常是代码 bug——HTTP 请求完成后没有正确关闭连接。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 查 CLOSE_WAIT 最多的进程</span><br><span class="line">$ ss -tanp | grep CLOSE-WAIT | awk &#x27;&#123;print $NF&#125;&#x27; | sort | uniq -c | sort -rn</span><br><span class="line">   156 users:((&quot;java&quot;,pid=12345,fd=234))</span><br><span class="line">    23 users:((&quot;python&quot;,pid=6789,fd=56))</span><br></pre></td></tr></table></figure>
+
+<p>这种基本只能从代码层面修复，加 finally 块确保连接释放。</p>
+<p><strong>网络延迟排查</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"># mtr 比 traceroute 好用，持续探测</span><br><span class="line">$ mtr -r -c 100 目标IP</span><br><span class="line"># 抓包分析特定端口</span><br><span class="line">$ tcpdump -i eth0 port 3306 -c 1000 -w /tmp/mysql.pcap</span><br><span class="line"># 然后用 Wireshark 分析</span><br></pre></td></tr></table></figure>
+
+<h2 id="一键排查脚本"><a href="#一键排查脚本" class="headerlink" title="一键排查脚本"></a>一键排查脚本</h2><p>每次出故障都敲一堆命令太累了，我写了个脚本扔到所有服务器上：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/bash</span></span><br><span class="line"><span class="comment"># quick-check.sh - 服务器快速体检</span></span><br><span class="line">RED=<span class="string">&#x27;\033[0;31m&#x27;</span></span><br><span class="line">YELLOW=<span class="string">&#x27;\033[1;33m&#x27;</span></span><br><span class="line">GREEN=<span class="string">&#x27;\033[0;32m&#x27;</span></span><br><span class="line">NC=<span class="string">&#x27;\033[0m&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;========== 系统负载 ==========&quot;</span></span><br><span class="line">load=$(<span class="built_in">uptime</span> | awk -F<span class="string">&#x27;load average:&#x27;</span> <span class="string">&#x27;&#123;print $2&#125;&#x27;</span> | awk -F, <span class="string">&#x27;&#123;print $1&#125;&#x27;</span> | <span class="built_in">tr</span> -d <span class="string">&#x27; &#x27;</span>)</span><br><span class="line">cores=$(<span class="built_in">nproc</span>)</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;Load(1min): <span class="variable">$load</span> / CPU cores: <span class="variable">$cores</span>&quot;</span></span><br><span class="line"><span class="keyword">if</span> (( $(echo &quot;<span class="variable">$load</span> &gt; <span class="variable">$cores</span> * <span class="number">2</span>&quot; | bc -l) )); <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> -e <span class="string">&quot;<span class="variable">$&#123;RED&#125;</span>[WARNING] 系统过载！<span class="variable">$&#123;NC&#125;</span>&quot;</span></span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== CPU使用 ==========&quot;</span></span><br><span class="line">top -bn1 | <span class="built_in">head</span> -5</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 内存使用 ==========&quot;</span></span><br><span class="line">free -h</span><br><span class="line">swap_used=$(free | awk <span class="string">&#x27;/Swap/ &#123;print $3&#125;&#x27;</span>)</span><br><span class="line"><span class="keyword">if</span> [ <span class="string">&quot;<span class="variable">$swap_used</span>&quot;</span> -gt 0 ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> -e <span class="string">&quot;<span class="variable">$&#123;YELLOW&#125;</span>[NOTICE] Swap正在使用，物理内存可能不足<span class="variable">$&#123;NC&#125;</span>&quot;</span></span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 磁盘空间 ==========&quot;</span></span><br><span class="line"><span class="built_in">df</span> -h | grep -v tmpfs | awk <span class="string">&#x27;&#123;if(NR&gt;1 &amp;&amp; int($5)&gt;85) print &quot;\033[0;31m&quot;$0&quot;\033[0m&quot;; else print $0&#125;&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 磁盘IO ==========&quot;</span></span><br><span class="line"><span class="built_in">which</span> iostat &amp;&gt;/dev/null &amp;&amp; iostat -xz 1 2 | <span class="built_in">tail</span> -10 || <span class="built_in">echo</span> <span class="string">&quot;iostat未安装，yum install sysstat&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== CPU TOP10 ==========&quot;</span></span><br><span class="line">ps aux --<span class="built_in">sort</span>=-%cpu | <span class="built_in">head</span> -11</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 内存 TOP10 ==========&quot;</span></span><br><span class="line">ps aux --<span class="built_in">sort</span>=-%mem | <span class="built_in">head</span> -11</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 网络连接统计 ==========&quot;</span></span><br><span class="line">ss -s</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 最近系统日志(可能有OOM等关键信息) ==========&quot;</span></span><br><span class="line">dmesg -T 2&gt;/dev/null | <span class="built_in">tail</span> -20 || dmesg | <span class="built_in">tail</span> -20</span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> -e <span class="string">&quot;\n========== 排查完成 ==========&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>扔到 &#x2F;usr&#x2F;local&#x2F;bin&#x2F; 下，chmod +x，出问题直接 <code>quick-check.sh</code> 一把梭。</p>
+<h2 id="排障时间线和关键阈值速查"><a href="#排障时间线和关键阈值速查" class="headerlink" title="排障时间线和关键阈值速查"></a>排障时间线和关键阈值速查</h2><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>命令</th>
+<th>关键看点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>看负载</td>
+<td><code>uptime</code></td>
+<td>load &gt; 核心数×2 就该查了</td>
+</tr>
+<tr>
+<td>分方向</td>
+<td><code>top</code></td>
+<td>wa&gt;20% 查 IO，us+sy&gt;90% 查 CPU</td>
+</tr>
+<tr>
+<td>CPU 定位</td>
+<td><code>top -o %CPU</code> &#x2F; <code>ps aux --sort=-%cpu</code></td>
+<td>找到吃 CPU 的进程</td>
+</tr>
+<tr>
+<td>CPU 分析</td>
+<td><code>strace -p PID -c</code> &#x2F; <code>perf record</code></td>
+<td>看系统调用&#x2F;函数热点</td>
+</tr>
+<tr>
+<td>内存概览</td>
+<td><code>free -h</code></td>
+<td>看 available，不是 free</td>
+</tr>
+<tr>
+<td>内存定位</td>
+<td><code>ps aux --sort=-%mem</code></td>
+<td>找内存大户</td>
+</tr>
+<tr>
+<td>内存泄漏</td>
+<td><code>cat /proc/PID/status</code></td>
+<td>监控 VmRSS 持续增长</td>
+</tr>
+<tr>
+<td>OOM 检查</td>
+<td>&#96;dmesg</td>
+<td>grep “killed process”&#96;</td>
+</tr>
+<tr>
+<td>IO 概览</td>
+<td><code>iostat -xz 2</code></td>
+<td>%util&gt;80% 磁盘繁忙</td>
+</tr>
+<tr>
+<td>IO 定位</td>
+<td><code>iotop -oP</code></td>
+<td>找 IO 大户</td>
+</tr>
+<tr>
+<td>磁盘空间</td>
+<td><code>df -h</code> &#x2F; <code>df -i</code></td>
+<td>别忘了查 inode</td>
+</tr>
+<tr>
+<td>大文件</td>
+<td>&#96;du -sh &#x2F;*</td>
+<td>sort -rh&#96;</td>
+</tr>
+<tr>
+<td>网络连接</td>
+<td><code>ss -s</code> &#x2F; <code>ss -tan</code></td>
+<td>TIME_WAIT 和 CLOSE_WAIT</td>
+</tr>
+<tr>
+<td>网络延迟</td>
+<td><code>mtr 目标IP</code></td>
+<td>看哪一跳丢包</td>
+</tr>
+<tr>
+<td>抓包</td>
+<td><code>tcpdump -i eth0 port XX</code></td>
+<td>终极排查手段</td>
+</tr>
+</tbody></table>
+<h2 id="几个容易踩的坑"><a href="#几个容易踩的坑" class="headerlink" title="几个容易踩的坑"></a>几个容易踩的坑</h2><ol>
+<li><strong>rm 大文件空间没释放</strong>：进程还持有文件句柄，要么重启进程，要么用 <code>&gt; /proc/PID/fd/N</code> 清空</li>
+<li><strong>top 看到的内存使用包含 buff&#x2F;cache</strong>：真实可用看 available</li>
+<li><strong>load 高不等于 CPU 高</strong>：IO 等待也会拉高 load</li>
+<li><strong>在高负载服务器上跑 perf&#x2F;strace</strong>：会让本来就慢的服务更慢，先确认不会导致雪崩</li>
+<li><strong>直接改 sysctl 参数不持久化</strong>：重启就丢了，改完记得写 &#x2F;etc&#x2F;sysctl.conf</li>
+<li><strong>SSH 连不上时忘记用带外管理</strong>：云服务器可以用 VNC 控制台，物理机用 IPMI&#x2F;iLO</li>
+</ol>
+<h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>系统排障这个事，说到底就是对操作系统底层机制要熟。CPU 调度、内存管理、文件系统、网络协议栈，这些基础功扎实了，排查起来才能又快又准。</p>
+<p>我那次花两个小时，现在回头看，如果当时先看了 wa 这个指标，直接走 IO 排查路径，可能 20 分钟就搞定了。框架和经验就是这么攒出来的，每次踩坑都是学费。</p>
+<hr>
+<blockquote>
+<p>我是「运维躬行录」，专注分享云计算和运维的生产实践经验。如果这篇文章对你有帮助，帮忙<strong>点个赞、转发</strong>一下。<br>关注公众号：<strong>耕云躬行录</strong></p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20251029093025.html" rel="prev" title="linux系统信息查看工具说明">
+      <i class="fa fa-chevron-left"></i> linux系统信息查看工具说明
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261015094417.html" rel="next" title="CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案">
+      CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8E%92%E9%9A%9C%E5%88%AB%E6%85%8C%EF%BC%8C%E5%85%88%E5%BB%BA%E7%AB%8B%E4%B8%80%E4%B8%AA%E6%8E%92%E6%9F%A5%E6%A1%86%E6%9E%B6"><span class="nav-number">1.</span> <span class="nav-text">排障别慌，先建立一个排查框架</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9Auptime-%E7%9C%8B%E8%B4%9F%E8%BD%BD%EF%BC%8Ctop-%E7%9C%8B%E5%85%A8%E8%B2%8C"><span class="nav-number">2.</span> <span class="nav-text">第一步：uptime 看负载，top 看全貌</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#CPU-%E6%8E%92%E6%9F%A5%EF%BC%9A%E6%89%BE%E5%88%B0%E9%82%A3%E4%B8%AA%E5%90%83-CPU-%E7%9A%84%E8%BF%9B%E7%A8%8B"><span class="nav-number">3.</span> <span class="nav-text">CPU 排查：找到那个吃 CPU 的进程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%86%85%E5%AD%98%E6%8E%92%E6%9F%A5%EF%BC%9A%E5%88%AB%E8%A2%AB-free-h-%E9%AA%97%E4%BA%86"><span class="nav-number">4.</span> <span class="nav-text">内存排查：别被 free -h 骗了</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E6%80%8E%E4%B9%88%E6%8A%93"><span class="nav-number">4.1.</span> <span class="nav-text">内存泄漏怎么抓</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#OOM-Killer-%E7%BF%BB%E6%97%A7%E8%B4%A6"><span class="nav-number">4.2.</span> <span class="nav-text">OOM Killer 翻旧账</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%A3%81%E7%9B%98-IO-%E6%8E%92%E6%9F%A5%EF%BC%9A%E9%82%A3%E6%AC%A1%E7%BF%BB%E8%BD%A6%E7%9A%84%E5%85%83%E5%87%B6"><span class="nav-number">5.</span> <span class="nav-text">磁盘 IO 排查：那次翻车的元凶</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8B%E5%90%8E%E5%8A%A0%E5%9B%BA"><span class="nav-number">5.1.</span> <span class="nav-text">事后加固</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#inode-%E6%BB%A1%E4%BA%86%E4%B9%9F%E6%98%AF%E4%B8%AA%E5%9D%91"><span class="nav-number">5.2.</span> <span class="nav-text">inode 满了也是个坑</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BD%91%E7%BB%9C%E6%8E%92%E6%9F%A5%EF%BC%9ATIME-WAIT-%E5%92%8C%E8%BF%9E%E6%8E%A5%E6%95%B0"><span class="nav-number">6.</span> <span class="nav-text">网络排查：TIME_WAIT 和连接数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E9%94%AE%E6%8E%92%E6%9F%A5%E8%84%9A%E6%9C%AC"><span class="nav-number">7.</span> <span class="nav-text">一键排查脚本</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8E%92%E9%9A%9C%E6%97%B6%E9%97%B4%E7%BA%BF%E5%92%8C%E5%85%B3%E9%94%AE%E9%98%88%E5%80%BC%E9%80%9F%E6%9F%A5"><span class="nav-number">8.</span> <span class="nav-text">排障时间线和关键阈值速查</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%A0%E4%B8%AA%E5%AE%B9%E6%98%93%E8%B8%A9%E7%9A%84%E5%9D%91"><span class="nav-number">9.</span> <span class="nav-text">几个容易踩的坑</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%86%99%E5%9C%A8%E6%9C%80%E5%90%8E"><span class="nav-number">10.</span> <span class="nav-text">写在最后</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : 'eae6cabb103e938777caa9a39a479b7e',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

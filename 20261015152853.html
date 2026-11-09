@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="JDK 自带的命令行工具，是排查线上问题最可靠的「瑞士军刀」。 不依赖 Arthas、不依赖 MAT、不用重启服务，往往一条命令就能定位到根因。  这篇把 JDK 里的命令行工具按使用场景梳理一遍，每个命令都说明「干什么用」和「什么时候用」。 命令行工具都放在 $JAVA_HOME&#x2F;bin 下，可以先确认一下： 1234java -version          # 确认版本（JDK 11+">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261015152853.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="JDK 自带的命令行工具，是排查线上问题最可靠的「瑞士军刀」。 不依赖 Arthas、不依赖 MAT、不用重启服务，往往一条命令就能定位到根因。  这篇把 JDK 里的命令行工具按使用场景梳理一遍，每个命令都说明「干什么用」和「什么时候用」。 命令行工具都放在 $JAVA_HOME&#x2F;bin 下，可以先确认一下： 1234java -version          # 确认版本（JDK 11+">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-15T07:28:53.000Z">
+<meta property="article:modified_time" content="2026-10-15T07:29:31.004Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="jvm">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="jdk">
+<meta property="article:tag" content="性能分析">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261015152853.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261015152853.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-10-15 15:28:53 / 修改时间：15:29:31" itemprop="dateCreated datePublished" datetime="2026-10-15T15:28:53+08:00">2026-10-15</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p><strong>JDK 自带的命令行工具，是排查线上问题最可靠的「瑞士军刀」。</strong> 不依赖 Arthas、不依赖 MAT、不用重启服务，往往一条命令就能定位到根因。</p>
+</blockquote>
+<p>这篇把 JDK 里的命令行工具按使用场景梳理一遍，每个命令都说明「干什么用」和「什么时候用」。</p>
+<p>命令行工具都放在 <code>$JAVA_HOME/bin</code> 下，可以先确认一下：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">java -version          <span class="comment"># 确认版本（JDK 11+ 会带 build 号）</span></span><br><span class="line"><span class="built_in">echo</span> <span class="variable">$JAVA_HOME</span>        <span class="comment"># Linux</span></span><br><span class="line"><span class="built_in">echo</span> %JAVA_HOME%       <span class="comment"># Windows</span></span><br><span class="line"><span class="built_in">ls</span> <span class="variable">$JAVA_HOME</span>/bin      <span class="comment"># 看当前 JDK 提供了哪些工具</span></span><br></pre></td></tr></table></figure>
+
+<p>注意 JRE 不带这些诊断工具，如果发现 <code>jps</code>&#x2F;<code>jstack</code> 找不到，说明装的是 JRE 而不是 JDK。</p>
+<hr>
+<h1 id="一、运行与编译"><a href="#一、运行与编译" class="headerlink" title="一、运行与编译"></a>一、运行与编译</h1><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>java</code></td>
+<td>运行 Java 程序</td>
+<td>启动应用、指定 classpath、<code>-D</code> 传系统属性</td>
+</tr>
+<tr>
+<td><code>javac</code></td>
+<td>编译源码</td>
+<td>编译单个&#x2F;多个 <code>.java</code>，<code>-encoding</code>、<code>-cp</code> 指定依赖</td>
+</tr>
+<tr>
+<td><code>jshell</code></td>
+<td>REPL 交互式环境（JDK 9+）</td>
+<td>快速验证 API 行为、调试表达式、试跑 Stream 流写法</td>
+</tr>
+<tr>
+<td><code>javap</code></td>
+<td>反编译字节码为可读格式</td>
+<td>查看方法签名、<code>@Deprecated</code>、内部类、泛型擦除后的真实类型</td>
+</tr>
+<tr>
+<td><code>javadoc</code></td>
+<td>生成 API 文档</td>
+<td>输出 HTML 文档，配置 <code>-subpackages</code>、<code>-doclint</code></td>
+</tr>
+</tbody></table>
+<p>常用参数示例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">java -Xms512m -Xmx1g -Dfile.encoding=UTF-8 -jar app.jar</span><br><span class="line">javac -encoding UTF-8 -<span class="built_in">cp</span> <span class="string">&quot;lib/*&quot;</span> -d target/classes src/**/*.java</span><br><span class="line">jshell --class-path lib/commons-lang3.jar</span><br></pre></td></tr></table></figure>
+
+<h3 id="jshell：调试利器"><a href="#jshell：调试利器" class="headerlink" title="jshell：调试利器"></a>jshell：调试利器</h3><p>写 Stream 链式调用时经常记不清中间结果，用 jshell 就不用反复建工程：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">jshell&gt; <span class="type">var</span> <span class="variable">list</span> <span class="operator">=</span> List.of(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>);</span><br><span class="line">jshell&gt; list.stream().filter(i -&gt; i % <span class="number">2</span> == <span class="number">1</span>).map(i -&gt; i * <span class="number">10</span>).toList();</span><br><span class="line">[<span class="number">10</span>, <span class="number">30</span>, <span class="number">50</span>]</span><br></pre></td></tr></table></figure>
+
+<h3 id="javap：看泛型擦除和字节码"><a href="#javap：看泛型擦除和字节码" class="headerlink" title="javap：看泛型擦除和字节码"></a>javap：看泛型擦除和字节码</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 看类的方法签名</span></span><br><span class="line">javap -<span class="built_in">cp</span> target/classes com.example.UserService</span><br><span class="line"></span><br><span class="line"><span class="comment"># 看具体字节码指令，排查性能问题</span></span><br><span class="line">javap -c -p com.example.UserService</span><br></pre></td></tr></table></figure>
+
+<p><code>javap -c</code> 能看出循环里反复装箱、字符串用 <code>+</code> 拼接这类真实的性能开销。</p>
+<hr>
+<h1 id="二、打包与分发"><a href="#二、打包与分发" class="headerlink" title="二、打包与分发"></a>二、打包与分发</h1><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jar</code></td>
+<td>创建&#x2F;解压&#x2F;清单 <code>MANIFEST.MF</code></td>
+<td>打可执行 jar、指定 <code>Main-Class</code>、解压第三方 jar 看结构</td>
+</tr>
+<tr>
+<td><code>jmod</code></td>
+<td>处理 JMOD 模块包（JDK 9+）</td>
+<td>制作自定义模块、查看 JDK 模块依赖</td>
+</tr>
+<tr>
+<td><code>jpackage</code></td>
+<td>生成原生安装包（JDK 14+）</td>
+<td>把应用打成 Windows exe &#x2F; macOS dmg &#x2F; Linux deb</td>
+</tr>
+<tr>
+<td><code>jlink</code></td>
+<td>裁剪出最小自定义运行时（JDK 9+）</td>
+<td>Docker 镜像瘦身、<code>java -version</code> 只有几十 MB</td>
+</tr>
+<tr>
+<td><code>jdeps</code></td>
+<td>依赖分析</td>
+<td>找出用了哪些 JDK 模块，支撑 jlink 裁剪</td>
+</tr>
+</tbody></table>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">jar cf app.jar -C target/classes .</span><br><span class="line">jar xf app.jar                       <span class="comment"># 解压看第三方 jar 内部结构</span></span><br><span class="line">jarsigner -verbose -sigalg SHA256withRSA app.jar mykey</span><br></pre></td></tr></table></figure>
+
+<h3 id="jlink-jdeps：镜像瘦身必备"><a href="#jlink-jdeps：镜像瘦身必备" class="headerlink" title="jlink + jdeps：镜像瘦身必备"></a>jlink + jdeps：镜像瘦身必备</h3><p>完整 JDK 有 300MB+，但你的应用其实只用到了十几个模块。用 jdeps 分析出依赖，再用 jlink 裁剪：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 第一步：分析出应用真正依赖的 JDK 模块</span></span><br><span class="line">jdeps --print-module-deps app.jar</span><br><span class="line"><span class="comment"># 输出：java.base,java.logging,java.sql,java.naming</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 第二步：裁剪出只包含这些模块的运行时</span></span><br><span class="line">jlink --add-modules java.base,java.logging,java.sql,java.naming \</span><br><span class="line">      --compress=2 --output /opt/jre-min</span><br><span class="line"></span><br><span class="line">/opt/jre-min/bin/java -version      <span class="comment"># 只有几十 MB</span></span><br></pre></td></tr></table></figure>
+
+<p>Docker 基础镜像直接换成裁剪后的 JRE，镜像体积能从 400MB+ 降到 100MB 以内。</p>
+<h3 id="jpackage：一条命令出安装包"><a href="#jpackage：一条命令出安装包" class="headerlink" title="jpackage：一条命令出安装包"></a>jpackage：一条命令出安装包</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">jpackage --input target/app.jar --main-jar app.jar \</span><br><span class="line">         --name MyApp --<span class="built_in">type</span> exe --dest dist</span><br></pre></td></tr></table></figure>
+
+<p>不用再依赖第三方工具（launch4j、wix 等），JDK 14+ 自带，CI 里做交付物很方便。</p>
+<hr>
+<h1 id="三、诊断与故障排查（最常用）"><a href="#三、诊断与故障排查（最常用）" class="headerlink" title="三、诊断与故障排查（最常用）"></a>三、诊断与故障排查（最常用）</h1><p>这一类是日常排障的主力。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jps</code></td>
+<td>列出本机运行的 Java 进程及 PID</td>
+<td>拿到 PID 后配合 jstack&#x2F;jmap&#x2F;jstat</td>
+</tr>
+<tr>
+<td><code>jstack</code></td>
+<td>线程栈快照</td>
+<td><strong>死锁排查</strong>、CPU 高定位阻塞线程、<code>BLOCKED</code> 死锁环</td>
+</tr>
+<tr>
+<td><code>jmap</code></td>
+<td>堆内存快照 &#x2F; 类信息</td>
+<td>抓内存泄漏；<code>-histo</code> 看对象数量</td>
+</tr>
+<tr>
+<td><code>jstat</code></td>
+<td>JVM 运行时统计</td>
+<td>GC 频率、Eden&#x2F;Old 区变化，验证 GC 参数是否合理</td>
+</tr>
+<tr>
+<td><code>jstatd</code></td>
+<td>远程 JVM 统计服务</td>
+<td>远程服务器开启，配合 <code>jstat -t&lt;host&gt;:&lt;port&gt; &lt;pid&gt;</code></td>
+</tr>
+<tr>
+<td><code>jinfo</code></td>
+<td>查看&#x2F;动态修改 JVM 参数</td>
+<td>看系统属性、<code>-XX:+PrintFlagsFinal</code></td>
+</tr>
+<tr>
+<td><code>jcmd</code></td>
+<td>统一诊断入口（JDK 7+）</td>
+<td>替代多个工具：<code>jcmd &lt;pid&gt; GC.run</code>、<code>Thread.print</code></td>
+</tr>
+<tr>
+<td><code>jconsole</code></td>
+<td>GUI 监控工具</td>
+<td>本地图形化看堆、线程、类加载、GC 曲线</td>
+</tr>
+<tr>
+<td><code>jhsdb</code></td>
+<td>调试器 CLI（jstack&#x2F;jmap 的底层）</td>
+<td>进程卡死无法 attach 时强行进入</td>
+</tr>
+</tbody></table>
+<h3 id="GC-监控组合拳"><a href="#GC-监控组合拳" class="headerlink" title="GC 监控组合拳"></a>GC 监控组合拳</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">jps -l                                <span class="comment"># 找到 PID</span></span><br><span class="line">jstat -gcutil &lt;pid&gt; 1000               <span class="comment"># 每秒打印 GC 百分比</span></span><br><span class="line">jstat -gc &lt;pid&gt; 1000                   <span class="comment"># 查看各区容量/使用/晋升量</span></span><br><span class="line">jmap -histo:live &lt;pid&gt; | <span class="built_in">head</span> -30      <span class="comment"># 哪个对象最多</span></span><br><span class="line">jstack &lt;pid&gt; &gt; thread.log              <span class="comment"># 死锁必查</span></span><br><span class="line">jcmd &lt;pid&gt; GC.heap_info                <span class="comment"># 堆分代详情</span></span><br></pre></td></tr></table></figure>
+
+<p><code>jstat -gcutil</code> 里几个关键列：</p>
+<ul>
+<li><code>S0</code>&#x2F;<code>S1</code>&#x2F;<code>E</code> —— 存活区&#x2F;新生区使用率，正常应该频繁变化但不会一直逼近 100%</li>
+<li><code>O</code> —— 老年代使用率，<strong>这个是重点</strong>，持续增长不下来说明有内存泄漏</li>
+<li><code>YGC</code>&#x2F;<code>YGCT</code> —— Young GC 次数和累计耗时，YGCT&#x2F;YGC 过大说明单次 STW 时间太长</li>
+</ul>
+<h3 id="死锁排查"><a href="#死锁排查" class="headerlink" title="死锁排查"></a>死锁排查</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">jstack &lt;pid&gt; | grep -A 20 <span class="string">&quot;Found one Java-level deadlock&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>输出会明确告诉你哪个线程持有哪个锁、在等哪个锁，环形等待关系一目了然。</p>
+<h3 id="内存泄漏"><a href="#内存泄漏" class="headerlink" title="内存泄漏"></a>内存泄漏</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 只 dump 存活对象，文件小一点</span></span><br><span class="line">jmap -dump:live,format=b,file=heap.hprof &lt;pid&gt;</span><br></pre></td></tr></table></figure>
+
+<p>然后用 Eclipse MAT（Memory Analyzer Tool）打开，看 Dominator Tree 找最大的支配对象，Path to GC Roots 看引用链。</p>
+<blockquote>
+<p>生产环境注意：<code>jmap -dump:live</code> 会对所有对象做一次存活判断，<strong>会触发一次 Full GC，可能导致服务卡顿</strong>。高峰期慎用，建议用 <code>jcmd &lt;pid&gt; GC.heap_dump</code>（不含 live）或者直接用 JFR。</p>
+</blockquote>
+<h3 id="jcmd：JDK-7-的统一入口"><a href="#jcmd：JDK-7-的统一入口" class="headerlink" title="jcmd：JDK 7+ 的统一入口"></a>jcmd：JDK 7+ 的统一入口</h3><p>推荐优先用 <code>jcmd</code>，因为它能自动感知目标 JVM 版本，不用记不同版本命令的差异：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">jcmd &lt;pid&gt; <span class="built_in">help</span>                <span class="comment"># 看当前 JVM 支持哪些诊断命令</span></span><br><span class="line">jcmd &lt;pid&gt; VM.flags           <span class="comment"># 查看生效的全部 JVM 参数</span></span><br><span class="line">jcmd &lt;pid&gt; Thread.<span class="built_in">print</span>       <span class="comment"># 等价于 jstack</span></span><br><span class="line">jcmd &lt;pid&gt; GC.heap_info       <span class="comment"># 堆分代情况</span></span><br><span class="line">jcmd &lt;pid&gt; GC.class_histogram <span class="comment"># 等价于 jmap -histo</span></span><br><span class="line">jcmd &lt;pid&gt; VM.system_properties <span class="comment"># 系统属性</span></span><br><span class="line">jcmd &lt;pid&gt; PerfCounter.<span class="built_in">print</span>  <span class="comment"># 性能计数器</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="四、性能分析"><a href="#四、性能分析" class="headerlink" title="四、性能分析"></a>四、性能分析</h1><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jfr</code>（Java Flight Recorder）</td>
+<td>低开销全栈录制</td>
+<td><strong>生产环境排查</strong>性能问题的首选，输出 <code>.jfr</code> 文件</td>
+</tr>
+<tr>
+<td><code>jcmd</code> 启动 JFR</td>
+<td>动态开启录制</td>
+<td>不重启、不改启动参数抓运行数据</td>
+</tr>
+<tr>
+<td><code>jmc</code>（JDK Mission Control）</td>
+<td>分析 <code>.jfr</code> 的 GUI</td>
+<td>火焰图、GC 分析、内存泄漏自动诊断</td>
+</tr>
+<tr>
+<td><code>javac -Xlint</code></td>
+<td>编译警告</td>
+<td>检查未使用的泛型、可疑 cast、raw type</td>
+</tr>
+</tbody></table>
+<p>JFR 是 Java 11+ 内置的 profiler，开销通常在 1%~2%，<strong>可以直接在生产环境开启</strong>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动时录制</span></span><br><span class="line">java -XX:StartFlightRecording=duration=60s,filename=app.jfr,settings=profile -jar app.jar</span><br><span class="line"></span><br><span class="line"><span class="comment"># 运行中动态开启</span></span><br><span class="line">jcmd &lt;pid&gt; JFR.start name=diag settings=profile duration=120s filename=diag.jfr</span><br><span class="line">jcmd &lt;pid&gt; JFR.check                       <span class="comment"># 看当前录制状态</span></span><br><span class="line">jcmd &lt;pid&gt; JFR.dump name=diag filename=diag.jfr   <span class="comment"># 立刻落盘</span></span><br><span class="line">jcmd &lt;pid&gt; JFR.stop name=diag</span><br></pre></td></tr></table></figure>
+
+<p>拿到 <code>.jfr</code> 后用 JMC 打开，能看到：方法调用树、火焰图、分配热点、GC 事件、锁竞争、文件 I&#x2F;O、异常事件。</p>
+<p>相比 Arthas 的 trace，JFR 的优势在于<strong>不需要提前预设规则</strong>，事后想看什么看什么。</p>
+<hr>
+<h1 id="五、远程诊断"><a href="#五、远程诊断" class="headerlink" title="五、远程诊断"></a>五、远程诊断</h1><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动参数开放远程</span></span><br><span class="line">java -Dcom.sun.management.jmxremote \</span><br><span class="line">     -Dcom.sun.management.jmxremote.port=9010 \</span><br><span class="line">     -Dcom.sun.management.jmxremote.ssl=<span class="literal">false</span> \</span><br><span class="line">     -Dcom.sun.management.jmxremote.authenticate=<span class="literal">false</span> \</span><br><span class="line">     -Dcom.sun.management.jmxremote.local.only=<span class="literal">false</span> \</span><br><span class="line">     -jar app.jar</span><br><span class="line"></span><br><span class="line"><span class="comment"># 远程列进程</span></span><br><span class="line">jcmd -l &lt;host&gt;:9010</span><br><span class="line"></span><br><span class="line"><span class="comment"># 远程 GC 统计</span></span><br><span class="line">jstat -t &lt;host&gt;:&lt;port&gt; &lt;pid&gt; 1000</span><br></pre></td></tr></table></figure>
+
+<p>注意 JDK 8 之后 <code>jstack &lt;host&gt;:&lt;port&gt;</code> 和 <code>jmap &lt;host&gt;:&lt;port&gt;</code> 的远程语法被移除了，新版本统一走 <code>jcmd</code>。</p>
+<blockquote>
+<p>安全提醒：远程 JMX 端口一定要限制来源 IP，认证也不要关。裸奔的 9010 端口基本等于把 JVM 控制权送人。</p>
+</blockquote>
+<hr>
+<h1 id="六、安全与密钥（JDK-8-）"><a href="#六、安全与密钥（JDK-8-）" class="headerlink" title="六、安全与密钥（JDK 8+）"></a>六、安全与密钥（JDK 8+）</h1><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>keytool</code></td>
+<td>生成&#x2F;管理密钥库</td>
+<td>创建自签名证书、导入导出 keystore、JWT RSA 密钥对</td>
+</tr>
+<tr>
+<td><code>jarsigner</code></td>
+<td>给 jar 签名</td>
+<td>校验第三方 jar 是否被篡改</td>
+</tr>
+<tr>
+<td><code>jdeps</code></td>
+<td>包依赖分析</td>
+<td>检查 jar 冲突、是否引用了内部 API</td>
+</tr>
+</tbody></table>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 生成密钥对</span></span><br><span class="line">keytool -genkeypair -<span class="built_in">alias</span> mykey -keyalg RSA -keysize 2048 \</span><br><span class="line">        -validity 365 -keystore app.jks -storepass xxx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看密钥库内容</span></span><br><span class="line">keytool -list -v -keystore app.jks</span><br><span class="line"></span><br><span class="line"><span class="comment"># 导出公钥证书</span></span><br><span class="line">keytool -<span class="built_in">export</span> -<span class="built_in">alias</span> mykey -keystore app.jks -file mykey.cer</span><br></pre></td></tr></table></figure>
+
+<p>做 JWT 的时候，用 keytool 生成 RSA 密钥对再转成 PKCS8 私钥格式，是比较方便的做法。</p>
+<hr>
+<h1 id="七、其他辅助"><a href="#七、其他辅助" class="headerlink" title="七、其他辅助"></a>七、其他辅助</h1><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>java -XshowSettings</code></td>
+<td>打印 JVM 版本、classpath、系统属性</td>
+<td>排查环境变量、<code>JAVA_HOME</code> 问题</td>
+</tr>
+<tr>
+<td><code>-XX:+PrintFlagsFinal -version</code></td>
+<td>打印所有可调参数及默认值</td>
+<td>调优前查参数支持情况和默认值</td>
+</tr>
+<tr>
+<td><code>jcmd -h</code> &#x2F; <code>java -h</code></td>
+<td>查看帮助</td>
+<td>忘记参数时先查帮助</td>
+</tr>
+</tbody></table>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查所有 GC 相关参数</span></span><br><span class="line">java -XX:+PrintFlagsFinal -version | grep -i gc</span><br><span class="line"></span><br><span class="line"><span class="comment"># 看 JVM 实际用的 classpath 和 home</span></span><br><span class="line">java -XshowSettings:properties -version</span><br></pre></td></tr></table></figure>
+
+<p><code>native2ascii</code>（JDK 8）在 JDK 9+ 已被移除，遇到老代码里 <code>\u4e2d</code> 这种转义可以自己写个小工具反查。</p>
+<hr>
+<h1 id="八、实战速查表"><a href="#八、实战速查表" class="headerlink" title="八、实战速查表"></a>八、实战速查表</h1><p>线上出问题的时候，直接对着这张表敲：</p>
+<table>
+<thead>
+<tr>
+<th>排查场景</th>
+<th>首选命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务 CPU 飙高</td>
+<td><code>top -H -p $(jps | grep App | cut -d&#39; &#39; -f1)</code> → <code>jstack &lt;tid&gt;</code> 找热点线程栈</td>
+</tr>
+<tr>
+<td>服务卡死无响应</td>
+<td><code>jstack &lt;pid&gt;</code> 看 DEADLOCK；<code>jcmd &lt;pid&gt; Thread.print</code> 兜底</td>
+</tr>
+<tr>
+<td>内存泄漏 OOM</td>
+<td><code>jmap -dump:live,format=b,file=heap.hprof &lt;pid&gt;</code> → MAT 分析</td>
+</tr>
+<tr>
+<td>Full GC 频繁</td>
+<td><code>jstat -gcutil &lt;pid&gt; 1000</code> + <code>jstat -gc &lt;pid&gt; 1000</code> 看晋升速率</td>
+</tr>
+<tr>
+<td>线上偶发慢请求</td>
+<td><code>jcmd &lt;pid&gt; JFR.start settings=profile duration=1h filename=diag.jfr</code></td>
+</tr>
+<tr>
+<td>打包发布瘦身</td>
+<td><code>jdeps --print-module-deps</code> → <code>jlink --compress=2</code></td>
+</tr>
+<tr>
+<td>类冲突&#x2F;版本冲突</td>
+<td><code>mvn dependency:tree</code>、<code>jdeps -verbose:class app.jar</code></td>
+</tr>
+<tr>
+<td>第三方 jar 里是什么</td>
+<td><code>jar tf xxx.jar</code> 看内部结构</td>
+</tr>
+<tr>
+<td>应用 jar 启动报找不到主类</td>
+<td><code>unzip -p app.jar META-INF/MANIFEST.MF</code> 看 Main-Class</td>
+</tr>
+</tbody></table>
+<h3 id="CPU-高排查完整流程"><a href="#CPU-高排查完整流程" class="headerlink" title="CPU 高排查完整流程"></a>CPU 高排查完整流程</h3><p>这是最高频的场景，单独说一遍：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 找到 Java 进程</span></span><br><span class="line">jps -l</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 找到 CPU 占用最高的线程（十进制转十六进制）</span></span><br><span class="line">top -H -p 5924</span><br><span class="line"><span class="comment">#   PID    USER  ...  %CPU  COMMAND</span></span><br><span class="line"><span class="comment">#   5925   lixl  ...  98.7  java</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;%x\n&#x27;</span> 5925     <span class="comment"># 输出 1725</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 转成十六进制后去线程栈里搜</span></span><br><span class="line">jstack 5924 | grep -A 30 <span class="string">&#x27;nid=0x1725&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>如果栈顶反复出现同一个方法，那就是它了。如果是 GC 线程（<code>GC Thread#</code>），说明问题不在业务代码，而在 GC 太频繁。</p>
+<hr>
+<h1 id="九、几个容易踩的坑"><a href="#九、几个容易踩的坑" class="headerlink" title="九、几个容易踩的坑"></a>九、几个容易踩的坑</h1><ol>
+<li><p><strong>jstack 出来的线程栈不是实时快照</strong>。多次采样对比着看，偶发问题要抓多次。生产环境用 <code>jstack</code> 连续采 3~5 次，间隔几秒。</p>
+</li>
+<li><p><strong><code>jmap -dump:live</code> 会触发 Full GC</strong>，高峰期别用。真要在线上抓，优先 JFR。</p>
+</li>
+<li><p><strong>JDK 版本影响命令可用性</strong>。<code>jpackage</code> 需要 14+，<code>jshell</code> 需要 9+，<code>jfr</code> 需要 11+。排查前先 <code>java -version</code> 确认。</p>
+</li>
+<li><p><strong><code>jstack</code> 打印到文件比看控制台靠谱</strong>。终端输出可能被截断，而且慢：<code>jstack -l 5924 &gt;&gt; p.log</code>。</p>
+</li>
+<li><p><strong>attach 机制在容器里可能失效</strong>。JDK 9+ 增加了 ptrace 限制，容器内 attach 失败是常见问题，这时用 <code>jcmd &lt;pid&gt;</code> 同样会失败，要么给容器加 <code>--cap-add=SYS_PTRACE</code>，要么改用 JFR（通过启动参数在容器启动时录制）。</p>
+</li>
+<li><p>**别在生产环境跑 <code>jconsole</code>**。它通过 attach 频繁拉取堆信息，会带来明显开销。</p>
+</li>
+</ol>
+<hr>
+<h1 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h1><p>按场景记就行：</p>
+<ul>
+<li><strong>开发期</strong> → <code>jshell</code> &#x2F; <code>javap</code> &#x2F; <code>jar</code> &#x2F; <code>javac -Xlint</code></li>
+<li><strong>启动与调优</strong> → <code>java -XX:+PrintFlagsFinal</code> &#x2F; <code>jlink</code> &#x2F; <code>jpackage</code></li>
+<li><strong>线上排查</strong> → **<code>jcmd</code> + <code>jps</code> + <code>jstack</code> + <code>jstat</code> + <code>jmap</code>**，条件允许优先用 <strong>JFR</strong></li>
+<li><strong>证书安全</strong> → <code>keytool</code> &#x2F; <code>jarsigner</code></li>
+</ul>
+<p>把这些命令用熟，比再学一个花里胡哨的第三方监控工具更有用——因为它们永远在，且不需要额外装任何东西。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/jvm/" rel="tag"># jvm</a>
+              <a href="/hexoblog/tags/java/" rel="tag"># java</a>
+              <a href="/hexoblog/tags/jdk/" rel="tag"># jdk</a>
+              <a href="/hexoblog/tags/%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90/" rel="tag"># 性能分析</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261015094417.html" rel="prev" title="CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案">
+      <i class="fa fa-chevron-left"></i> CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261109090316.html" rel="next" title="SSE 技术介绍：与 HTTP、WebSocket 的关系及 Spring Boot + jQuery 实践">
+      SSE 技术介绍：与 HTTP、WebSocket 的关系及 Spring Boot + jQuery 实践 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E8%BF%90%E8%A1%8C%E4%B8%8E%E7%BC%96%E8%AF%91"><span class="nav-number">1.</span> <span class="nav-text">一、运行与编译</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#jshell%EF%BC%9A%E8%B0%83%E8%AF%95%E5%88%A9%E5%99%A8"><span class="nav-number">1.0.1.</span> <span class="nav-text">jshell：调试利器</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#javap%EF%BC%9A%E7%9C%8B%E6%B3%9B%E5%9E%8B%E6%93%A6%E9%99%A4%E5%92%8C%E5%AD%97%E8%8A%82%E7%A0%81"><span class="nav-number">1.0.2.</span> <span class="nav-text">javap：看泛型擦除和字节码</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%89%93%E5%8C%85%E4%B8%8E%E5%88%86%E5%8F%91"><span class="nav-number">2.</span> <span class="nav-text">二、打包与分发</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#jlink-jdeps%EF%BC%9A%E9%95%9C%E5%83%8F%E7%98%A6%E8%BA%AB%E5%BF%85%E5%A4%87"><span class="nav-number">2.0.1.</span> <span class="nav-text">jlink + jdeps：镜像瘦身必备</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#jpackage%EF%BC%9A%E4%B8%80%E6%9D%A1%E5%91%BD%E4%BB%A4%E5%87%BA%E5%AE%89%E8%A3%85%E5%8C%85"><span class="nav-number">2.0.2.</span> <span class="nav-text">jpackage：一条命令出安装包</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%AF%8A%E6%96%AD%E4%B8%8E%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5%EF%BC%88%E6%9C%80%E5%B8%B8%E7%94%A8%EF%BC%89"><span class="nav-number">3.</span> <span class="nav-text">三、诊断与故障排查（最常用）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#GC-%E7%9B%91%E6%8E%A7%E7%BB%84%E5%90%88%E6%8B%B3"><span class="nav-number">3.0.1.</span> <span class="nav-text">GC 监控组合拳</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%BB%E9%94%81%E6%8E%92%E6%9F%A5"><span class="nav-number">3.0.2.</span> <span class="nav-text">死锁排查</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F"><span class="nav-number">3.0.3.</span> <span class="nav-text">内存泄漏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#jcmd%EF%BC%9AJDK-7-%E7%9A%84%E7%BB%9F%E4%B8%80%E5%85%A5%E5%8F%A3"><span class="nav-number">3.0.4.</span> <span class="nav-text">jcmd：JDK 7+ 的统一入口</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90"><span class="nav-number">4.</span> <span class="nav-text">四、性能分析</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E8%BF%9C%E7%A8%8B%E8%AF%8A%E6%96%AD"><span class="nav-number">5.</span> <span class="nav-text">五、远程诊断</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%AE%89%E5%85%A8%E4%B8%8E%E5%AF%86%E9%92%A5%EF%BC%88JDK-8-%EF%BC%89"><span class="nav-number">6.</span> <span class="nav-text">六、安全与密钥（JDK 8+）</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%85%B6%E4%BB%96%E8%BE%85%E5%8A%A9"><span class="nav-number">7.</span> <span class="nav-text">七、其他辅助</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E5%AE%9E%E6%88%98%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="nav-number">8.</span> <span class="nav-text">八、实战速查表</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#CPU-%E9%AB%98%E6%8E%92%E6%9F%A5%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="nav-number">8.0.1.</span> <span class="nav-text">CPU 高排查完整流程</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%87%A0%E4%B8%AA%E5%AE%B9%E6%98%93%E8%B8%A9%E7%9A%84%E5%9D%91"><span class="nav-number">9.</span> <span class="nav-text">九、几个容易踩的坑</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">10.</span> <span class="nav-text">总结</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : '3e2096d8f5481b7d17ddbb7df2b16f1a',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

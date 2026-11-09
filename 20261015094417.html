@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="老系统上装新东西，先搞清楚”为什么装不上”，比记住敲哪几条命令有用得多。  一、先说清楚：为什么官方包装不上CentOS 7 已经 EOL 很久了，但公司里总还有一批老机器跑着它。这些机器上要装 Node.js 18 以上（比如跑前端构建、Claude Code、各种 CLI 工具），一上手就会撞墙： 12$ node -v.&#x2F;node: &#x2F;lib64&#x2F;libc.so.6: version &#96;G">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261015094417.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="老系统上装新东西，先搞清楚”为什么装不上”，比记住敲哪几条命令有用得多。  一、先说清楚：为什么官方包装不上CentOS 7 已经 EOL 很久了，但公司里总还有一批老机器跑着它。这些机器上要装 Node.js 18 以上（比如跑前端构建、Claude Code、各种 CLI 工具），一上手就会撞墙： 12$ node -v.&#x2F;node: &#x2F;lib64&#x2F;libc.so.6: version &#96;G">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-15T01:44:17.000Z">
+<meta property="article:modified_time" content="2026-10-15T01:45:15.013Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="nodejs">
+<meta property="article:tag" content="linux">
+<meta property="article:tag" content="centos">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261015094417.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261015094417.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          CentOS 7 安装 Node.js v18.x——glibc 版本不兼容的绕行方案
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-10-15 09:44:17 / 修改时间：09:45:15" itemprop="dateCreated datePublished" datetime="2026-10-15T09:44:17+08:00">2026-10-15</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>老系统上装新东西，先搞清楚”为什么装不上”，比记住敲哪几条命令有用得多。</p>
+</blockquote>
+<h2 id="一、先说清楚：为什么官方包装不上"><a href="#一、先说清楚：为什么官方包装不上" class="headerlink" title="一、先说清楚：为什么官方包装不上"></a>一、先说清楚：为什么官方包装不上</h2><p>CentOS 7 已经 EOL 很久了，但公司里总还有一批老机器跑着它。这些机器上要装 Node.js 18 以上（比如跑前端构建、Claude Code、各种 CLI 工具），一上手就会撞墙：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ node -v</span><br><span class="line">./node: /lib64/libc.so.6: version `GLIBC_2.28&#x27; not found (required by ./node)</span><br></pre></td></tr></table></figure>
+
+<p>根因不复杂。Node.js 18 开始，官方 Linux 二进制包是在 RHEL 8 &#x2F; Ubuntu 20.04 上编译的，要求 <strong>glibc ≥ 2.28</strong>；而 CentOS 7 自带的 glibc 停留在 <strong>2.17</strong>。动态链接器找不到高版本符号，程序就直接起不来。</p>
+<p>先确认一下自己机器的情况：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">$ cat /etc/centos-release</span><br><span class="line">CentOS Linux release 7.9.2009 (Core)</span><br><span class="line"></span><br><span class="line">$ ldd --version | head -n 1</span><br><span class="line">ldd (GNU libc) 2.17</span><br><span class="line"></span><br><span class="line">$ uname -a</span><br><span class="line">Linux xxx-host 3.10.0-1160.99.1.el7.x86_64 #1 SMP Mon Nov 16 18:04:05 UTC 2020 x86_64 x86_64 x86_64 GNU/Linux</span><br></pre></td></tr></table></figure>
+
+<p><code>ldd --version</code> 是判断这类问题最快的命令，以后遇到”二进制跑不起来”都可以先看它。</p>
+<h2 id="二、方案取舍"><a href="#二、方案取舍" class="headerlink" title="二、方案取舍"></a>二、方案取舍</h2><p>网上能搜到的路子大致这么几种，按我的推荐顺序排：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>风险</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用 unofficial-builds 的 glibc-217 包</td>
+<td>低</td>
+<td><strong>首选</strong>。社区用老 glibc 重新编译，功能与官方一致，不动系统</td>
+</tr>
+<tr>
+<td>源码编译 Node.js</td>
+<td>中</td>
+<td>能跑，但要装 Python 3、gcc 高版本，耗时长，适合必须用新版本的场景</td>
+</tr>
+<tr>
+<td>nvm + 老版本 Node</td>
+<td>低</td>
+<td>多版本共存很方便，但 nvm 本身也要依赖一个能跑的 node 做引导</td>
+</tr>
+<tr>
+<td>容器化（Docker&#x2F;Podman）</td>
+<td>低</td>
+<td>有 Docker 的话其实是最干净的方案，直接用 node:18 镜像</td>
+</tr>
+<tr>
+<td>升级 glibc</td>
+<td><strong>高</strong></td>
+<td>glibc 是系统地基，强升可能让 ssh、yum 甚至系统启动出问题，生产机千万别碰</td>
+</tr>
+<tr>
+<td>升级 CentOS 到 8&#x2F;9</td>
+<td><strong>高</strong></td>
+<td>内核、Python、yum 全变，等于重做系统</td>
+</tr>
+</tbody></table>
+<p>除非是空白机器，否则我一般不碰最后两个。这篇走第一条路线。</p>
+<h2 id="三、安装步骤"><a href="#三、安装步骤" class="headerlink" title="三、安装步骤"></a>三、安装步骤</h2><h3 id="1-下载兼容构建包"><a href="#1-下载兼容构建包" class="headerlink" title="1. 下载兼容构建包"></a>1. 下载兼容构建包</h3><p>unofficial-builds 是 Node.js 官方提供的非官方构建地址，专门为 glibc 偏老的系统（CentOS 7、Alpine 等）做兼容编译，功能与官方版本一致。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ cd /tmp</span><br><span class="line"></span><br><span class="line">$ wget https://unofficial-builds.nodejs.org/download/release/v18.20.8/node-v18.20.8-linux-x64-glibc-217.tar.gz</span><br><span class="line"></span><br><span class="line">$ wget https://unofficial-builds.nodejs.org/download/release/v18.20.8/SHASUMS256.txt</span><br></pre></td></tr></table></figure>
+
+<p>顺手校验一下，非官方源更应该养成这个习惯：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ sha256sum node-v18.20.8-linux-x64-glibc-217.tar.gz | cut -d&#x27; &#x27; -f1</span><br><span class="line">$ grep &#x27;linux-x64-glibc-217.tar.gz&#x27; SHASUMS256.txt | cut -d&#x27; &#x27; -f1</span><br></pre></td></tr></table></figure>
+
+<p>两个 hash 一致就没问题。</p>
+<blockquote>
+<p>版本选择：18.20.8 是 18.x 的最后一个版本，2025 年 3 月发布。Node.js 18 已进入维护期，工具链兼容性最好，闭眼选它就行。顺带一提，unofficial-builds 上 20&#x2F;22 也有 glibc-217 包，但对需要 node-gyp 编译原生模块的场景（sharp、node-sass 之类）建议先在测试机验证，我个人还是锁 18。</p>
+</blockquote>
+<h3 id="2-解压并放到独立目录"><a href="#2-解压并放到独立目录" class="headerlink" title="2. 解压并放到独立目录"></a>2. 解压并放到独立目录</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ tar -xzvf node-v18.20.8-linux-x64-glibc-217.tar.gz</span><br><span class="line"></span><br><span class="line">$ mv ./node-v18.20.8-linux-x64-glibc-217 /data/nodejs</span><br></pre></td></tr></table></figure>
+
+<p>装到 <code>/data/nodejs</code> 而不是 <code>/usr/local</code>，是为了跟系统自带的 <code>/usr/bin/node</code>（如果有）物理隔离，出问题能一眼回滚。</p>
+<h3 id="3-建立软链接"><a href="#3-建立软链接" class="headerlink" title="3. 建立软链接"></a>3. 建立软链接</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ ln -sf /data/nodejs/bin/node  /usr/local/bin/</span><br><span class="line">$ ln -sf /data/nodejs/bin/npm   /usr/local/bin/</span><br><span class="line">$ ln -sf /data/nodejs/bin/npx   /usr/local/bin/</span><br></pre></td></tr></table></figure>
+
+<p>有了软链接，很多不读 profile 的场景（比如 crontab、部分 systemd 服务、<code>sudo</code> 后的非登录 shell）也能直接找到 node，少踩很多”明明装了却 command not found”的坑。</p>
+<h3 id="4-配置环境变量"><a href="#4-配置环境变量" class="headerlink" title="4. 配置环境变量"></a>4. 配置环境变量</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ vim /etc/profile</span><br></pre></td></tr></table></figure>
+
+<p>末尾追加：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> NODE_HOME=/data/nodejs</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="variable">$NODE_HOME</span>/bin:<span class="variable">$PATH</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">export</span> NODE_GLOBAL=/data/nodejs_repo/node_global_v18</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="variable">$NODE_GLOBAL</span>/bin:<span class="variable">$PATH</span></span><br></pre></td></tr></table></figure>
+
+<p>其中 <code>NODE_GLOBAL</code> 是全局包安装目录，配合下面的 <code>npm config set prefix</code> 使用，后面会讲为什么必须配。生效：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ source /etc/profile</span><br></pre></td></tr></table></figure>
+
+<p>非 root 用户还要确认自己的 <code>~/.bash_profile</code> 里也 source 了 <code>/etc/profile</code>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ grep -n &#x27;profile&#x27; ~/.bash_profile</span><br></pre></td></tr></table></figure>
+
+<p>CentOS 7 默认只有登录 shell 会加载 profile，用 <code>ssh</code> 登录是没问题，但如果是通过某些跳板机或非交互方式执行，就得手动补一行。</p>
+<h3 id="5-验证"><a href="#5-验证" class="headerlink" title="5. 验证"></a>5. 验证</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">$ node -v</span><br><span class="line">v18.20.8</span><br><span class="line"></span><br><span class="line">$ npm -v</span><br><span class="line">10.8.2</span><br><span class="line"></span><br><span class="line">$ which node</span><br><span class="line">/usr/local/bin/node</span><br><span class="line"></span><br><span class="line">$ node -e &quot;console.log(process.versions.modules, new Intl.DateTimeFormat().resolvedOptions().timeZone)&quot;</span><br><span class="line">118 Asia/Shanghai</span><br></pre></td></tr></table></figure>
+
+<p>最后一条顺带确认了 ICU 国际化数据和时区都正常，中文格式化不会出问题。</p>
+<h2 id="四、npm-配置：别再用淘宝那个老源了"><a href="#四、npm-配置：别再用淘宝那个老源了" class="headerlink" title="四、npm 配置：别再用淘宝那个老源了"></a>四、npm 配置：别再用淘宝那个老源了</h2><p>这一步是很多人踩坑的重灾区。</p>
+<p><strong>1）换镜像源。</strong> 网上大量教程还在写 <code>https://registry.npm.taobao.org</code>，这个域名早已停止维护并迁移，现在应该用：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ npm config set registry https://registry.npmmirror.com</span><br><span class="line"></span><br><span class="line">$ npm config get registry</span><br><span class="line">https://registry.npmmirror.com/</span><br></pre></td></tr></table></figure>
+
+<p><strong>2）指定全局包目录。</strong> 不配的话，默认装到 <code>/usr/local/lib/node_modules</code>，普通用户执行 <code>npm i -g</code> 就会撞上权限错误：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">npm ERR! code EACCES</span><br><span class="line">npm ERR! Error: EACCES: permission denied, mkdir &#x27;/usr/local/lib/node_modules/xxx&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>先建目录，再配 prefix 和 cache：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ mkdir -pv /data/nodejs_repo/node_global_v18</span><br><span class="line">$ mkdir -pv /data/nodejs_repo/node_cache_v18</span><br><span class="line"></span><br><span class="line">$ npm config set prefix &quot;/data/nodejs_repo/node_global_v18&quot;</span><br><span class="line">$ npm config set cache     &quot;/data/nodejs_repo/node_cache_v18&quot;</span><br></pre></td></tr></table></figure>
+
+<p>最后确认一遍配置落地情况：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ npm config list</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>三个 <code>npm config set</code> 执行后，实际是写入了 <code>~/.npmrc</code>。另外建议执行 <code>npm config set unsafe-perm false</code>，避免依赖里的安装脚本被默认以 root 身份跑。</p>
+</blockquote>
+<h2 id="五、装点常用工具"><a href="#五、装点常用工具" class="headerlink" title="五、装点常用工具"></a>五、装点常用工具</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"># 包管理器（国内环境速度差别很明显）</span><br><span class="line">$ npm install -g pnpm</span><br><span class="line">$ npm install -g yarn</span><br><span class="line"></span><br><span class="line"># 前端工程脚手架（按需）</span><br><span class="line">$ npm install -g @vue/cli</span><br><span class="line">$ npm install -g webpack webpack-cli</span><br><span class="line"></span><br><span class="line"># 需要多版本共存时再装 nvm，与前面的全局安装不冲突</span><br><span class="line">$ npm install -g nvm</span><br></pre></td></tr></table></figure>
+
+<p>装完检查一下全局命令是否可执行：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ ls -l /data/nodejs_repo/node_global_v18/bin/</span><br><span class="line">$ pnpm -v</span><br></pre></td></tr></table></figure>
+
+<h2 id="六、几个容易踩的坑"><a href="#六、几个容易踩的坑" class="headerlink" title="六、几个容易踩的坑"></a>六、几个容易踩的坑</h2><p><strong>1）sudo 之后命令找不到。</strong><br><code>sudo</code> 默认会清空 <code>PATH</code> 环境变量（除非用 <code>sudo -E</code> 或在 <code>sudoers</code> 里配 <code>secure_path</code>）。如果脚本里需要 root 执行 node，直接在脚本里写绝对路径 <code>/data/nodejs/bin/node</code> 最省事。</p>
+<p><strong>2）npm 升级别手贱。</strong><br>Node 18 自带的 npm 是 10.x，够用。真要升也升到同大版本，别跨到 npm 11+，某些老 glibc 环境会被折腾出问题。稳妥的做法是直接换成 <code>pnpm</code> 或 <code>yarn</code>，顺便体验一下更快的安装速度。</p>
+<p><strong>3）原生模块编译失败。</strong><br>带 C++ 代码的依赖（sharp、canvas、node-sass 等）在老系统上经常挂在 node-gyp 这一步，通常是缺少编译工具链：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ yum install -y gcc gcc-c++ make python3</span><br></pre></td></tr></table></figure>
+
+<p>如果实在搞不定，退一步用纯 JS 实现同功能的包。</p>
+<p><strong>4）文件链接后 node 还是旧的。</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hash -r</span><br></pre></td></tr></table></figure>
+<p>shell 会缓存命令路径，换版本后如果 <code>node -v</code> 没变，先敲这条。</p>
+<p><strong>5）npm cache 越涨越大。</strong><br>配了独立 cache 目录之后定期清理：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ npm cache clean --force</span><br></pre></td></tr></table></figure>
+
+<h2 id="七、卸载-x2F-回滚"><a href="#七、卸载-x2F-回滚" class="headerlink" title="七、卸载 &#x2F; 回滚"></a>七、卸载 &#x2F; 回滚</h2><p>整个过程没有改动任何系统自带文件，回滚很干脆：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ rm -f /usr/local/bin/node /usr/local/bin/npm /usr/local/bin/npx</span><br><span class="line">$ rm -rf /data/nodejs /data/nodejs_repo</span><br><span class="line">$ vim /etc/profile      # 删掉追加的那几行</span><br><span class="line">$ source /etc/profile</span><br></pre></td></tr></table></figure>
+
+<h2 id="八、总结"><a href="#八、总结" class="headerlink" title="八、总结"></a>八、总结</h2><p>整个流程其实就四件事：</p>
+<ol>
+<li>确认 glibc 版本，确认确实不兼容</li>
+<li>下载 unofficial-builds 的 <code>glibc-217</code> 包，校验 hash，装到独立目录</li>
+<li>软链接 + 环境变量，让 node&#x2F;npm&#x2F;npx 各处都能被找到</li>
+<li>配好 registry、prefix、cache，避开老源和权限两个大坑</li>
+</ol>
+<p>老系统上装新版本，本质上永远是同一道题：<strong>要么让新东西迁就老环境，要么把新东西隔离在容器里</strong>。glibc 是绝对不能动的地基，那就只能迁就它。真正需要长期跟进的场景（尤其是要跑原生模块），我还是建议上容器——把兼容性问题交给镜像构建去解决，宿主机保持干净。</p>
+<hr>
+<p>参考：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/a1374469523/article/details/157258711">CentOS 7 安装 Node.js v18.x 完整教程</a></li>
+<li><a target="_blank" rel="noopener" href="https://unofficial-builds.nodejs.org/">unofficial-builds.nodejs.org</a></li>
+<li><a target="_blank" rel="noopener" href="https://npmmirror.com/">npmmirror 镜像站</a></li>
+<li>本博客旧文：<a href="/hexoblog/20190705162535.html">hexo使用</a> 里的 nodejs 环境安装部分（那会儿用的还是淘宝源）</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/nodejs/" rel="tag"># nodejs</a>
+              <a href="/hexoblog/tags/linux/" rel="tag"># linux</a>
+              <a href="/hexoblog/tags/centos/" rel="tag"># centos</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20260914000000.html" rel="prev" title="线上服务器突然变慢，我花了2小时才定位到一个定时任务——聊聊Linux系统排障那些事">
+      <i class="fa fa-chevron-left"></i> 线上服务器突然变慢，我花了2小时才定位到一个定时任务——聊聊Linux系统排障那些事
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261015152853.html" rel="next" title="JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这">
+      JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E8%AF%B4%E6%B8%85%E6%A5%9A%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%98%E6%96%B9%E5%8C%85%E8%A3%85%E4%B8%8D%E4%B8%8A"><span class="nav-number">1.</span> <span class="nav-text">一、先说清楚：为什么官方包装不上</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%96%B9%E6%A1%88%E5%8F%96%E8%88%8D"><span class="nav-number">2.</span> <span class="nav-text">二、方案取舍</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="nav-number">3.</span> <span class="nav-text">三、安装步骤</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%B8%8B%E8%BD%BD%E5%85%BC%E5%AE%B9%E6%9E%84%E5%BB%BA%E5%8C%85"><span class="nav-number">3.1.</span> <span class="nav-text">1. 下载兼容构建包</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E8%A7%A3%E5%8E%8B%E5%B9%B6%E6%94%BE%E5%88%B0%E7%8B%AC%E7%AB%8B%E7%9B%AE%E5%BD%95"><span class="nav-number">3.2.</span> <span class="nav-text">2. 解压并放到独立目录</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%BB%BA%E7%AB%8B%E8%BD%AF%E9%93%BE%E6%8E%A5"><span class="nav-number">3.3.</span> <span class="nav-text">3. 建立软链接</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E9%85%8D%E7%BD%AE%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="nav-number">3.4.</span> <span class="nav-text">4. 配置环境变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E9%AA%8C%E8%AF%81"><span class="nav-number">3.5.</span> <span class="nav-text">5. 验证</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81npm-%E9%85%8D%E7%BD%AE%EF%BC%9A%E5%88%AB%E5%86%8D%E7%94%A8%E6%B7%98%E5%AE%9D%E9%82%A3%E4%B8%AA%E8%80%81%E6%BA%90%E4%BA%86"><span class="nav-number">4.</span> <span class="nav-text">四、npm 配置：别再用淘宝那个老源了</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E8%A3%85%E7%82%B9%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7"><span class="nav-number">5.</span> <span class="nav-text">五、装点常用工具</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%87%A0%E4%B8%AA%E5%AE%B9%E6%98%93%E8%B8%A9%E7%9A%84%E5%9D%91"><span class="nav-number">6.</span> <span class="nav-text">六、几个容易踩的坑</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%8D%B8%E8%BD%BD-x2F-%E5%9B%9E%E6%BB%9A"><span class="nav-number">7.</span> <span class="nav-text">七、卸载 &#x2F; 回滚</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">8.</span> <span class="nav-text">八、总结</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : '55cbbc07d5b9ec3a2d57193340d7bea2',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

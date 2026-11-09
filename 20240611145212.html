@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="volatile 线程可见性、禁止指令重排如何保证指令重排? 内存屏障分为os与jvm两种实现 os 1.内存屏障：sfence&#x2F;mfence等系统原语     2.锁总线 （多个cpu读写内存的时候，通过lock指令锁住总线，保证只有一个cpu访问内存） jvm 1. java code 上volatile关键字     2.bytecode 也是volatile关键字     3.j">
+<meta property="og:type" content="article">
+<meta property="og:title" content="java多线程与高并发">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20240611145212.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="volatile 线程可见性、禁止指令重排如何保证指令重排? 内存屏障分为os与jvm两种实现 os 1.内存屏障：sfence&#x2F;mfence等系统原语     2.锁总线 （多个cpu读写内存的时候，通过lock指令锁住总线，保证只有一个cpu访问内存） jvm 1. java code 上volatile关键字     2.bytecode 也是volatile关键字     3.j">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="file:///C:/Users/lixl/Pictures/Typedown/52504469-94c3-42b4-9110-8a4c2663405d.png?msec=1718041606600">
+<meta property="article:published_time" content="2024-06-11T06:53:25.000Z">
+<meta property="article:modified_time" content="2024-06-11T09:44:42.756Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="Thread">
+<meta property="article:tag" content="Lock">
+<meta property="article:tag" content="jol">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="file:///C:/Users/lixl/Pictures/Typedown/52504469-94c3-42b4-9110-8a4c2663405d.png?msec=1718041606600">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20240611145212.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>java多线程与高并发 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20240611145212.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          java多线程与高并发
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2024-06-11 14:53:25 / 修改时间：17:44:42" itemprop="dateCreated datePublished" datetime="2024-06-11T14:53:25+08:00">2024-06-11</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <h3 id="volatile-线程可见性、禁止指令重排"><a href="#volatile-线程可见性、禁止指令重排" class="headerlink" title="volatile 线程可见性、禁止指令重排"></a>volatile 线程可见性、禁止指令重排</h3><p>如何保证指令重排?</p>
+<p>内存屏障分为os与jvm两种实现</p>
+<p>os 1.内存屏障：sfence&#x2F;mfence等系统原语</p>
+<p>    2.锁总线 （多个cpu读写内存的时候，通过lock指令锁住总线，保证只有一个cpu访问内存）</p>
+<p>jvm 1. java code 上volatile关键字</p>
+<p>    2.bytecode 也是volatile关键字</p>
+<p>    3.jvm 层面 (jsr要求实现内存屏障 在读写volatile变量前后加屏障)</p>
+<p>    4.hotspot实现 (查看OrderAccess::fence lock总线，因为这种方法所有的cpu都支持)</p>
+<p>1 cup(ALU+REG) &gt; 3 cache(L1&#x2F;L2&#x2F; L3共享) &gt; 100 memory &gt; 100w disk</p>
+<p>超线程 1个ALU对应两组pc+alu</p>
+<h3 id="ThreadLocal"><a href="#ThreadLocal" class="headerlink" title="ThreadLocal"></a>ThreadLocal</h3><h3 id="强软弱虚引用"><a href="#强软弱虚引用" class="headerlink" title="强软弱虚引用"></a>强软弱虚引用</h3><p>强引用： 不使用的变量、对象会被回收</p>
+<p>软引用：SoftReference 堆内存不足时回收</p>
+<p>弱引用：WeakReference 使用一次就被回收</p>
+<p>虚引用：PhantomReference 引用不到，管理堆外内存(jvm专门的线程， DirectByteBuffer)</p>
+<p>应用nio以及netty zero-zopy</p>
+<h3 id="线程切换"><a href="#线程切换" class="headerlink" title="线程切换"></a>线程切换</h3><p>分为内核线程和应用线程；</p>
+<p>java的Thread与内核线程是1:1，</p>
+<p>而Go的纤程与内核线程是m:n(m远大于n，且纤程之间可以同步数据)；</p>
+<p>java扩展的纤程框架：Quasar、Kilim</p>
+<h3 id="锁的概念"><a href="#锁的概念" class="headerlink" title="锁的概念"></a>锁的概念</h3><p>多个线程访问同一个资源的时候，这个资源必须上锁才能正常访问；</p>
+<p>锁对象可以随意指定(object或者class)</p>
+<p>不持有锁的线程怎么办，CAS、等待队列（需要经过os调度，所以是重量级锁）、</p>
+<p>锁的效率：看等待的线程多少，等待的人多时cas比较消耗cpu；还不如重量级锁的效率高</p>
+<p>锁的四种状态、</p>
+<h3 id="多线程执行count"><a href="#多线程执行count" class="headerlink" title="多线程执行count++"></a>多线程执行count++</h3><p>synchronized 锁住代码段</p>
+<p>juc atomicInteger –&gt; UnSafe.compareAndSwap() CAS &#x2F;自旋锁</p>
+<p>cas: 循环执行、写入的时候检查是否是读出来的数据</p>
+<ol>
+<li><p>ABA问题：加版本号或时间戳解决</p>
+</li>
+<li><p>CAS修改值的时候的原子性问题 Atomic::cmpxchg –&gt; asm</p>
+</li>
+</ol>
+<h3 id="synchronized锁升级过程"><a href="#synchronized锁升级过程" class="headerlink" title="synchronized锁升级过程"></a>synchronized锁升级过程</h3><p><img src="file:///C:/Users/lixl/Pictures/Typedown/52504469-94c3-42b4-9110-8a4c2663405d.png?msec=1718041606600" alt="5250446994c342b491108a4c2663405d"></p>
+<p>偏向锁：在锁对象上加上线程id</p>
+<p>轻量级锁（自旋锁）：有线程竞争的时候，偏向锁升级为轻量级锁</p>
+<p>重量级锁：线程重度竞争时，加入os线程调度队列</p>
+<h3 id="jol内存布局-8Byte的倍数"><a href="#jol内存布局-8Byte的倍数" class="headerlink" title="jol内存布局(8Byte的倍数)"></a>jol内存布局(8Byte的倍数)</h3><p>markword</p>
+<p>class pointer</p>
+<p>instance data</p>
+<p>padding data</p>
+<h3 id="缓存行-cacheline"><a href="#缓存行-cacheline" class="headerlink" title="缓存行 cacheline"></a>缓存行 cacheline</h3><p>1 cl &#x3D; 64 Byte &#x3D; 8 long</p>
+<p>缓存行对齐 disruptor</p>
+<h3 id="juc"><a href="#juc" class="headerlink" title="juc"></a>juc</h3><h4 id="ReentrantLock"><a href="#ReentrantLock" class="headerlink" title="ReentrantLock"></a>ReentrantLock</h4><p>与synchronized一样，属于互斥锁</p>
+<pre><code>ReentrantLock lock = new ReentrantLock ();//默认非公平锁
+lock.lock();//加锁
+try&#123;
+    //...
+&#125;finally&#123;
+    lock.unlock();//释放锁
+&#125;
+</code></pre>
+<p>lock方法</p>
+<ol>
+<li><p>FairSync :公平锁 执行lock方法时先看是否有锁，已经加锁就先排队</p>
+</li>
+<li><p>NonefairSync：非公平锁 先尝试获取锁，获取不到锁再加锁acquire()方法尝试获取锁，</p>
+</li>
+</ol>
+<p>AQS AbstractQueuedSynchronizer (CAS加volatile实现)</p>
+<ol>
+<li><p>双向链表(queue) Node(prev&#x2F;next&#x2F;thread)</p>
+</li>
+<li><p>volatile status&#x3D;1就排队</p>
+</li>
+</ol>
+<p>acquire方法</p>
+<p>    1. 使用Unsafe.cas设置status值</p>
+<p>    2. 调用tryAcquire加锁，</p>
+<p>可重入锁：一个线程在已经给方法加锁的情况下，还可以再次进去这个方法</p>
+<p>tryAcquire方法</p>
+<p>1.非公平锁 state&#x3D;&#x3D;0判断 、获取锁并添加线程标识</p>
+<p>2.公平锁 先判断队列是否有线程排队、state&#x3D;&#x3D;0判断 、获取锁并添加线程标识</p>
+<p>addWaiter()方法</p>
+<p>获取锁失败的线程、封装为Node、排队到AQS队列</p>
+<p>acquireQueued()方法</p>
+<p>1.检查当前node是否排在第一个(不算head)，再次执行tryAcquire</p>
+<p>2.不为头节点的下一个节点，尝试挂起</p>
+<p>Node</p>
+<p>waieStatus 1取消 0正常 -1挂起</p>
+<p>unlock() 释放锁 release()</p>
+<h3 id="线程池"><a href="#线程池" class="headerlink" title="线程池"></a>线程池</h3><h4 id="ThreadPoolExecutor"><a href="#ThreadPoolExecutor" class="headerlink" title="ThreadPoolExecutor"></a>ThreadPoolExecutor</h4><ol>
+<li>应用方法</li>
+</ol>
+<p>  为啥要用线程池？</p>
+<p>  Executors提供封装好的线程池、实践中无法满足要求</p>
+<ol start="2">
+<li>7个参数</li>
+</ol>
+<p>  corePoolsize &#x2F;&#x2F;核心线程数</p>
+<p>  maxinumPoilSize &#x2F;&#x2F;最大线程数</p>
+<p>  keepAliveTime&#x2F;unit 非核心线程空闲时间&#x2F;单位</p>
+<p>  workQueue &#x2F;&#x2F;阻塞队列</p>
+<p>  threadFactory &#x2F;&#x2F;线程工厂(配置线程名)</p>
+<p>  rejectExecHandler &#x2F;&#x2F;拒绝策略(阻塞队列满了) 几种策略abort&#x2F;caller&#x2F;discardOld&#x2F;discard</p>
+<ol start="3">
+<li>执行流程</li>
+</ol>
+<p>  任务提交到线程池后，线程池的处理流程</p>
+<p>  execute() : 工作线程是否小于核心线程(是的话直接创建新线程)、判断工作队列是否满(否直接排队)、工作线程数是否达到最大线程数(创建非核心线程并执行当前任务)、走拒绝策略</p>
+<ol start="4">
+<li>ThreadPoolExecutor状态</li>
+</ol>
+<p>  4.1 AtomicInteger ctl (1.高三位标识线程池当前状态 2.低29位表示工作线程个数)</p>
+<p>  4.2 RUNNING(正常执行、处理任务)</p>
+<p>  SHUTDOWN(不接受新任务)</p>
+<p>  STOP(不接受任务、中断正在执行的任务、不处理队列任务)</p>
+<p>  TIDYING(过渡状态，需要重写terminated方法)</p>
+<p>  TERMINATED 销毁状态</p>
+<p>  shutdown()与shutdownNow()的区别：shutdown调用后，线程池不再接收新任务，将正在执行的以及排队的执行完；shutdownNow调用后，会直接进入过渡状态(啥也不干了)等待下一步被销毁。</p>
+<ol start="5">
+<li>execute()</li>
+</ol>
+<p>  addWorker(command)</p>
+<p>  workQueue.offer(command)</p>
+<p>  addWorker(null, false) 为了处理工作线程数为0，但队列中仍有任务排队；<strong>怎么处理的</strong></p>
+<ol start="6">
+<li>addWorker() 添加工作线程</li>
+</ol>
+<p>  6.1先判断线程池状态及工作线程数量</p>
+<p>  只要不是RUNNING状态，就不处理新任务；</p>
+<p>  如果是SHOTDOWN并且addWorker(null, false)，</p>
+<p>  6.2添加并启动工作线程</p>
+<p>  加锁后进行状态判断(防止其他线程showdown)</p>
+<ol start="7">
+<li>Worker对象( extends AbstractQueuedSynchronizer implements Runnable)</li>
+</ol>
+<p>  AbstractQueuedSynchronizer 线程中断</p>
+<p>  Runnable 存储执行的任务</p>
+<p>  thread 绑定工作线程</p>
+<p>  Runnable firstTask 需要执行的任务(execute传入的runnable对象)</p>
+<p>  &#x2F;&#x2F;中断线程不是立即让线程停止，而是给thread的中断标识设置为true</p>
+<ol start="8">
+<li>runWorker() 执行任务(当前工作线程来执行)</li>
+</ol>
+<p>  8.1获取传入的runnable对象并执行</p>
+<p>  8.2runnable对象为空，从工作队列里取一个并执行</p>
+<ol start="9">
+<li>getTask() 从工作队列中获取任务</li>
+</ol>
+<p>  SHUTDOWN或STOP且workqueue为空，干掉当前线程</p>
+<p>  干掉超时的非工作线程、</p>
+<p>  阻塞一段时间从workqueue中获取工作线程(没拿到的话重新开始)</p>
+<ol start="10">
+<li>processWorkerExit()</li>
+</ol>
+<p>  钩子函数抛出异常才会减去工作线程数量</p>
+<p>  加锁-&gt;统计已执行的任务数量 -&gt; 移除任务</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/Thread/" rel="tag"># Thread</a>
+              <a href="/hexoblog/tags/Lock/" rel="tag"># Lock</a>
+              <a href="/hexoblog/tags/jol/" rel="tag"># jol</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20240610100222.html" rel="prev" title="io与线程">
+      <i class="fa fa-chevron-left"></i> io与线程
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20240723102200.html" rel="next" title="linux-samba共享文件夹">
+      linux-samba共享文件夹 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#volatile-%E7%BA%BF%E7%A8%8B%E5%8F%AF%E8%A7%81%E6%80%A7%E3%80%81%E7%A6%81%E6%AD%A2%E6%8C%87%E4%BB%A4%E9%87%8D%E6%8E%92"><span class="nav-number">1.</span> <span class="nav-text">volatile 线程可见性、禁止指令重排</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#ThreadLocal"><span class="nav-number">2.</span> <span class="nav-text">ThreadLocal</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BC%BA%E8%BD%AF%E5%BC%B1%E8%99%9A%E5%BC%95%E7%94%A8"><span class="nav-number">3.</span> <span class="nav-text">强软弱虚引用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BA%BF%E7%A8%8B%E5%88%87%E6%8D%A2"><span class="nav-number">4.</span> <span class="nav-text">线程切换</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%94%81%E7%9A%84%E6%A6%82%E5%BF%B5"><span class="nav-number">5.</span> <span class="nav-text">锁的概念</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E7%BA%BF%E7%A8%8B%E6%89%A7%E8%A1%8Ccount"><span class="nav-number">6.</span> <span class="nav-text">多线程执行count++</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#synchronized%E9%94%81%E5%8D%87%E7%BA%A7%E8%BF%87%E7%A8%8B"><span class="nav-number">7.</span> <span class="nav-text">synchronized锁升级过程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#jol%E5%86%85%E5%AD%98%E5%B8%83%E5%B1%80-8Byte%E7%9A%84%E5%80%8D%E6%95%B0"><span class="nav-number">8.</span> <span class="nav-text">jol内存布局(8Byte的倍数)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BC%93%E5%AD%98%E8%A1%8C-cacheline"><span class="nav-number">9.</span> <span class="nav-text">缓存行 cacheline</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#juc"><span class="nav-number">10.</span> <span class="nav-text">juc</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#ReentrantLock"><span class="nav-number">10.1.</span> <span class="nav-text">ReentrantLock</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BA%BF%E7%A8%8B%E6%B1%A0"><span class="nav-number">11.</span> <span class="nav-text">线程池</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#ThreadPoolExecutor"><span class="nav-number">11.1.</span> <span class="nav-text">ThreadPoolExecutor</span></a></li></ol></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : 'cb979d7a8bd188d29c44d678c8574936',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

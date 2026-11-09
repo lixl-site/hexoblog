@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta property="og:type" content="website">
+<meta property="og:title" content="学无止境">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/page/9/index.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="Java、Linux、Docker、Node">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/page/9/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : true,
+    isPost : false,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content index posts-expand">
+            
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/2019082201531.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/2019082201531.html" class="post-title-link" itemprop="url">oracle-java连接的问题</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-08-22 00:15:37" itemprop="dateCreated datePublished" datetime="2019-08-22T00:15:37+08:00">2019-08-22</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="URL格式"><a href="#URL格式" class="headerlink" title="URL格式"></a>URL格式</h1><p>JDBC连接ORACLE的方法由三种：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">格式一：jdbc:oracle:thin:@//&lt;host&gt;:&lt;port&gt;/&lt;service_name&gt;</span><br><span class="line">格式二：jdbc:oracle:thin:@&lt;host&gt;:&lt;port&gt;:&lt;SID&gt; </span><br><span class="line">格式三：jdbc:oracle:thin:@&lt;TNSName&gt; </span><br></pre></td></tr></table></figure>
+
+<h1 id="service-name与sid"><a href="#service-name与sid" class="headerlink" title="service_name与sid"></a>service_name与sid</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查看实例名称 sid值</span></span><br><span class="line"><span class="keyword">select</span> instance_name <span class="keyword">from</span>  V$instance;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查看服务名 service_name</span></span><br><span class="line"><span class="keyword">show</span> PARAMETERS service_name;</span><br></pre></td></tr></table></figure>
+
+<p>通常情况下service_name与sid相同(安装的时候可配置为不同名称)，即表示一个服务一个实例；<br>RAC环境下，一个服务会对应多个实例 </p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190716213654.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190716213654.html" class="post-title-link" itemprop="url">oracle-SQL生命周期与体系结构</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-16 21:36:57" itemprop="dateCreated datePublished" datetime="2019-07-16T21:36:57+08:00">2019-07-16</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="oracle内存结构与SQL处理流程"><a href="#oracle内存结构与SQL处理流程" class="headerlink" title="oracle内存结构与SQL处理流程"></a>oracle内存结构与SQL处理流程</h1><img src="/hexoblog/20190716213654/20190716214121.png" class="" title="oracle数据库的内存结构">
+<img src="/hexoblog/20190716213654/20190716213755.png" class="" title="oracle的SQL处理流程">
+<h1 id="SQL执行过程"><a href="#SQL执行过程" class="headerlink" title="SQL执行过程"></a>SQL执行过程</h1><h2 id="第1阶段：client发起SQL"><a href="#第1阶段：client发起SQL" class="headerlink" title="第1阶段：client发起SQL"></a>第1阶段：client发起SQL</h2><ol>
+<li><p>客户端进程(jdbc&#x2F;sqlplus)发送SQL查询需求，监听器接收到需求信息发送给服务器进程。服务器进程接收信号，在内存中开辟一块内存区给本次会话（PGA）</p>
+</li>
+<li><p>将客户端信息存储在本次会话的PGA中</p>
+<img src="/hexoblog/20190716213654/20190716215021.png" class="" title="PGA实例模型"></li>
+</ol>
+<h2 id="第2阶段：PARSE解析阶段"><a href="#第2阶段：PARSE解析阶段" class="headerlink" title="第2阶段：PARSE解析阶段"></a>第2阶段：PARSE解析阶段</h2><ol>
+<li>服务器进程将PGA存储的信息调入SGA中的shared pool中进行解析</li>
+</ol>
+<ul>
+<li>语法解析：检查SQL语句是否符合语法规范(检查机制官方文档没有说明)</li>
+<li>语义解析：通过shared pool的dictionary cache检查SQL语句的对象是否存在、字段是否存在、是否有权限等.（dictionary cache找不到相关字典信息就去磁盘数据文件读取）</li>
+</ul>
+<ol start="2">
+<li>生成执行计划</li>
+</ol>
+<ul>
+<li>查询library cache的SHARE SQL AREA（共享SQL区域）是否存在已解析的相同SQL。如果存在，服务器进程直接调用解析树和执行计划到DB BUFFER CACHE执行（软解析）</li>
+<li>如果在library cache中的SHARE SQL AREA中不存在已解析的相同SQL,则进行执行计划的生成，并在library cache中分配新的内存区域存储此信息（硬解析）</li>
+</ul>
+<h2 id="第3阶段：EXEC执行阶段"><a href="#第3阶段：EXEC执行阶段" class="headerlink" title="第3阶段：EXEC执行阶段"></a>第3阶段：EXEC执行阶段</h2><ol>
+<li>不管是硬解析还是软解析，服务器进程最终会得到执行计划。并将其调入DATABASE BUFFER CACHE(数据库高速缓冲区缓存，也叫块缓冲区缓存)</li>
+<li>按照执行计划，在database buffer cache里面读取相关数据块信息</li>
+</ol>
+<ul>
+<li>如果读取了相关块数据，暂时将数据集合存储database buffer cache。 （result cache是存储复杂的数据、不经常改变的数据,默认是关闭的）  （这一步简称逻辑读）</li>
+<li>如果没有读取到，服务器进程去磁盘数据文件读取相关数据块房在database buffer cache中暂时存储下来（这一步简称物理读）</li>
+</ul>
+<h2 id="第4阶段：FETCH读取-x2F-返回数据"><a href="#第4阶段：FETCH读取-x2F-返回数据" class="headerlink" title="第4阶段：FETCH读取&#x2F;返回数据"></a>第4阶段：FETCH读取&#x2F;返回数据</h2><p>服务器进程将结果集通过监听器返回给客户端进程</p>
+<ul>
+<li>数据的返回有2个路径，1个通过SDU(SESSION DATA UNIT)返回，第二个路径是如果采用JDBC方式这则直接通过网络传输数据。(资料来源Oracle内核技术揭秘第4.2章节)</li>
+</ul>
+<h1 id="DML语句执行过程"><a href="#DML语句执行过程" class="headerlink" title="DML语句执行过程"></a>DML语句执行过程</h1><h2 id="第1阶段：client发起SQL-1"><a href="#第1阶段：client发起SQL-1" class="headerlink" title="第1阶段：client发起SQL"></a>第1阶段：client发起SQL</h2><ol>
+<li>oracle监听器接收到SQL请求,发送给服务器进程</li>
+<li>服务端进程分配PGA，存储本次会话信息</li>
+</ol>
+<h2 id="第2阶段：PARSE解析阶段-1"><a href="#第2阶段：PARSE解析阶段-1" class="headerlink" title="第2阶段：PARSE解析阶段"></a>第2阶段：PARSE解析阶段</h2><ol>
+<li>SGA中的shared pool中进行解析(解析SQL语句的语法、语义)</li>
+<li>生成SQL执行计划并存入library cache(已经存在的下次就不再进行解析)</li>
+</ol>
+<h2 id="第3阶段：EXEC执行阶段-1"><a href="#第3阶段：EXEC执行阶段-1" class="headerlink" title="第3阶段：EXEC执行阶段"></a>第3阶段：EXEC执行阶段</h2><ol>
+<li>解析SQL语句得到执行计划,并将被操作数据从磁盘调入database buffer cache</li>
+</ol>
+<ul>
+<li>database buffer cache(数据库高速缓冲区缓存，也叫块缓冲区缓存) 作用：用来缓存从数据文件中读取的数据;延迟写数据文件，减少与磁盘的交互次数</li>
+<li>相关数据块信息已经存在，则把数据集合存储在SHARE POOL中的result cache(逻辑读)</li>
+<li>相关数据块信息不存在，服务器进程(PGA)去磁盘读取相关数据块并在database buffer cache中暂时存储下来，并将缓存中的结果集存储到result cache(物理读)</li>
+</ul>
+<ol start="2">
+<li>修改database buffer cache数据后，会产生UNDO数据和REDO数据</li>
+</ol>
+<ul>
+<li>DML直接修改的是db buffer cache中的数据块</li>
+<li>UNDO是修改前数据，RODO是修改后的数据</li>
+</ul>
+<ol start="3">
+<li>客户端提交(COMMIT)以后，触发LGWR进程将redo log buffer的数据刷入磁盘的物理文件REDO LOG FILE，然后直接给客户端响应DML操作结果</li>
+</ol>
+<ul>
+<li>redo log写入磁盘的同时，将DML修改的数据存入REDO LOG BUFFER和UNDO</li>
+<li>LGWR进程将database buffer cache中的脏块(有变更与dbf文件中不一致)写入磁盘</li>
+<li>LGWR进程 触发时机:脏块过多或空间不足够写入新数据块; 淘汰策略：LRU</li>
+</ul>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190723235341.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190723235341.html" class="post-title-link" itemprop="url">oracle-RMAN备份与恢复</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-23 23:53:52" itemprop="dateCreated datePublished" datetime="2019-07-23T23:53:52+08:00">2019-07-23</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="使用RMAN做整库迁移"><a href="#使用RMAN做整库迁移" class="headerlink" title="使用RMAN做整库迁移"></a>使用RMAN做整库迁移</h1><h2 id="目标"><a href="#目标" class="headerlink" title="目标"></a>目标</h2><p>将生产环境产生的数据导给测试环境使用(或者在生产库挂掉时使用测试库暂时替代)        </p>
+<ul>
+<li>生产环境(192.168.18.129)</li>
+<li>测试环境(192.168.18.133)</li>
+<li>软件环境 Oracle Linux Server release 6.9&#x2F;oracle11g<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">#查看操作系统类型</span><br><span class="line">$lsb_release -a</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h2 id="操作"><a href="#操作" class="headerlink" title="操作"></a>操作</h2><h3 id="打开生产库的归档模式"><a href="#打开生产库的归档模式" class="headerlink" title="打开生产库的归档模式"></a>打开生产库的归档模式</h3><pre><code>- 此处使用热备生产库，必须要处于归档模式才行
+- 查看是否处于归档模式(已经是归档模式的话跳过此步骤)
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$sqlplus /nolog</span><br><span class="line">$conn /as sysdba</span><br><span class="line">SQL&gt;archive log list</span><br></pre></td></tr></table></figure>
+- 打开归档模式
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">SQL&gt;alter system set log_archive_dest_1=&#x27;location=/home/oracle/arch&#x27;; # 配置归档文件路径</span><br><span class="line">SQL&gt;alter system set log_archive_format=&#x27;arch_sysware_%t_%s_%r.dbf&#x27; scope=spfile; #配置归档文件名称格式</span><br><span class="line">SQL&gt;shutdown immediate #一致性关闭数据库</span><br><span class="line">SQL&gt;startup mount #重启到mount</span><br><span class="line">SQL&gt;alter database archivelog; #打开归档模式</span><br><span class="line">SQL&gt;alter database open; #打开数据库</span><br></pre></td></tr></table></figure>
+</code></pre>
+<h3 id="使用RMAN备份生产库"><a href="#使用RMAN备份生产库" class="headerlink" title="使用RMAN备份生产库"></a>使用RMAN备份生产库</h3><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">$rman target <span class="operator">/</span></span><br><span class="line">RMAN<span class="operator">&gt;</span>configure controlfile autobackup <span class="keyword">on</span>; #备份时会自动controlfile和spfile</span><br><span class="line">RMAN<span class="operator">&gt;</span> backup database;</span><br><span class="line"></span><br><span class="line">Starting backup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line"><span class="keyword">using</span> channel ORA_DISK_1</span><br><span class="line">channel ORA_DISK_1: starting <span class="keyword">full</span> datafile backup <span class="keyword">set</span></span><br><span class="line">channel ORA_DISK_1: specifying datafile(s) <span class="keyword">in</span> backup <span class="keyword">set</span></span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00004</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>users01.dbf</span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00001</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>system01.dbf</span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00002</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>sysaux01.dbf</span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00003</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>undotbs01.dbf</span><br><span class="line">channel ORA_DISK_1: starting piece <span class="number">1</span> <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line">channel ORA_DISK_1: finished piece <span class="number">1</span> <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line">piece handle<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>fast_recovery_area<span class="operator">/</span>SYSWARE<span class="operator">/</span>backupset<span class="operator">/</span><span class="number">2019</span>_07_24<span class="operator">/</span>o1_mf_nnndf_TAG20190724T012348_gmgjo4ls_.bkp tag<span class="operator">=</span>TAG20190724T012348 comment<span class="operator">=</span><span class="keyword">NONE</span></span><br><span class="line">channel ORA_DISK_1: backup <span class="keyword">set</span> complete, elapsed <span class="type">time</span>: <span class="number">00</span>:<span class="number">00</span>:<span class="number">45</span></span><br><span class="line">Finished backup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line"></span><br><span class="line">Starting Control File <span class="keyword">and</span> SPFILE Autobackup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line">piece handle<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>fast_recovery_area<span class="operator">/</span>SYSWARE<span class="operator">/</span>autobackup<span class="operator">/</span><span class="number">2019</span>_07_24<span class="operator">/</span>o1_mf_s_1014426897_gmgjpkto_.bkp comment<span class="operator">=</span><span class="keyword">NONE</span></span><br><span class="line">Finished Control File <span class="keyword">and</span> SPFILE Autobackup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="将备份文件发送到测试机"><a href="#将备份文件发送到测试机" class="headerlink" title="将备份文件发送到测试机"></a>将备份文件发送到测试机</h3><ul>
+<li><p>只备份controlfile和dbf文件</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$scp /u01/app/oracle/fast_recovery_area/SYSWARE/backupset/2019_07_24/o1_mf_nnndf_TAG20190724T012348_gmgjo4ls_.bkp oracle@192.168.18.133:/u01/app/oracle/fast_recovery_area/SYSWARE/backupset/2019_07_24/o1_mf_nnndf_TAG20190724T012348_gmgjo4ls_.bkp</span><br><span class="line"></span><br><span class="line">$scp /u01/app/oracle/fast_recovery_area/SYSWARE/autobackup/2019_07_24/o1_mf_s_1014426897_gmgjpkto_.bkp oracle@192.168.18.133:/u01/app/oracle/fast_recovery_area/SYSWARE/autobackup/2019_07_24/o1_mf_s_1014426897_gmgjpkto_.bkp</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>使用生产库pfile参数文件启动测试库</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">1.从生产库生成pfile文件</span><br><span class="line">SQL&gt;create pfile=&#x27;/u01/backup/pfile20190724.ora&#x27; from spfile;</span><br><span class="line">2.发送到测试机</span><br><span class="line">$ scp /u01/backup/pfile20190724.ora oracle@192.168.18.133:/u01/backup/pfile20190724.ora</span><br><span class="line">3.测试库启动</span><br><span class="line">SQL&gt;startup pfile=&#x27;/u01/backup/pfile20190724.ora&#x27; #从pfile启动 </span><br><span class="line">SQL&gt;create pfile from spfile; # 恢复从pfile启动</span><br><span class="line">SQL&gt;shutdown immediate</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="将数据恢复测试库并启动"><a href="#将数据恢复测试库并启动" class="headerlink" title="将数据恢复测试库并启动"></a>将数据恢复测试库并启动</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">RMAN&gt;startup nomount #启动到nomount阶段(便于恢复备份的控制文件)</span><br><span class="line">RMAN&gt;restore controlfile from &#x27;/u01/app/oracle/fast_recovery_area/SYSWARE/autobackup/2019_07_24/o1_mf_s_1014426897_gmgjpkto_.bkp&#x27;;</span><br><span class="line">RMAN&gt;alter database mount; </span><br><span class="line">RMAN&gt;restore database; #接着加载备份的dbf文件</span><br><span class="line">RMAN&gt;alter database open resetlogs; #打开数据库即可</span><br></pre></td></tr></table></figure>
+<p>正常启动就可以验证数据与生产库是否一致了</p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190801124210.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190801124210.html" class="post-title-link" itemprop="url">ocp-052知识点</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-08-01 12:42:20" itemprop="dateCreated datePublished" datetime="2019-08-01T12:42:20+08:00">2019-08-01</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="用户权限"><a href="#用户权限" class="headerlink" title="用户权限"></a>用户权限</h1><ul>
+<li><p>实验</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">system</span>用户</span><br><span class="line"></span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">USER</span> LIXL_TEST1 IDENTIFIED <span class="keyword">BY</span> LIXL_TEST1 PASSWORD EXPIRE;</span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">CREATE</span> SESSION <span class="keyword">TO</span> LIXL_TEST1;</span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">CREATE TABLE</span> <span class="keyword">TO</span> LIXL_TEST1 <span class="keyword">WITH</span> ADMIN OPTION;</span><br><span class="line"></span><br><span class="line">LIXL_TEST1用户</span><br><span class="line"><span class="keyword">SQL</span><span class="operator">&gt;</span> <span class="keyword">create table</span> lixl_table1(id number);</span><br><span class="line"></span><br><span class="line"><span class="keyword">Table</span> created.</span><br><span class="line"></span><br><span class="line"><span class="keyword">SQL</span><span class="operator">&gt;</span> <span class="keyword">insert into</span> lixl_table1 <span class="keyword">values</span>(<span class="number">1</span>);</span><br><span class="line"><span class="keyword">insert into</span> lixl_table1 <span class="keyword">values</span>(<span class="number">1</span>)</span><br><span class="line">            <span class="operator">*</span></span><br><span class="line">ERROR <span class="keyword">at</span> line <span class="number">1</span>:</span><br><span class="line">ORA<span class="number">-01950</span>: <span class="keyword">no</span> privileges <span class="keyword">on</span> tablespace <span class="string">&#x27;USERS&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">CREATE</span> INDEX tab1_index_id <span class="keyword">ON</span> lixl_table1(id);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>给用户赋予表空间操作的权限</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 想要insert成功，需要这个权限</span></span><br><span class="line"><span class="keyword">grant</span> unlimited tablespace <span class="keyword">to</span>  LIXL_TEST;</span><br><span class="line">```     </span><br><span class="line"></span><br><span class="line"><span class="operator">-</span> 查看系统默认的用户表空间</span><br><span class="line">```<span class="keyword">sql</span></span><br><span class="line"><span class="keyword">SELECT</span> DEFAULT_TABLESPACE <span class="keyword">FROM</span> dba_users <span class="keyword">WHERE</span> USERNAME<span class="operator">=</span><span class="string">&#x27;LIXL_TEST&#x27;</span>;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>查看表所属表空间</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> TABLE_NAME,TABLESPACE_NAME <span class="keyword">FROM</span> DBA_TABLES <span class="keyword">WHERE</span> TABLE_NAME<span class="operator">=</span><span class="built_in">upper</span>(<span class="string">&#x27;lixl_table1&#x27;</span>);</span><br></pre></td></tr></table></figure>
+
+</li>
+<li><p>REVOKE ROLE 撤销权限</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">sqlplus <span class="operator">/</span> <span class="keyword">as</span> sysdba</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 创建用户</span></span><br><span class="line"><span class="keyword">create</span> <span class="keyword">user</span> USER_01 IDENTIFIED <span class="keyword">BY</span> USER_01;</span><br><span class="line"><span class="keyword">create</span> <span class="keyword">user</span> USER_02 IDENTIFIED <span class="keyword">BY</span> USER_02;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 创建角色</span></span><br><span class="line"><span class="keyword">create</span> role ROLE_01;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给角色授权</span></span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">CREATE</span> SESSION, <span class="keyword">CREATE TABLE</span>, <span class="keyword">CREATE</span> <span class="keyword">VIEW</span> <span class="keyword">TO</span> ROLE_01;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给用户赋角色</span></span><br><span class="line"><span class="keyword">GRANT</span> ROLE_01 <span class="keyword">TO</span> USER_01;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 删除角色</span></span><br><span class="line"><span class="keyword">DROP</span> ROLE ROLE_01;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>通过role授权(如crate table)，不能直接revoke用户的create table权限</li>
+</ul>
+</li>
+</ul>
+<h1 id="RMAN"><a href="#RMAN" class="headerlink" title="RMAN"></a>RMAN</h1><p>Recovery Manager是用于备份(backup)、还原(restore)和恢复(recover)Oracle数据库的工具。</p>
+<ul>
+<li><p>Ora-19804<br>Ora-19804: Cannot reclaim 45561856 bytes disk space from 8589934592 limit<br>启动数据库到Nomount: startup nomount<br>扩大闪回恢复区的大小:show parameter db_recovery<br>执行SQL语句:alter system set db_recovery_file_dest_size&#x3D;5g scope&#x3D;both;<br>打开数据库:alter database mount;<br>打开数据库:alter database open;<br>进入RMAN模式:rman target sys&#x2F;admin nocatalog<br>RMAN删除过期的备份文件与归档文件:delete backupset;<br>RMAN删除过期的备份文件与归档文件:delete archivelog all;<br>检查一下Flashrecovery Area的使用情况:select * from v$flash_recovery_area_usage;</p>
+</li>
+<li><p>增量备份</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">打开控制文件自动备份</span><br><span class="line">RMAN&gt; CONFIGURE CONTROLFILE AUTOBACKUP ON;</span><br><span class="line">打开备份优化</span><br><span class="line">RMAN&gt; CONFIGURE BACKUP OPTIMIZATION ON;</span><br><span class="line"></span><br><span class="line">执行0级差异增量备份操作</span><br><span class="line">RMAN&gt; BACKUP INCREMENTAL LEVEL 0 DATABASE;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>rman恢复数据库</p>
+<ul>
+<li><p>归档模式</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">startup force mount;</span><br><span class="line">restore database;</span><br><span class="line">alter database open resetlogs;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>非归档模式</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">startup force nomount;</span><br><span class="line">restore controlfile;</span><br><span class="line">alter database mount;</span><br><span class="line">restore database;</span><br><span class="line">recover database noredo;</span><br><span class="line">alter database open resetlogs;</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p>备份文件类型</p>
+<ul>
+<li><p>backupset 备份集</p>
+</li>
+<li><p>image copy（映像文件） 备份</p>
+</li>
+<li><p>备份类型之<a target="_blank" rel="noopener" href="https://docs.oracle.com/cd/B28359_01/backup.111/b28270/rcmcncpt.htm#BRADV89487">Proxy Copies</a><br>Proxy Copies<br>During a proxy copy, RMAN turns over control of the data transfer to a media manager that supports this feature. Proxy copy can only be used with media managers that support it and cannot be used with channels of type DISK. The PROXY option of the BACKUP command specifies that a backup should be a proxy copy.<br>在Proxy Copies内，RMAN将数据传输的控制权转交给支持此功能的媒体管理器。代理副本只能与支持它的媒体管理器一起使用，不能与类型的通道一起使用DISK。该PROXY的选项该BACKUP命令指定备份应该是代理副本。</p>
+<p>For each file that you attempt to back up with the BACKUP PROXY command, RMAN queries the media manager to determine whether it can perform a proxy copy. If the media manager cannot proxy copy the file, then RMAN backs the file up as if the PROXY option had not been used. (Use the PROXY ONLY option to force RMAN to fail if a proxy copy cannot be performed.)<br>对于您尝试使用的备份的每个文件 BACKUP PROXY命令，RMAN查询媒体管理器以确定它是否可以执行代理副本。如果媒体管理器无法代理复制文件，则RMAN会将文件备份，就像PROXY未使用该选项一样。（使用PROXY ONLY 如果无法执行代理副本，则强制RMAN失败的选项。）</p>
+<p>Note that control files are never backed up with proxy copy. If the PROXY option is specified on an operation backing up a control file, then it is silently ignored for the purposes of backing up the control file.<br>请注意，控制文件永远不会使用代理副本进行备份。如果在PROXY备份控制文件的操作上指定了该选项，则会以静默方式忽略该选项以备份控制文件。</p>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="metadata"><a href="#metadata" class="headerlink" title="metadata"></a>metadata</h2><p>元数据存储在control file   </p>
+<h1 id="flashback"><a href="#flashback" class="headerlink" title="flashback"></a>flashback</h1><p>恢复误删除表</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 如误删除EMP表</span></span><br><span class="line"><span class="keyword">DROP</span> <span class="keyword">TABLE</span> EMP;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查询回收站是否存在该表记录</span></span><br><span class="line"><span class="keyword">select</span> object_name,original_name,partition_name,type,ts_name,createtime,droptime </span><br><span class="line">  <span class="keyword">from</span> recyclebin</span><br><span class="line"> <span class="keyword">where</span> original_name <span class="operator">=</span> <span class="string">&#x27;EMP&#x27;</span>;</span><br><span class="line"> </span><br><span class="line"> <span class="comment">-- 恢复</span></span><br><span class="line"> flashback <span class="keyword">table</span> EMP <span class="keyword">to</span> before <span class="keyword">drop</span>;</span><br></pre></td></tr></table></figure>
+
+<h1 id="pfile"><a href="#pfile" class="headerlink" title="pfile"></a>pfile</h1><p>使用pfile启动数据库</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查看系统使用的spfile还是pfile启动的</span></span><br><span class="line"><span class="comment">-- 如果使用的pfile就没有内容</span></span><br><span class="line"><span class="keyword">show</span> <span class="keyword">parameter</span> spfile</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 从spfile创建pfile</span></span><br><span class="line"><span class="keyword">create</span> pfile<span class="operator">=</span><span class="string">&#x27;/u01/app/pfile.txt&#x27;</span> <span class="keyword">from</span> spfile;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 指定pfile startup daatabase</span></span><br><span class="line">startup pfile<span class="operator">=</span><span class="string">&#x27;/u01/app/pfile.txt&#x27;</span>;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h1 id="AWR"><a href="#AWR" class="headerlink" title="AWR"></a>AWR</h1><p><a target="_blank" rel="noopener" href="https://blog.csdn.net/xiangsir/article/details/8648615">Oracle 11g AWR 系列一：AWR 的基本概念理解</a><br>Automatic Workload Repository (AWR)<br>收集、处理和维护用于问题诊断的性能统计信息。<br>该数据既存在于数据块中，也存在于内存中。<br>AWR 收集的数据可以通过报告和视图进行查看。</p>
+<p>AWR 处理和收集的统计信息包括：<br>1.确定数据块 segment 访问路径和使用情况的对象统计信息<br>2.基于数据库活动的时间使用情况的时间模型统计信息，可在 V$SYS_TIME_MODEL 和 V$SESS_TIME_MODEL 视图中查看<br>3.V$SYSSTAT 和 V$SESSTAT 视图中收集的一些 sytem 和 session 的统计信息<br>4.按照 elapsed time 和 CPU time 等条件在系统上筛选出的产生较高负载的 SQL 语句<br>5.ASH(ctive Session History，活动会话历史记录)统计信息——最近的 session 活动的历史记录</p>
+<h1 id="IPS"><a href="#IPS" class="headerlink" title="IPS"></a>IPS</h1><p>(Incident Packaging Service)<a target="_blank" rel="noopener" href="https://www.linuxidc.com/Linux/2015-10/124226.htm">事件打包服务</a><br>利用这个打包事件压缩的文件夹提交给oracle的支持来帮助解决分析问题。<br>创建一个事件包，将添加一个或多个相关的问题到打包文件中。其中包括trace文件，dump文件等。<br>缺省情况下，每一个问题的事件包仅仅包括第一个和最后三个事件。事件包包含所有可以用于诊断的事件。也可以指定事件发生的时间或数量范围来打包。</p>
+<h1 id="锁"><a href="#锁" class="headerlink" title="锁"></a>锁</h1><p>锁是一种保护机制， 用于管理对共享资源的并发访问。<br>oracle 数据库是多用户数据库， 可以并发操作。<br>锁避免了并发操作带来的数据不一致情况。</p>
+<ul>
+<li><p>DML、事务及锁的关系<br>DML 操作用到的两种锁：<br>受影响记录上的排它锁 exclusive<br>受影响表上的共享锁 shared</p>
+<ul>
+<li><p>排它锁： 当前会话(事务)加锁后， 其他会话不能加锁， 只能等待。<br>行级别排他锁，保护这行的数据，防止其他会话修改这些行。 </p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查询时给整行加锁</span></span><br><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> EMP <span class="keyword">FOR</span> <span class="keyword">UPDATE</span> NOWAIT;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给指定SAL列加锁</span></span><br><span class="line"><span class="keyword">SELECT</span> SAL <span class="keyword">FROM</span> EMP <span class="keyword">FOR</span> <span class="keyword">UPDATE</span>;</span><br></pre></td></tr></table></figure>
+<p>只锁定修改的行，缩小加锁范围。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 如： session1 update 一行， session2 update 此行会等待。 但可以 update 其他行。</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span><span class="number">1000</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7369</span> ;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+</li>
+<li><p>共享锁： 可以加多份。 表级别， 保护表的结构， 防止其他会话使用 DDL 语句修改表的定义。<br>如： session1 做 update 操作时， session2 不能把表删了， 不能把字段删了。</p>
+</li>
+</ul>
+</li>
+<li><p>死锁与锁等待<br>产生死锁至少存在两个锁 及多于两个线程。</p>
+<ul>
+<li>行级锁死锁示例<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 一。 session1</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span><span class="number">8000</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7788</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 二。 session2</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span>sal<span class="operator">*</span><span class="number">2</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7369</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 三。 session1</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span><span class="number">8000</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7369</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 四。 session2</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span>sal<span class="operator">*</span><span class="number">2</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7788</span>;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>进行步骤三时，session1出现锁等待。<br>进行步骤四时，session2出现锁等待，同时session1出现死锁。   </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">SCOTT@PROD&gt; UPDATE EMP SET SAL=8000 WHERE EMPNO=7369;</span><br><span class="line">UPDATE EMP SET SAL=8000 WHERE EMPNO=7369</span><br><span class="line">*</span><br><span class="line">ERROR at line 1:</span><br><span class="line">ORA-00060: deadlock detected while waiting for resource</span><br><span class="line">```   </span><br><span class="line"></span><br><span class="line">原因分析：</span><br><span class="line">步骤一 session1获取锁A，</span><br><span class="line">步骤二 session2获取锁B，</span><br><span class="line">步骤三 session1获取锁B（获取不到锁，处于锁等待状态）</span><br><span class="line">步骤四 session2获取锁A（也获取不到锁，并且发生死锁）</span><br><span class="line"></span><br><span class="line">解决：</span><br><span class="line">oracle检测到死锁时会自动释放其中一个锁，但另一个线程还处于锁等待状态。</span><br><span class="line">```sql</span><br><span class="line">-- 查看处于锁等待的会话</span><br><span class="line">SELECT SID, EVENT, blocking_session,USERNAME FROM V$SESSION WHERE blocking_session IS NOT NULL;</span><br><span class="line"></span><br><span class="line">-- 查看当前会话ID</span><br><span class="line">select userenv(&#x27;sid&#x27;) from dual;</span><br></pre></td></tr></table></figure>
+<p>发生锁等待，说明应用程序的处理事务逻辑有问题，需要调整应用中的DML了，<br>可以通过oracle日志及代码查找出现死锁的语句然后调整业务逻辑。</p>
+</li>
+</ul>
+<h1 id="OLTP与OLAP"><a href="#OLTP与OLAP" class="headerlink" title="OLTP与OLAP"></a>OLTP与OLAP</h1><p>On-Line Transaction Processing联机事务处理过程</p>
+<ul>
+<li>与事务、锁冲突、多线程等有关</li>
+</ul>
+<p>On-Line Analytical Processing 联机分析处理过程</p>
+<h1 id="系统参数"><a href="#系统参数" class="headerlink" title="系统参数"></a>系统参数</h1><ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/dave_sunny/article/details/9166727">AUDIT_TRAIL</a><br>用于控制数据库审计 <a target="_blank" rel="noopener" href="http://blog.itpub.net/26736162/viewspace-2140644/">审计功能</a></li>
+</ul>
+<h1 id="IOT"><a href="#IOT" class="headerlink" title="IOT"></a>IOT</h1><p>Oracle提供了多种数据表存储结构。<br>最常见的就是三种，分别为堆表（Heap Table）、索引组织表（Index Organization Table，简称为IOT）和聚簇表（Cluster Table）。<br>Heap Table是我们在Oracle中最常使用的数据表，也是Oracle的默认数据表存储结构</p>
+<ul>
+<li>Index Organized Table <a target="_blank" rel="noopener" href="https://blog.csdn.net/zhangxinrun/article/details/8103078">索引组织表</a></li>
+</ul>
+<h1 id="index"><a href="#index" class="headerlink" title="index"></a>index</h1><p>unusable rebuild </p>
+<h1 id="SGA"><a href="#SGA" class="headerlink" title="SGA"></a>SGA</h1><p>AMM时还需要手动管理的组件：redo log buffer、keep buffer pool</p>
+<h1 id="space-management"><a href="#space-management" class="headerlink" title="space management"></a>space management</h1><p>使用bitmap管理相邻空闲块<br>ASSM或MSSM管理一个表空间内的空闲块</p>
+<h1 id="fast-recovery-area-size"><a href="#fast-recovery-area-size" class="headerlink" title="fast recovery area size"></a>fast recovery area size</h1><p>db_recovery_file_dest_size &#x3D;5G<br>重新设置的时候，不足的空间会自动删除过时的归档日志</p>
+<h1 id="dbca"><a href="#dbca" class="headerlink" title="dbca"></a>dbca</h1><p>oracle服务处于nomount状态时，使用dbca删除数据库，只删除服务，不删除dbf文件</p>
+<h1 id="redo与undo"><a href="#redo与undo" class="headerlink" title="redo与undo"></a>redo与undo</h1><h1 id="external-table"><a href="#external-table" class="headerlink" title="external table"></a>external table</h1><p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/ilifeilong/p/7648193.html">https://www.cnblogs.com/ilifeilong/p/7648193.html</a></p>
+<h1 id="incremenal-checkpoint"><a href="#incremenal-checkpoint" class="headerlink" title="incremenal checkpoint"></a>incremenal checkpoint</h1><p>ckpt增量检查点<br>作用：DBWn将脏块写入dbf文件时执行<br>触发时机：3秒、LGWn触发</p>
+<h1 id="PL-x2F-SQL-package"><a href="#PL-x2F-SQL-package" class="headerlink" title="PL&#x2F;SQL package"></a>PL&#x2F;SQL package</h1><p>PL&#x2F;SQL包（package）一旦创建被存储在oracle数据库中，由两部分组成：<br>（1）.包规范（specification）一些包的定义信息，类型、记录、变量、常量、异常定义、游标和子程序；<br>（2）包体（Body）：包体是对包规范中声明的子程序的实现部分<br>置于规范的所有对象被称为公共对象。任何子程序在封装主体中没有包定义但编码被称为私有对象。</p>
+<h1 id="oracle-lock"><a href="#oracle-lock" class="headerlink" title="oracle lock"></a>oracle lock</h1><p>TM lock 表级锁<br>TX lock 行级锁或事务锁<br>select 无锁<br>select * from for update 行级排他锁<br>DML 行级排他锁<br>DDL 表级排他锁</p>
+<h1 id="INITIALLY-IMMEDIATE"><a href="#INITIALLY-IMMEDIATE" class="headerlink" title="INITIALLY IMMEDIATE"></a>INITIALLY IMMEDIATE</h1><p>一般情况下（默认情况下），执行语句是立即检查约束(immediate),不能延迟<br>特殊情况下，也可以设置为提交事务时检查约束(DEFERRED)，也称延迟约束<br>设置延迟约束deferrable initially immediate<br>如果创建时没设置，则无法在后来使约束成为延迟约束。延迟约束一般用于外键<br>not deferrable | deferrable [ initially { immediate | deferred } ]。<br>not deferrable 是不可延迟，并且约束也无法更改为可延迟状态。约束会在每一句sql statement 之后都进行 check，不符合则 roll back<br>deferrable 是可延迟状态，在 deferrable 状态时又有2个选项，创建时缺省是initially immediate，即约束会在每一句sql statement 之后都进行 check，效果等同于not deferrable，但是可以修改延迟状态。<br>initially deferred 约束会在整个事务进行commit 时check，如果不符合则roll back<br>在deferrable状态下，可以通过set constraints修改 immediate或者deferred<br>约束的状态分为<br>ENABLE VALIDATE:无法输入违法约束的行，而且表中的所有行都符合约束，约束新行也约束现有数据<br>Disable NOVALIDATE：可以输入任何数据，表中可能已经存在不合要求的的数据<br>ENABLE NOVALIDATE：表中已经存在不合要求的数据，但现在输入的所有数据必须符合要求<br>DISABLE VALIDATE：表中所有的数据都符合约束，但新行未必如此.约束上的索引也会被删除</p>
+<h1 id="opatch"><a href="#opatch" class="headerlink" title="opatch"></a>opatch</h1><p>oracle打补丁工具<br>默认安装，位置.&#x2F;$ORCLE_HOME&#x2F;OPatch&#x2F;opatch version<br>在线升级补丁</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ ./opatch apply online -connectString PROD:sys:oracle</span><br></pre></td></tr></table></figure>
+<p>查看本机补丁列表详情</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ ./opatch lsinventory -detail</span><br></pre></td></tr></table></figure>
+
+<h1 id="AUDIT-TRAIL"><a href="#AUDIT-TRAIL" class="headerlink" title="AUDIT_TRAIL"></a>AUDIT_TRAIL</h1><p>AUDIT_TRAIL启用或禁用数据库审计。当设置该参数为NONE或FALSE时，将禁止数据库审计；当设置该参数为OS时，将激活数据库审计，并将审计记录写入到OS审计跟踪文件中；当设置该参数为DB或TRUE时，将激活数据库审计，并将审计记录写入到数据字典SYS.AUD$中；当设置该参数为DB_EXTENDED时，不仅将审计记录写入到数据字典SYS.AUD$中，还会填充该数据字典的SQLBIND和SQLTEXT列。<br>取值说明:<br>none 禁用数据库审计<br>os 启用数据库审计，并将数据库审计记录定向到操作系统审计记录<br>db 启用数据库审计，并将数据库所有审计记录定向到数据库的SYS.AUD$表<br>db,extended 启用数据库审计，并将数据库所有审计记录定向到数据库的SYS.AUD$表。另外，填充SYS.AUD$表的SQLBIND 列和SQLTEXT CLOB 列。<br>xml 启用数据库审计，并将所有记录写到XML格式的操作系统文件中。<br>xml,extended 启用数据库审计，输出审计记录的所有列，包括SqlText和SqlBind的值。<br>你可以使用SQL语句AUDIT来设置审计选项，不管如何设置此参数。<br>本题开启审计并对EMP表上的所有操作进行审计 audit all on Emp </p>
+<h1 id="db-link"><a href="#db-link" class="headerlink" title="db link"></a>db link</h1><p>默认private只有当前用户访问，public所有用户可访问</p>
+<h1 id="expdp"><a href="#expdp" class="headerlink" title="expdp"></a>expdp</h1><p>可以导出view&#x2F;sequence&#x2F;package</p>
+<h1 id="trace-files"><a href="#trace-files" class="headerlink" title="trace files"></a>trace files</h1><p>Trace file：跟踪文件一般由各个后台进程生成，一般在遇到错误时生成。这些文件与警报日志一起放在跟踪目录中<br>跟踪文件是包含用于调查问题的诊断数据的管理文件。此外，跟踪文件还可以为应用程序或实例的调优提供指导，每个服务器和后台进程都可以周期性地写入相关的跟踪文件。关于流程环境、状态、活动和错误的文件信息。<br>SQL跟踪工具还创建跟踪文件，这些文件提供关于单个SQL语句的性能信息。要启用对客户机标识符、服务、模块、操作、会话、实例或数据库的跟踪，必须在DBMS_MONITOR包中执行适当的过程，或者使用Oracle Enterprise Manager。<br>转储是一种特殊类型的跟踪文件。虽然跟踪往往是诊断数据的连续输出，但转储通常是响应事件(例如事件)的诊断数据的一次性输出。当发生事件时，数据库将一个或多个转储写入为该事件创建的事件目录。事件转储还包含文件名中的事件号</p>
+<h1 id="materialized-view"><a href="#materialized-view" class="headerlink" title="materialized view"></a>materialized view</h1><p>物化视图，需要空间(create table权限)</p>
+<h1 id="oracle-grid"><a href="#oracle-grid" class="headerlink" title="oracle grid"></a>oracle grid</h1><p>要先创建os dba group和os user account</p>
+<h1 id="SRVCTL"><a href="#SRVCTL" class="headerlink" title="SRVCTL"></a>SRVCTL</h1><p>可以用来添加和删除数据库，关闭数据库实例<br><a target="_blank" rel="noopener" href="https://blog.csdn.net/w892824196/article/details/79295593">https://blog.csdn.net/w892824196/article/details/79295593</a></p>
+<h1 id="Optimizer-Statistics"><a href="#Optimizer-Statistics" class="headerlink" title="Optimizer Statistics"></a>Optimizer Statistics</h1><p><a target="_blank" rel="noopener" href="https://docs.oracle.com/cd/E25178_01/server.1111/e16638/stats.htm">https://docs.oracle.com/cd/E25178_01/server.1111/e16638/stats.htm</a><br><a target="_blank" rel="noopener" href="https://yq.aliyun.com/articles/283792">https://yq.aliyun.com/articles/283792</a><br>oracle优化器对一个sql语句检测所有可能的执行计划并选择一个成本值最小的,这里的成本代表了一个特定执行计划的资源使用情况.为了让优化器能准确的判断一个执行计划的成本它必须要关于sql语句要访问的所有对象(表或索引)的信息同时还要有运行sql语句的系统信息.</p>
+<h1 id=""><a href="#" class="headerlink" title=""></a></h1>
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190810100542.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190810100542.html" class="post-title-link" itemprop="url">mysql-高频问题</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-08-10 10:05:48" itemprop="dateCreated datePublished" datetime="2019-08-10T10:05:48+08:00">2019-08-10</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="索引相关"><a href="#索引相关" class="headerlink" title="索引相关"></a>索引相关</h1><h2 id="什么是索引"><a href="#什么是索引" class="headerlink" title="什么是索引?"></a>什么是索引?</h2><p>索引是一种数据结构,可以帮助我们快速的进行数据的查找.</p>
+<h2 id="索引是个什么样的数据结构呢"><a href="#索引是个什么样的数据结构呢" class="headerlink" title="索引是个什么样的数据结构呢?"></a>索引是个什么样的数据结构呢?</h2><p>索引的数据结构和具体存储引擎的实现有关, 在MySQL中使用较多的索引有Hash索引,B+树索引等；<br>而我们经常使用的InnoDB存储引擎的默认索引实现为:B+树索引.</p>
+<h2 id="Hash索引和B-树所有有什么区别或者说优劣呢"><a href="#Hash索引和B-树所有有什么区别或者说优劣呢" class="headerlink" title="Hash索引和B+树所有有什么区别或者说优劣呢?"></a>Hash索引和B+树所有有什么区别或者说优劣呢?</h2><p>首先要知道Hash索引和B+树索引的底层实现原理:<br>hash索引底层就是hash表,进行查找时,调用一次hash函数就可以获取到相应的键值,之后进行回表查询获得实际数据.<br>B+树底层实现是多路平衡查找树.对于每一次的查询都是从根节点出发,查找到叶子节点方可以获得所查键值,<br>然后根据查询判断是否需要回表查询数据.</p>
+<p>那么可以看出他们有以下的不同:</p>
+<ul>
+<li><p>hash索引进行等值查询更快(一般情况下),但是却无法进行范围查询.<br>因为在hash索引中经过hash函数建立索引之后,索引的顺序与原顺序无法保持一致,不能支持范围查询.而B+树的的所有节点皆遵循(左节点小于父节点,右节点大于父节点,多叉树也类似),天然支持范围.</p>
+</li>
+<li><p>hash索引不支持使用索引进行排序,原理同上.</p>
+</li>
+<li><p>hash索引不支持模糊查询以及多列索引的最左前缀匹配.原理也是因为hash函数的不可预测.AAAA和AAAAB的索引没有相关性.</p>
+</li>
+<li><p>hash索引任何时候都避免不了回表查询数据,而B+树在符合某些条件(聚簇索引,覆盖索引等)的时候可以只通过索引完成查询.</p>
+</li>
+<li><p>hash索引虽然在等值查询上较快,但是不稳定.性能不可预测,当某个键值存在大量重复的时候,发生hash碰撞,此时效率可能极差.而B+树的查询效率比较稳定,对于所有的查询都是从根节点到叶子节点,且树的高度较低.</p>
+</li>
+</ul>
+<p>因此,在大多数情况下,直接选择B+树索引可以获得稳定且较好的查询速度.而不需要使用hash索引.</p>
+<h2 id="什么是聚簇索引"><a href="#什么是聚簇索引" class="headerlink" title="什么是聚簇索引?"></a>什么是聚簇索引?</h2><p>上面提到了B+树在满足聚簇索引和覆盖索引的时候不需要回表查询数据。</p>
+<p>在B+树的索引中,叶子节点可能存储了当前的key值,也可能存储了当前的key值以及整行的数据,这就是聚簇索引和非聚簇索引. </p>
+<p>在InnoDB中,只有主键索引是聚簇索引,如果没有主键,则挑选一个唯一键建立聚簇索引.如果没有唯一键,则隐式的生成一个键来建立聚簇索引.</p>
+<p>当查询使用聚簇索引时,在对应的叶子节点,可以获取到整行数据,因此不用再次进行回表查询.</p>
+<h2 id="非聚簇索引一定会回表查询吗"><a href="#非聚簇索引一定会回表查询吗" class="headerlink" title="非聚簇索引一定会回表查询吗?"></a>非聚簇索引一定会回表查询吗?</h2><p>不一定,这涉及到查询语句所要求的字段是否全部命中了索引,如果全部命中了索引,那么就不必再进行回表查询.</p>
+<p>举个简单的例子,假设我们在员工表的年龄上建立了索引,那么当进行select age from employee where age &lt; 20的查询时,<br>在索引的叶子节点上,已经包含了age信息,不会再次进行回表查询.</p>
+<h2 id="在建立索引的时候-都有哪些需要考虑的因素呢"><a href="#在建立索引的时候-都有哪些需要考虑的因素呢" class="headerlink" title="在建立索引的时候,都有哪些需要考虑的因素呢?"></a>在建立索引的时候,都有哪些需要考虑的因素呢?</h2><p>建立索引的时候一般要考虑到字段的使用频率,经常作为条件进行查询的字段比较适合.<br>如果需要建立联合索引的话,还需要考虑联合索引中的顺序.<br>此外也要考虑其他方面,比如防止过多的所有对表造成太大的压力.这些都和实际的表结构以及查询方式有关.</p>
+<h2 id="联合索引是什么-为什么需要注意联合索引中的顺序"><a href="#联合索引是什么-为什么需要注意联合索引中的顺序" class="headerlink" title="联合索引是什么?为什么需要注意联合索引中的顺序?"></a>联合索引是什么?为什么需要注意联合索引中的顺序?</h2><p>MySQL可以使用多个字段同时建立一个索引,叫做联合索引.<br>在联合索引中,如果想要命中索引,需要按照建立索引时的字段顺序挨个使用,否则无法命中索引.</p>
+<p>具体原因为:</p>
+<p>MySQL使用索引时需要索引有序,假设现在建立了”name,age,school”的联合索引,那么索引的排序为:<br>先按照name排序,如果name相同,则按照age排序,如果age的值也相等,则按照school进行排序.</p>
+<p>当进行查询时,此时索引仅仅按照name严格有序,因此必须首先使用name字段进行等值查询,<br>之后对于匹配到的列而言,其按照age字段严格有序,此时可以使用age字段用做索引查找,以此类推.<br>因此在建立联合索引的时候应该注意索引列的顺序,一般情况下,将查询需求频繁或者字段选择性高的列放在前面.<br>此外可以根据特例的查询或者表结构进行单独的调整.</p>
+<h2 id="创建的索引有没有被使用到-或者说怎么才可以知道这条语句运行很慢的原因"><a href="#创建的索引有没有被使用到-或者说怎么才可以知道这条语句运行很慢的原因" class="headerlink" title="创建的索引有没有被使用到?或者说怎么才可以知道这条语句运行很慢的原因?"></a>创建的索引有没有被使用到?或者说怎么才可以知道这条语句运行很慢的原因?</h2><p>MySQL提供了explain命令来查看语句的执行计划。<br>MySQL在执行某个语句之前,会将该语句过一遍查询优化器,之后会拿到对语句的分析,也就是执行计划,其中包含了许多信息.<br>可以通过其中和索引有关的信息来分析是否命中了索引,<br>例如possilbe_key,key,key_len等字段,<br>分别说明了此语句可能会使用的索引,实际使用的索引以及使用的索引长度.</p>
+<h2 id="在哪些情况下会发生针对该列创建了索引但是在查询的时候并没有使用呢"><a href="#在哪些情况下会发生针对该列创建了索引但是在查询的时候并没有使用呢" class="headerlink" title="在哪些情况下会发生针对该列创建了索引但是在查询的时候并没有使用呢?"></a>在哪些情况下会发生针对该列创建了索引但是在查询的时候并没有使用呢?</h2><ul>
+<li>使用不等于查询,</li>
+<li>列参与了数学运算或者函数</li>
+<li>在字符串like时左边是通配符.类似于’%aaa’.</li>
+<li>当mysql分析全表扫描比使用索引快的时候不使用索引.</li>
+<li>当使用联合索引,前面一个条件为范围查询,后面的即使符合最左前缀原则,也无法使用索引.<br>以上情况,MySQL无法使用索引.</li>
+</ul>
+<h1 id="事务相关"><a href="#事务相关" class="headerlink" title="事务相关"></a>事务相关</h1><h2 id="什么是事务"><a href="#什么是事务" class="headerlink" title="什么是事务?"></a>什么是事务?</h2><p>理解什么是事务最经典的就是转账的栗子,相信大家也都了解,这里就不再说一边了.</p>
+<p>事务是一系列的操作,他们要符合ACID特性.<br>最常见的理解就是:事务中的操作要么全部成功,要么全部失败.但是只是这样还不够的.</p>
+<h2 id="ACID是什么-可以详细说一下吗"><a href="#ACID是什么-可以详细说一下吗" class="headerlink" title="ACID是什么?可以详细说一下吗?"></a>ACID是什么?可以详细说一下吗?</h2><p>A&#x3D;Atomicity</p>
+<p>原子性,就是上面说的,要么全部成功,要么全部失败.不可能只执行一部分操作.</p>
+<p>C&#x3D;Consistency</p>
+<p>系统(数据库)总是从一个一致性的状态转移到另一个一致性的状态,不会存在中间状态.</p>
+<p>I&#x3D;Isolation</p>
+<p>隔离性: 通常来说:一个事务在完全提交之前,对其他事务是不可见的.（注意通常来说,意味着有例外情况.）</p>
+<p>D&#x3D;Durability</p>
+<p>持久性,一旦事务提交,那么就永远是这样子了,哪怕系统崩溃也不会影响到这个事务的结果.</p>
+<h2 id="同时有多个事务在进行会怎么样呢"><a href="#同时有多个事务在进行会怎么样呢" class="headerlink" title="同时有多个事务在进行会怎么样呢?"></a>同时有多个事务在进行会怎么样呢?</h2><p>多事务的并发进行一般会造成以下几个问题:</p>
+<p>脏读: A事务读取到了B事务未提交的内容,而B事务后面进行了回滚.</p>
+<p>不可重复读: 当设置A事务只能读取B事务已经提交的部分,会造成在A事务内的两次查询,结果竟然不一样,因为在此期间B事务进行了提交操作.</p>
+<p>幻读: A事务读取了一个范围的内容,而同时B事务在此期间插入了一条数据.造成”幻觉”.</p>
+<h2 id="怎么解决这些问题呢-MySQL的事务隔离级别了解吗"><a href="#怎么解决这些问题呢-MySQL的事务隔离级别了解吗" class="headerlink" title="怎么解决这些问题呢?MySQL的事务隔离级别了解吗?"></a>怎么解决这些问题呢?MySQL的事务隔离级别了解吗?</h2><p>MySQL的四种隔离级别如下:</p>
+<p>未提交读(READ UNCOMMITTED)<br>这就是上面所说的例外情况了,这个隔离级别下,其他事务可以看到本事务没有提交的部分修改.<br>因此会造成脏读的问题(读取到了其他事务未提交的部分,而之后该事务进行了回滚).<br>这个级别的性能没有足够大的优势,但是又有很多的问题,因此很少使用.</p>
+<p>已提交读(READ COMMITTED)<br>其他事务只能读取到本事务已经提交的部分.<br>这个隔离级别有不可重复读的问题,在同一个事务内的两次读取,拿到的结果竟然不一样,因为另外一个事务对数据进行了修改.</p>
+<p>REPEATABLE READ(可重复读)<br>可重复读隔离级别解决了上面不可重复读的问题(看名字也知道),但是仍然有一个新问题,就是幻读,<br>当你读取id&gt; 10 的数据行时,对涉及到的所有行加上了读锁,<br>此时例外一个事务新插入了一条id&#x3D;11的数据,<br>因为是新插入的,所以不会触发上面的锁的排斥,<br>那么进行本事务进行下一次的查询时会发现有一条id&#x3D;11的数据,<br>而上次的查询操作并没有获取到,再进行插入就会有主键冲突的问题.</p>
+<p>SERIALIZABLE(可串行化)<br>这是最高的隔离级别,可以解决上面提到的所有问题,因为他强制将所以的操作串行执行,这会导致并发性能极速下降,因此也不是很常用.</p>
+<h2 id="Innodb使用的是哪种隔离级别呢"><a href="#Innodb使用的是哪种隔离级别呢" class="headerlink" title="Innodb使用的是哪种隔离级别呢?"></a>Innodb使用的是哪种隔离级别呢?</h2><p>InnoDB默认使用的是REPEATABLE READ</p>
+<h2 id="MySQL的锁是什么"><a href="#MySQL的锁是什么" class="headerlink" title="MySQL的锁是什么?"></a>MySQL的锁是什么?</h2><p>当数据库有并发事务的时候,可能会产生数据的不一致,这时候需要一些机制来保证访问的次序,锁机制就是这样的一个机制.</p>
+<p>就像酒店的房间,如果大家随意进出,就会出现多人抢夺同一个房间的情况,而在房间上装上锁,申请到钥匙的人才可以入住并且将房间锁起来,<br>其他人只有等他使用完毕才可以再次使用.</p>
+<h2 id="MySQL都有哪些锁呢-像上面那样子进行锁定岂不是有点阻碍并发效率了"><a href="#MySQL都有哪些锁呢-像上面那样子进行锁定岂不是有点阻碍并发效率了" class="headerlink" title="MySQL都有哪些锁呢?像上面那样子进行锁定岂不是有点阻碍并发效率了?"></a>MySQL都有哪些锁呢?像上面那样子进行锁定岂不是有点阻碍并发效率了?</h2><p>从锁的类别上来讲,有共享锁和排他锁.</p>
+<p>共享锁: 又叫做读锁. 当用户要进行数据的读取时,对数据加上共享锁.共享锁可以同时加上多个.</p>
+<p>排他锁: 又叫做写锁. 当用户要进行数据的写入时,对数据加上排他锁.排他锁只可以加一个,他和其他的排他锁,共享锁都相斥.</p>
+<p>用上面的例子来说就是用户的行为有两种,一种是来看房,多个用户一起看房是可以接受的. 一种是真正的入住一晚,在这期间,无论是想入住的还是想看房的都不可以.</p>
+<p>锁的粒度取决于具体的存储引擎,InnoDB实现了行级锁,页级锁,表级锁.</p>
+<p>他们的加锁开销从大大小,并发能力也是从大到小.</p>
+<h1 id="表结构设计"><a href="#表结构设计" class="headerlink" title="表结构设计"></a>表结构设计</h1><h2 id="为什么要尽量设定一个主键"><a href="#为什么要尽量设定一个主键" class="headerlink" title="为什么要尽量设定一个主键?"></a>为什么要尽量设定一个主键?</h2><p>主键是数据库确保数据行在整张表唯一性的保障,即使业务上本张表没有主键,也建议添加一个自增长的ID列作为主键.<br>设定了主键之后,在后续的删改查的时候可能更加快速以及确保操作数据范围安全.</p>
+<h2 id="主键使用自增ID还是UUID"><a href="#主键使用自增ID还是UUID" class="headerlink" title="主键使用自增ID还是UUID?"></a>主键使用自增ID还是UUID?</h2><p>推荐使用自增ID,不要使用UUID.</p>
+<p>因为在InnoDB存储引擎中,主键索引是作为聚簇索引存在的,也就是说,主键索引的B+树叶子节点上存储了主键索引以及全部的数据(按照顺序),如果主键索引是自增ID,那么只需要不断向后排列即可,如果是UUID,由于到来的ID与原来的大小不确定,会造成非常多的数据插入,数据移动,然后导致产生很多的内存碎片,进而造成插入性能的下降.</p>
+<p>总之,在数据量大一些的情况下,用自增主键性能会好一些.<br>关于主键是聚簇索引,如果没有主键,InnoDB会选择一个唯一键来作为聚簇索引,如果没有唯一键,会生成一个隐式的主键.</p>
+<h2 id="字段为什么要求定义为not-null"><a href="#字段为什么要求定义为not-null" class="headerlink" title="字段为什么要求定义为not null?"></a>字段为什么要求定义为not null?</h2><p>MySQL官网这样介绍:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">NULL columns require additional space in the rowto record whether their values are NULL. </span><br><span class="line">For MyISAM tables, each NULL columntakes one bit extra, rounded up to the nearest byte.</span><br></pre></td></tr></table></figure>
+<p>null值会占用更多的字节,且会在程序中造成很多与预期不符的情况.</p>
+<h2 id="如果要存储用户的密码散列-应该使用什么字段进行存储"><a href="#如果要存储用户的密码散列-应该使用什么字段进行存储" class="headerlink" title="如果要存储用户的密码散列,应该使用什么字段进行存储?"></a>如果要存储用户的密码散列,应该使用什么字段进行存储?</h2><p>密码散列,盐,用户身份证号等固定长度的字符串应该使用char而不是varchar来存储,这样可以节省空间且提高检索效率.</p>
+<h1 id="存储引擎相关"><a href="#存储引擎相关" class="headerlink" title="存储引擎相关"></a>存储引擎相关</h1><h2 id="MySQL支持哪些存储引擎"><a href="#MySQL支持哪些存储引擎" class="headerlink" title="MySQL支持哪些存储引擎?"></a>MySQL支持哪些存储引擎?</h2><p>MySQL支持多种存储引擎,比如InnoDB,MyISAM,Memory,Archive等等.<br>在大多数的情况下,直接选择使用InnoDB引擎都是最合适的,InnoDB也是MySQL的默认存储引擎.</p>
+<h2 id="InnoDB和MyISAM有什么区别"><a href="#InnoDB和MyISAM有什么区别" class="headerlink" title="InnoDB和MyISAM有什么区别?"></a>InnoDB和MyISAM有什么区别?</h2><ul>
+<li>InnoDB支持事物，而MyISAM不支持事物</li>
+<li>InnoDB支持行级锁，而MyISAM支持表级锁</li>
+<li>InnoDB支持MVCC, 而MyISAM不支持</li>
+<li>InnoDB支持外键，而MyISAM不支持</li>
+<li>InnoDB不支持全文索引，而MyISAM支持。</li>
+</ul>
+<h1 id="其他"><a href="#其他" class="headerlink" title="其他"></a>其他</h1><h2 id="MySQL中的varchar和char有什么区别"><a href="#MySQL中的varchar和char有什么区别" class="headerlink" title="MySQL中的varchar和char有什么区别."></a>MySQL中的varchar和char有什么区别.</h2><p>char是一个定长字段,假如申请了char(10)的空间,那么无论实际存储多少内容.该字段都占用10个字符,<br>而varchar是变长的,也就是说申请的只是最大长度,占用的空间为实际字符长度+1,最后一个字符存储使用了多长的空间.</p>
+<p>在检索效率上来讲,char &gt; varchar,因此在使用中,如果确定某个字段的值的长度,可以使用char,否则应该尽量使用varchar.<br>例如存储用户MD5加密后的密码,则应该使用char.</p>
+<h2 id="varchar-10-和int-10-代表什么含义"><a href="#varchar-10-和int-10-代表什么含义" class="headerlink" title="varchar(10)和int(10)代表什么含义?"></a>varchar(10)和int(10)代表什么含义?</h2><p>varchar的10代表了申请的空间长度,也是可以存储的数据的最大长度,而int的10只是代表了展示的长度,不足10位以0填充.<br>也就是说,int(1)和int(10)所能存储的数字大小以及占用的空间都是相同的,只是在展示时按照长度展示.</p>
+<h2 id="MySQL的binlog有有几种录入格式-分别有什么区别"><a href="#MySQL的binlog有有几种录入格式-分别有什么区别" class="headerlink" title="MySQL的binlog有有几种录入格式?分别有什么区别?"></a>MySQL的binlog有有几种录入格式?分别有什么区别?</h2><p>有三种格式,statement,row和mixed.</p>
+<ul>
+<li><p>statement模式下,记录单元为语句.即每一个sql造成的影响会记录.<br>由于sql的执行是有上下文的,因此在保存的时候需要保存相关的信息,同时还有一些使用了函数之类的语句无法被记录复制.</p>
+</li>
+<li><p>row级别下,记录单元为每一行的改动,基本是可以全部记下来但是由于很多操作,<br>会导致大量行的改动(比如alter table),因此这种模式的文件保存的信息太多,日志量太大.</p>
+</li>
+<li><p>mixed. 一种折中的方案,普通操作使用statement记录,当无法使用statement的时候使用row.</p>
+</li>
+</ul>
+<p>此外,新版的MySQL中对row级别也做了一些优化,当表结构发生变化的时候,会记录语句而不是逐行记录.</p>
+<h2 id="超大分页怎么处理"><a href="#超大分页怎么处理" class="headerlink" title="超大分页怎么处理?"></a>超大分页怎么处理?</h2><p>超大的分页一般从两个方向上来解决.</p>
+<ul>
+<li><p>数据库层面,这也是我们主要集中关注的(虽然收效没那么大),<br>类似于select * from table where age &gt; 20 limit 1000000,10这种查询其实也是有可以优化的余地的.<br>这条语句需要load 1000000数据然后基本上全部丢弃,只取10条当然比较慢.<br>当时我们可以修改为select * from table where id in (select id from table where age &gt; 20 limit 1000000,10).<br>这样虽然也load了一百万的数据,但是由于索引覆盖,要查询的所有字段都在索引中,所以速度会很快.<br>同时如果ID连续的好,我们还可以select * from table where id &gt; 1000000 limit 10,效率也是不错的,<br>优化的可能性有许多种,但是核心思想都一样,就是减少load的数据.</p>
+</li>
+<li><p>从需求的角度减少这种请求….主要是不做类似的需求(直接跳转到几百万页之后的具体某一页.<br>只允许逐页查看或者按照给定的路线走,这样可预测,可缓存)以及防止ID泄漏且连续被人恶意攻击.</p>
+</li>
+</ul>
+<p>解决超大分页,其实主要是靠缓存,可预测性的提前查到内容,缓存至redis等k-V数据库中,直接返回即可.</p>
+<h2 id="关心过业务系统里面的sql耗时吗-统计过慢查询吗-对慢查询都怎么优化过"><a href="#关心过业务系统里面的sql耗时吗-统计过慢查询吗-对慢查询都怎么优化过" class="headerlink" title="关心过业务系统里面的sql耗时吗?统计过慢查询吗?对慢查询都怎么优化过?"></a>关心过业务系统里面的sql耗时吗?统计过慢查询吗?对慢查询都怎么优化过?</h2><p>在业务系统中,除了使用主键进行的查询,其他的我都会在测试库上测试其耗时,慢查询的统计主要由运维在做,会定期将业务中的慢查询反馈给我们.</p>
+<p>慢查询的优化首先要搞明白慢的原因是什么? 是查询条件没有命中索引?是load了不需要的数据列?还是数据量太大?</p>
+<p>所以优化也是针对这三个方向来的,</p>
+<ul>
+<li><p>首先分析语句,看看是否load了额外的数据,可能是查询了多余的行并且抛弃掉了,可能是加载了许多结果中并不需要的列,对语句进行分析以及重写.</p>
+</li>
+<li><p>分析语句的执行计划,然后获得其使用索引的情况,之后修改语句或者修改索引,使得语句可以尽可能的命中索引.</p>
+</li>
+<li><p>如果对语句的优化已经无法进行,可以考虑表中的数据量是否太大,如果是的话可以进行横向或者纵向的分表.</p>
+</li>
+</ul>
+<h2 id="上面提到横向分表和纵向分表-可以分别举一个适合他们的例子吗"><a href="#上面提到横向分表和纵向分表-可以分别举一个适合他们的例子吗" class="headerlink" title="上面提到横向分表和纵向分表,可以分别举一个适合他们的例子吗?"></a>上面提到横向分表和纵向分表,可以分别举一个适合他们的例子吗?</h2><p>横向分表是按行分表.假设我们有一张用户表,主键是自增ID且同时是用户的ID.<br>数据量较大,有1亿多条,那么此时放在一张表里的查询效果就不太理想.<br>我们可以根据主键ID进行分表,无论是按尾号分,或者按ID的区间分都是可以的.<br>假设按照尾号0-99分为100个表,那么每张表中的数据就仅有100w.<br>这时的查询效率无疑是可以满足要求的.</p>
+<p>纵向分表是按列分表.假设我们现在有一张文章表.包含字段id-摘要-内容.<br>而系统中的展示形式是刷新出一个列表,列表中仅包含标题和摘要,当用户点击某篇文章进入详情时才需要正文内容.<br>此时,如果数据量大,将内容这个很大且不经常使用的列放在一起会拖慢原表的查询速度.<br>我们可以将上面的表分为两张.id-摘要,id-内容.当用户点击详情,那主键再来取一次内容即可.<br>而增加的存储量只是很小的主键字段.代价很小.</p>
+<p>当然,分表其实和业务的关联度很高,在分表之前一定要做好调研以及benchmark.不要按照自己的猜想盲目操作.</p>
+<h2 id="什么是存储过程？有哪些优缺点？"><a href="#什么是存储过程？有哪些优缺点？" class="headerlink" title="什么是存储过程？有哪些优缺点？"></a>什么是存储过程？有哪些优缺点？</h2><p>存储过程是一些预编译的SQL语句。</p>
+<ul>
+<li>1、更加直白的理解：存储过程可以说是一个记录集，<br>它是由一些T-SQL语句组成的代码块，这些T-SQL语句代码像一个方法一样实现一些功能（对单表或多表的增删改查），<br>然后再给这个代码块取一个名字，在用到这个功能的时候调用他就行了。</li>
+<li>2、存储过程是一个预编译的代码块，执行效率比较高,一个存储过程替代大量T_SQL语句，可以降低网络通信量，提高通信速率,可以一定程度上确保数据安全</li>
+</ul>
+<p>但是,在互联网项目中,其实是不太推荐存储过程的,比较出名的就是阿里的《Java开发手册》中禁止使用存储过程,<br>我个人的理解是,在互联网项目中,迭代太快,项目的生命周期也比较短,人员流动相比于传统的项目也更加频繁,<br>在这样的情况下,存储过程的管理确实是没有那么方便,同时,复用性也没有写在服务层那么好.</p>
+<h2 id="说一说三范式"><a href="#说一说三范式" class="headerlink" title="说一说三范式"></a>说一说三范式</h2><ul>
+<li>第一范式: 每个列都不可以再拆分. </li>
+<li>第二范式: 非主键列完全依赖于主键,而不能是依赖于主键的一部分. </li>
+<li>第三范式: 非主键列只依赖于主键,不依赖于其他非主键.<br>在设计数据库结构的时候,要尽量遵守三范式,如果不遵守,必须有足够的理由.<br>比如性能. 事实上我们经常会为了性能而妥协数据库的设计.</li>
+</ul>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190710113614.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190710113614.html" class="post-title-link" itemprop="url">mybatis-generetor使用</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-10 11:36:24" itemprop="dateCreated datePublished" datetime="2019-07-10T11:36:24+08:00">2019-07-10</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="引入依赖"><a href="#引入依赖" class="headerlink" title="引入依赖"></a>引入依赖</h1><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.mybatis.generator<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>mybatis-generator-core<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.3.7<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">scope</span>&gt;</span>test<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<h1 id="入口方法"><a href="#入口方法" class="headerlink" title="入口方法"></a>入口方法</h1><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="type">void</span> <span class="title function_">main</span><span class="params">(String[]  args)</span>&#123;</span><br><span class="line">    <span class="type">InputStream</span> <span class="variable">xmlInputStream</span> <span class="operator">=</span> MybatisEnrityGenarater.class</span><br><span class="line">                .getResourceAsStream(<span class="string">&quot;/generatorConfig.xml&quot;</span>);</span><br><span class="line">        <span class="type">List</span>&lt;String&gt; <span class="variable">warnings</span> <span class="operator">=</span> <span class="literal">null</span>;</span><br><span class="line">        <span class="type">Configuration</span> <span class="variable">config</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ConfigurationParser</span>(warnings)</span><br><span class="line">                .parseConfiguration(xmlInputStream);</span><br><span class="line">        <span class="type">MyBatisGenerator</span> <span class="variable">myBatisGenerator</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">MyBatisGenerator</span>(config,</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">DefaultShellCallback</span>(<span class="literal">true</span>), warnings);</span><br><span class="line">        myBatisGenerator.generate(<span class="keyword">new</span> <span class="title class_">NullProgressCallback</span>() &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> <span class="type">void</span> <span class="title function_">startTask</span><span class="params">(String taskName)</span> &#123;</span><br><span class="line">                System.out.println(taskName);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h1 id="generatorConfig-xml配置"><a href="#generatorConfig-xml配置" class="headerlink" title="generatorConfig.xml配置"></a>generatorConfig.xml配置</h1><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br><span class="line">278</span><br><span class="line">279</span><br><span class="line">280</span><br><span class="line">281</span><br><span class="line">282</span><br><span class="line">283</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;UTF-8&quot;</span>?&gt;</span></span><br><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">generatorConfiguration</span></span></span><br><span class="line"><span class="meta">  <span class="keyword">PUBLIC</span> <span class="string">&quot;-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN&quot;</span></span></span><br><span class="line"><span class="meta"><span class="string">&quot;http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd&quot;</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- 配置生成器 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">generatorConfiguration</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- 可以用于加载配置项或者配置文件，在整个配置文件中就可以使用$&#123;propertyKey&#125;的方式来引用配置项</span></span><br><span class="line"><span class="comment">    resource：配置资源加载地址，使用resource，MBG从classpath开始找，比如com/myproject/generatorConfig.properties        </span></span><br><span class="line"><span class="comment">    url：配置资源加载地质，使用URL的方式，比如file:///C:/myfolder/generatorConfig.properties.</span></span><br><span class="line"><span class="comment">    注意，两个属性只能选址一个;</span></span><br><span class="line"><span class="comment">    </span></span><br><span class="line"><span class="comment">    另外，如果使用了mybatis-generator-maven-plugin，那么在pom.xml中定义的properties都可以直接在generatorConfig.xml中使用</span></span><br><span class="line"><span class="comment">&lt;properties resource=&quot;&quot; url=&quot;&quot; /&gt;</span></span><br><span class="line"><span class="comment"> --&gt;</span></span><br><span class="line"> </span><br><span class="line"> <span class="comment">&lt;!-- 在MBG工作的时候，需要额外加载的依赖包</span></span><br><span class="line"><span class="comment">    location属性指明加载jar/zip包的全路径</span></span><br><span class="line"><span class="comment">&lt;classPathEntry location=&quot;/Program Files/IBM/SQLLIB/java/db2java.zip&quot; /&gt;</span></span><br><span class="line"><span class="comment">  --&gt;</span></span><br><span class="line">  </span><br><span class="line"><span class="comment">&lt;!-- </span></span><br><span class="line"><span class="comment">    context:生成一组对象的环境 </span></span><br><span class="line"><span class="comment">    id:必选，上下文id，用于在生成错误时提示</span></span><br><span class="line"><span class="comment">    defaultModelType:指定生成对象的样式</span></span><br><span class="line"><span class="comment">        1，conditional：类似hierarchical；</span></span><br><span class="line"><span class="comment">        2，flat：所有内容（主键，blob）等全部生成在一个对象中；</span></span><br><span class="line"><span class="comment">        3，hierarchical：主键生成一个XXKey对象(key class)，Blob等单独生成一个对象，其他简单属性在一个对象中(record class)</span></span><br><span class="line"><span class="comment">    targetRuntime:</span></span><br><span class="line"><span class="comment">        1，MyBatis3：默认的值，生成基于MyBatis3.x以上版本的内容，包括XXXBySample；</span></span><br><span class="line"><span class="comment">        2，MyBatis3Simple：类似MyBatis3，只是不生成XXXBySample；</span></span><br><span class="line"><span class="comment">    introspectedColumnImpl：类全限定名，用于扩展MBG</span></span><br><span class="line"><span class="comment">--&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">context</span> <span class="attr">id</span>=<span class="string">&quot;mysql&quot;</span> <span class="attr">defaultModelType</span>=<span class="string">&quot;hierarchical&quot;</span> <span class="attr">targetRuntime</span>=<span class="string">&quot;MyBatis3Simple&quot;</span> &gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">&lt;!-- 自动识别数据库关键字，默认false，如果设置为true，根据SqlReservedWords中定义的关键字列表；</span></span><br><span class="line"><span class="comment">        一般保留默认值，遇到数据库关键字（Java关键字），使用columnOverride覆盖</span></span><br><span class="line"><span class="comment">     --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;autoDelimitKeywords&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 生成的Java文件的编码 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;javaFileEncoding&quot;</span> <span class="attr">value</span>=<span class="string">&quot;UTF-8&quot;</span>/&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 格式化java代码 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;javaFormatter&quot;</span> <span class="attr">value</span>=<span class="string">&quot;org.mybatis.generator.api.dom.DefaultJavaFormatter&quot;</span>/&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 格式化XML代码 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;xmlFormatter&quot;</span> <span class="attr">value</span>=<span class="string">&quot;org.mybatis.generator.api.dom.DefaultXmlFormatter&quot;</span>/&gt;</span></span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- beginningDelimiter和endingDelimiter：指明数据库的用于标记数据库对象名的符号，比如ORACLE就是双引号，MYSQL默认是`反引号； --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;beginningDelimiter&quot;</span> <span class="attr">value</span>=<span class="string">&quot;`&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;endingDelimiter&quot;</span> <span class="attr">value</span>=<span class="string">&quot;`&quot;</span>/&gt;</span></span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- 必须要有的，使用这个配置链接数据库</span></span><br><span class="line"><span class="comment">        @<span class="doctag">TODO:</span>是否可以扩展</span></span><br><span class="line"><span class="comment">     --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">jdbcConnection</span> <span class="attr">driverClass</span>=<span class="string">&quot;com.mysql.jdbc.Driver&quot;</span> <span class="attr">connectionURL</span>=<span class="string">&quot;jdbc:mysql:///pss&quot;</span> <span class="attr">userId</span>=<span class="string">&quot;root&quot;</span> <span class="attr">password</span>=<span class="string">&quot;admin&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!-- 这里面可以设置property属性，每一个property属性都设置到配置的Driver上 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">jdbcConnection</span>&gt;</span></span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- java类型处理器 </span></span><br><span class="line"><span class="comment">        用于处理DB中的类型到Java中的类型，默认使用JavaTypeResolverDefaultImpl；</span></span><br><span class="line"><span class="comment">        注意一点，默认会先尝试使用Integer，Long，Short等来对应DECIMAL和 NUMERIC数据类型； </span></span><br><span class="line"><span class="comment">    --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">javaTypeResolver</span> <span class="attr">type</span>=<span class="string">&quot;org.mybatis.generator.internal.types.JavaTypeResolverDefaultImpl&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!-- </span></span><br><span class="line"><span class="comment">            true：使用BigDecimal对应DECIMAL和 NUMERIC数据类型</span></span><br><span class="line"><span class="comment">            false：默认,</span></span><br><span class="line"><span class="comment">                scale&gt;0;length&gt;18：使用BigDecimal;</span></span><br><span class="line"><span class="comment">                scale=0;length[10,18]：使用Long；</span></span><br><span class="line"><span class="comment">                scale=0;length[5,9]：使用Integer；</span></span><br><span class="line"><span class="comment">                scale=0;length&lt;5：使用Short；</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;forceBigDecimals&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">javaTypeResolver</span>&gt;</span></span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- java模型创建器，是必须要的元素</span></span><br><span class="line"><span class="comment">        负责：1，key类（见context的defaultModelType）；2，java类；3，查询类</span></span><br><span class="line"><span class="comment">        targetPackage：生成的类要放的包，真实的包受enableSubPackages属性控制；</span></span><br><span class="line"><span class="comment">        targetProject：目标项目，指定一个存在的目录下，生成的内容会放到指定目录中，如果目录不存在，MBG不会自动建目录</span></span><br><span class="line"><span class="comment">     --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">javaModelGenerator</span> <span class="attr">targetPackage</span>=<span class="string">&quot;com._520it.mybatis.domain&quot;</span> <span class="attr">targetProject</span>=<span class="string">&quot;src/main/java&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!--  for MyBatis3/MyBatis3Simple</span></span><br><span class="line"><span class="comment">            自动为每一个生成的类创建一个构造方法，构造方法包含了所有的field；而不是使用setter；</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;constructorBased&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 在targetPackage的基础上，根据数据库的schema再生成一层package，最终生成的类放在这个package下，默认为false --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;enableSubPackages&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- for MyBatis3 / MyBatis3Simple</span></span><br><span class="line"><span class="comment">            是否创建一个不可变的类，如果为true，</span></span><br><span class="line"><span class="comment">            那么MBG会创建一个没有setter方法的类，取而代之的是类似constructorBased的类</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;immutable&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 设置一个根对象，</span></span><br><span class="line"><span class="comment">            如果设置了这个根对象，那么生成的keyClass或者recordClass会继承这个类；在Table的rootClass属性中可以覆盖该选项</span></span><br><span class="line"><span class="comment">            注意：如果在key class或者record class中有root class相同的属性，MBG就不会重新生成这些属性了，包括：</span></span><br><span class="line"><span class="comment">                1，属性名相同，类型相同，有相同的getter/setter方法；</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;rootClass&quot;</span> <span class="attr">value</span>=<span class="string">&quot;com._520it.mybatis.domain.BaseDomain&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 设置是否在getter方法中，对String类型字段调用trim()方法 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;trimStrings&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">javaModelGenerator</span>&gt;</span></span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- 生成SQL map的XML文件生成器，</span></span><br><span class="line"><span class="comment">        注意，在Mybatis3之后，我们可以使用mapper.xml文件+Mapper接口（或者不用mapper接口），</span></span><br><span class="line"><span class="comment">            或者只使用Mapper接口+Annotation，所以，如果 javaClientGenerator配置中配置了需要生成XML的话，这个元素就必须配置</span></span><br><span class="line"><span class="comment">        targetPackage/targetProject:同javaModelGenerator</span></span><br><span class="line"><span class="comment">     --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">sqlMapGenerator</span> <span class="attr">targetPackage</span>=<span class="string">&quot;com._520it.mybatis.mapper&quot;</span> <span class="attr">targetProject</span>=<span class="string">&quot;src/main/resources&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!-- 在targetPackage的基础上，根据数据库的schema再生成一层package，最终生成的类放在这个package下，默认为false --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;enableSubPackages&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">sqlMapGenerator</span>&gt;</span></span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- 对于mybatis来说，即生成Mapper接口，注意，如果没有配置该元素，那么默认不会生成Mapper接口 </span></span><br><span class="line"><span class="comment">        targetPackage/targetProject:同javaModelGenerator</span></span><br><span class="line"><span class="comment">        type：选择怎么生成mapper接口（在MyBatis3/MyBatis3Simple下）：</span></span><br><span class="line"><span class="comment">            1，ANNOTATEDMAPPER：会生成使用Mapper接口+Annotation的方式创建（SQL生成在annotation中），不会生成对应的XML；</span></span><br><span class="line"><span class="comment">            2，MIXEDMAPPER：使用混合配置，会生成Mapper接口，并适当添加合适的Annotation，但是XML会生成在XML中；</span></span><br><span class="line"><span class="comment">            3，XMLMAPPER：会生成Mapper接口，接口完全依赖XML；</span></span><br><span class="line"><span class="comment">        注意，如果context是MyBatis3Simple：只支持ANNOTATEDMAPPER和XMLMAPPER</span></span><br><span class="line"><span class="comment">    --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">javaClientGenerator</span> <span class="attr">targetPackage</span>=<span class="string">&quot;com._520it.mybatis.mapper&quot;</span> <span class="attr">type</span>=<span class="string">&quot;ANNOTATEDMAPPER&quot;</span> <span class="attr">targetProject</span>=<span class="string">&quot;src/main/java&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!-- 在targetPackage的基础上，根据数据库的schema再生成一层package，最终生成的类放在这个package下，默认为false --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;enableSubPackages&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 可以为所有生成的接口添加一个父接口，但是MBG只负责生成，不负责检查</span></span><br><span class="line"><span class="comment">        &lt;property name=&quot;rootInterface&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">javaClientGenerator</span>&gt;</span></span><br><span class="line">    </span><br><span class="line">    <span class="comment">&lt;!-- 选择一个table来生成相关文件，可以有一个或多个table，必须要有table元素</span></span><br><span class="line"><span class="comment">        选择的table会生成一下文件：</span></span><br><span class="line"><span class="comment">        1，SQL map文件</span></span><br><span class="line"><span class="comment">        2，生成一个主键类；</span></span><br><span class="line"><span class="comment">        3，除了BLOB和主键的其他字段的类；</span></span><br><span class="line"><span class="comment">        4，包含BLOB的类；</span></span><br><span class="line"><span class="comment">        5，一个用户生成动态查询的条件类（selectByExample, deleteByExample），可选；</span></span><br><span class="line"><span class="comment">        6，Mapper接口（可选）</span></span><br><span class="line"><span class="comment">    </span></span><br><span class="line"><span class="comment">        tableName（必要）：要生成对象的表名；</span></span><br><span class="line"><span class="comment">        注意：大小写敏感问题。正常情况下，MBG会自动的去识别数据库标识符的大小写敏感度，在一般情况下，MBG会</span></span><br><span class="line"><span class="comment">            根据设置的schema，catalog或tablename去查询数据表，按照下面的流程：</span></span><br><span class="line"><span class="comment">            1，如果schema，catalog或tablename中有空格，那么设置的是什么格式，就精确的使用指定的大小写格式去查询；</span></span><br><span class="line"><span class="comment">            2，否则，如果数据库的标识符使用大写的，那么MBG自动把表名变成大写再查找；</span></span><br><span class="line"><span class="comment">            3，否则，如果数据库的标识符使用小写的，那么MBG自动把表名变成小写再查找；</span></span><br><span class="line"><span class="comment">            4，否则，使用指定的大小写格式查询；</span></span><br><span class="line"><span class="comment">        另外的，如果在创建表的时候，使用的&quot;&quot;把数据库对象规定大小写，就算数据库标识符是使用的大写，在这种情况下也会使用给定的大小写来创建表名；</span></span><br><span class="line"><span class="comment">        这个时候，请设置delimitIdentifiers=&quot;true&quot;即可保留大小写格式；</span></span><br><span class="line"><span class="comment">        </span></span><br><span class="line"><span class="comment">        可选：</span></span><br><span class="line"><span class="comment">        1，schema：数据库的schema；</span></span><br><span class="line"><span class="comment">        2，catalog：数据库的catalog；</span></span><br><span class="line"><span class="comment">        3，alias：为数据表设置的别名，如果设置了alias，那么生成的所有的SELECT SQL语句中，列名会变成：alias_actualColumnName</span></span><br><span class="line"><span class="comment">        4，domainObjectName：生成的domain类的名字，如果不设置，直接使用表名作为domain类的名字；可以设置为somepck.domainName，那么会自动把domainName类再放到somepck包里面；</span></span><br><span class="line"><span class="comment">        5，enableInsert（默认true）：指定是否生成insert语句；</span></span><br><span class="line"><span class="comment">        6，enableSelectByPrimaryKey（默认true）：指定是否生成按照主键查询对象的语句（就是getById或get）；</span></span><br><span class="line"><span class="comment">        7，enableSelectByExample（默认true）：MyBatis3Simple为false，指定是否生成动态查询语句；</span></span><br><span class="line"><span class="comment">        8，enableUpdateByPrimaryKey（默认true）：指定是否生成按照主键修改对象的语句（即update)；</span></span><br><span class="line"><span class="comment">        9，enableDeleteByPrimaryKey（默认true）：指定是否生成按照主键删除对象的语句（即delete）；</span></span><br><span class="line"><span class="comment">        10，enableDeleteByExample（默认true）：MyBatis3Simple为false，指定是否生成动态删除语句；</span></span><br><span class="line"><span class="comment">        11，enableCountByExample（默认true）：MyBatis3Simple为false，指定是否生成动态查询总条数语句（用于分页的总条数查询）；</span></span><br><span class="line"><span class="comment">        12，enableUpdateByExample（默认true）：MyBatis3Simple为false，指定是否生成动态修改语句（只修改对象中不为空的属性）；</span></span><br><span class="line"><span class="comment">        13，modelType：参考context元素的defaultModelType，相当于覆盖；</span></span><br><span class="line"><span class="comment">        14，delimitIdentifiers：参考tableName的解释，注意，默认的delimitIdentifiers是双引号，如果类似MYSQL这样的数据库，使用的是`（反引号，那么还需要设置context的beginningDelimiter和endingDelimiter属性）</span></span><br><span class="line"><span class="comment">        15，delimitAllColumns：设置是否所有生成的SQL中的列名都使用标识符引起来。默认为false，delimitIdentifiers参考context的属性</span></span><br><span class="line"><span class="comment">        </span></span><br><span class="line"><span class="comment">        注意，table里面很多参数都是对javaModelGenerator，context等元素的默认属性的一个复写；</span></span><br><span class="line"><span class="comment">     --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">table</span> <span class="attr">tableName</span>=<span class="string">&quot;userinfo&quot;</span> &gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 参考 javaModelGenerator 的 constructorBased属性--&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;constructorBased&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 默认为false，如果设置为true，在生成的SQL中，table名字不会加上catalog或schema； --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;ignoreQualifiersAtRuntime&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 参考 javaModelGenerator 的 immutable 属性 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;immutable&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 指定是否只生成domain类，如果设置为true，只生成domain类，如果还配置了sqlMapGenerator，那么在mapper XML文件中，只生成resultMap元素 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;modelOnly&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 参考 javaModelGenerator 的 rootClass 属性 </span></span><br><span class="line"><span class="comment">        &lt;property name=&quot;rootClass&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">         </span><br><span class="line">        <span class="comment">&lt;!-- 参考javaClientGenerator 的  rootInterface 属性</span></span><br><span class="line"><span class="comment">        &lt;property name=&quot;rootInterface&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">        --&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 如果设置了runtimeCatalog，那么在生成的SQL中，使用该指定的catalog，而不是table元素上的catalog </span></span><br><span class="line"><span class="comment">        &lt;property name=&quot;runtimeCatalog&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">        --&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 如果设置了runtimeSchema，那么在生成的SQL中，使用该指定的schema，而不是table元素上的schema </span></span><br><span class="line"><span class="comment">        &lt;property name=&quot;runtimeSchema&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">        --&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 如果设置了runtimeTableName，那么在生成的SQL中，使用该指定的tablename，而不是table元素上的tablename </span></span><br><span class="line"><span class="comment">        &lt;property name=&quot;runtimeTableName&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">        --&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 注意，该属性只针对MyBatis3Simple有用；</span></span><br><span class="line"><span class="comment">            如果选择的runtime是MyBatis3Simple，那么会生成一个SelectAll方法，如果指定了selectAllOrderByClause，那么会在该SQL中添加指定的这个order条件；</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;selectAllOrderByClause&quot;</span> <span class="attr">value</span>=<span class="string">&quot;age desc,username asc&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- 如果设置为true，生成的model类会直接使用column本身的名字，而不会再使用驼峰命名方法，比如BORN_DATE，生成的属性名字就是BORN_DATE,而不会是bornDate --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;useActualColumnNames&quot;</span> <span class="attr">value</span>=<span class="string">&quot;false&quot;</span>/&gt;</span></span><br><span class="line">        </span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- generatedKey用于生成生成主键的方法，</span></span><br><span class="line"><span class="comment">            如果设置了该元素，MBG会在生成的&lt;insert&gt;元素中生成一条正确的&lt;selectKey&gt;元素，该元素可选</span></span><br><span class="line"><span class="comment">            column:主键的列名；</span></span><br><span class="line"><span class="comment">            sqlStatement：要生成的selectKey语句，有以下可选项：</span></span><br><span class="line"><span class="comment">                Cloudscape:相当于selectKey的SQL为： VALUES IDENTITY_VAL_LOCAL()</span></span><br><span class="line"><span class="comment">                DB2       :相当于selectKey的SQL为： VALUES IDENTITY_VAL_LOCAL()</span></span><br><span class="line"><span class="comment">                DB2_MF    :相当于selectKey的SQL为：SELECT IDENTITY_VAL_LOCAL() FROM SYSIBM.SYSDUMMY1</span></span><br><span class="line"><span class="comment">                Derby     :相当于selectKey的SQL为：VALUES IDENTITY_VAL_LOCAL()</span></span><br><span class="line"><span class="comment">                HSQLDB    :相当于selectKey的SQL为：CALL IDENTITY()</span></span><br><span class="line"><span class="comment">                Informix  :相当于selectKey的SQL为：select dbinfo(&#x27;sqlca.sqlerrd1&#x27;) from systables where tabid=1</span></span><br><span class="line"><span class="comment">                MySql     :相当于selectKey的SQL为：SELECT LAST_INSERT_ID()</span></span><br><span class="line"><span class="comment">                SqlServer :相当于selectKey的SQL为：SELECT SCOPE_IDENTITY()</span></span><br><span class="line"><span class="comment">                SYBASE    :相当于selectKey的SQL为：SELECT @@IDENTITY</span></span><br><span class="line"><span class="comment">                JDBC      :相当于在生成的insert元素上添加useGeneratedKeys=&quot;true&quot;和keyProperty属性</span></span><br><span class="line"><span class="comment">        &lt;generatedKey column=&quot;&quot; sqlStatement=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment">&lt;!-- </span></span><br><span class="line"><span class="comment">            该元素会在根据表中列名计算对象属性名之前先重命名列名，非常适合用于表中的列都有公用的前缀字符串的时候，</span></span><br><span class="line"><span class="comment">            比如列名为：CUST_ID,CUST_NAME,CUST_EMAIL,CUST_ADDRESS等；</span></span><br><span class="line"><span class="comment">            那么就可以设置searchString为&quot;^CUST_&quot;，并使用空白替换，那么生成的Customer对象中的属性名称就不是</span></span><br><span class="line"><span class="comment">            custId,custName等，而是先被替换为ID,NAME,EMAIL,然后变成属性：id，name，email；</span></span><br><span class="line"><span class="comment">            </span></span><br><span class="line"><span class="comment">            注意，MBG是使用java.util.regex.Matcher.replaceAll来替换searchString和replaceString的，</span></span><br><span class="line"><span class="comment">            如果使用了columnOverride元素，该属性无效；</span></span><br><span class="line"><span class="comment">            </span></span><br><span class="line"><span class="comment">        &lt;columnRenamingRule searchString=&quot;&quot; replaceString=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">         </span><br><span class="line">         </span><br><span class="line">         <span class="comment">&lt;!-- 用来修改表中某个列的属性，MBG会使用修改后的列来生成domain的属性；</span></span><br><span class="line"><span class="comment">            column:要重新设置的列名；</span></span><br><span class="line"><span class="comment">            注意，一个table元素中可以有多个columnOverride元素哈~</span></span><br><span class="line"><span class="comment">          --&gt;</span></span><br><span class="line">         <span class="tag">&lt;<span class="name">columnOverride</span> <span class="attr">column</span>=<span class="string">&quot;username&quot;</span>&gt;</span></span><br><span class="line">            <span class="comment">&lt;!-- 使用property属性来指定列要生成的属性名称 --&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;property&quot;</span> <span class="attr">value</span>=<span class="string">&quot;userName&quot;</span>/&gt;</span></span><br><span class="line">            </span><br><span class="line">            <span class="comment">&lt;!-- javaType用于指定生成的domain的属性类型，使用类型的全限定名</span></span><br><span class="line"><span class="comment">            &lt;property name=&quot;javaType&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">             --&gt;</span></span><br><span class="line">             </span><br><span class="line">            <span class="comment">&lt;!-- jdbcType用于指定该列的JDBC类型 </span></span><br><span class="line"><span class="comment">            &lt;property name=&quot;jdbcType&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">             --&gt;</span></span><br><span class="line">             </span><br><span class="line">            <span class="comment">&lt;!-- typeHandler 用于指定该列使用到的TypeHandler，如果要指定，配置类型处理器的全限定名</span></span><br><span class="line"><span class="comment">                注意，mybatis中，不会生成到mybatis-config.xml中的typeHandler</span></span><br><span class="line"><span class="comment">                只会生成类似：where id = #&#123;id,jdbcType=BIGINT,typeHandler=com._520it.mybatis.MyTypeHandler&#125;的参数描述</span></span><br><span class="line"><span class="comment">            &lt;property name=&quot;jdbcType&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">            --&gt;</span></span><br><span class="line">            </span><br><span class="line">            <span class="comment">&lt;!-- 参考table元素的delimitAllColumns配置，默认为false</span></span><br><span class="line"><span class="comment">            &lt;property name=&quot;delimitedColumnName&quot; value=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">             --&gt;</span></span><br><span class="line">         <span class="tag">&lt;/<span class="name">columnOverride</span>&gt;</span></span><br><span class="line">         </span><br><span class="line">         <span class="comment">&lt;!-- ignoreColumn设置一个MGB忽略的列，如果设置了改列，那么在生成的domain中，生成的SQL中，都不会有该列出现 </span></span><br><span class="line"><span class="comment">            column:指定要忽略的列的名字；</span></span><br><span class="line"><span class="comment">            delimitedColumnName：参考table元素的delimitAllColumns配置，默认为false</span></span><br><span class="line"><span class="comment">            </span></span><br><span class="line"><span class="comment">            注意，一个table元素中可以有多个ignoreColumn元素</span></span><br><span class="line"><span class="comment">         &lt;ignoreColumn column=&quot;deptId&quot; delimitedColumnName=&quot;&quot;/&gt;</span></span><br><span class="line"><span class="comment">         --&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">table</span>&gt;</span></span><br><span class="line">    </span><br><span class="line"><span class="tag">&lt;/<span class="name">context</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;/<span class="name">generatorConfiguration</span>&gt;</span></span><br></pre></td></tr></table></figure>
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190714234553.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190714234553.html" class="post-title-link" itemprop="url">java-jvm问题排错</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-14 23:46:01" itemprop="dateCreated datePublished" datetime="2019-07-14T23:46:01+08:00">2019-07-14</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="问题描述"><a href="#问题描述" class="headerlink" title="问题描述"></a>问题描述</h1><p>main方法执行过程中卡死，没有日志也没有继续执行      </p>
+<h1 id="排错过程"><a href="#排错过程" class="headerlink" title="排错过程"></a>排错过程</h1><h2 id="jps查看pid"><a href="#jps查看pid" class="headerlink" title="jps查看pid"></a>jps查看pid</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">D:\develop\git\hexoblog&gt;jps</span><br><span class="line">9344 Jps</span><br><span class="line">5924 RemoteTestRunner</span><br><span class="line">13372</span><br></pre></td></tr></table></figure>
+
+<h2 id="输出堆栈日志"><a href="#输出堆栈日志" class="headerlink" title="输出堆栈日志"></a>输出堆栈日志</h2><p>D:\develop\git\hexoblog&gt;jstack -l 5924 &gt;&gt; p.log</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="string">&quot;main&quot;</span> #<span class="number">1</span> prio=<span class="number">5</span> os_prio=<span class="number">0</span> tid=<span class="number">0x0000000002b32800</span> nid=<span class="number">0x23e0</span> runnable [<span class="number">0x000000000102d000</span>]</span><br><span class="line">   java.lang.Thread.State: RUNNABLE</span><br><span class="line">	at com.lixl.spring.sampler.CSVFileImportDB.upload(CSVFileImportDB.java:<span class="number">147</span>)</span><br><span class="line">	at com.lixl.spring.sampler.CSVFileImportDB.test(CSVFileImportDB.java:<span class="number">55</span>)</span><br><span class="line">	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)</span><br><span class="line">	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:<span class="number">62</span>)</span><br><span class="line">	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:<span class="number">43</span>)</span><br><span class="line">	at java.lang.reflect.Method.invoke(Method.java:<span class="number">498</span>)</span><br><span class="line">	at org.junit.runners.model.FrameworkMethod$<span class="number">1.</span>runReflectiveCall(FrameworkMethod.java:<span class="number">50</span>)</span><br><span class="line">	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:<span class="number">12</span>)</span><br><span class="line">	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:<span class="number">47</span>)</span><br><span class="line">	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:<span class="number">17</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.statements.RunBeforeTestMethodCallbacks.evaluate(RunBeforeTestMethodCallbacks.java:<span class="number">74</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.statements.RunAfterTestMethodCallbacks.evaluate(RunAfterTestMethodCallbacks.java:<span class="number">83</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.statements.SpringRepeat.evaluate(SpringRepeat.java:<span class="number">72</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.runChild(SpringJUnit4ClassRunner.java:<span class="number">231</span>)</span><br><span class="line">	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:<span class="number">57</span>)</span><br><span class="line">	at org.junit.runners.ParentRunner$<span class="number">3.</span>run(ParentRunner.java:<span class="number">290</span>)</span><br><span class="line">	at org.junit.runners.ParentRunner$<span class="number">1.</span>schedule(ParentRunner.java:<span class="number">71</span>)</span><br><span class="line">	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:<span class="number">288</span>)</span><br><span class="line">	at org.junit.runners.ParentRunner.access$<span class="number">000</span>(ParentRunner.java:<span class="number">58</span>)</span><br><span class="line">	at org.junit.runners.ParentRunner$<span class="number">2.</span>evaluate(ParentRunner.java:<span class="number">268</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.statements.RunBeforeTestClassCallbacks.evaluate(RunBeforeTestClassCallbacks.java:<span class="number">61</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.statements.RunAfterTestClassCallbacks.evaluate(RunAfterTestClassCallbacks.java:<span class="number">71</span>)</span><br><span class="line">	at org.junit.runners.ParentRunner.run(ParentRunner.java:<span class="number">363</span>)</span><br><span class="line">	at org.springframework.test.context.junit4.SpringJUnit4ClassRunner.run(SpringJUnit4ClassRunner.java:<span class="number">174</span>)</span><br><span class="line">	at org.eclipse.jdt.internal.junit4.runner.JUnit4TestReference.run(JUnit4TestReference.java:<span class="number">89</span>)</span><br><span class="line">	at org.eclipse.jdt.internal.junit.runner.TestExecution.run(TestExecution.java:<span class="number">41</span>)</span><br><span class="line">	at org.eclipse.jdt.internal.junit.runner.RemoteTestRunner.runTests(RemoteTestRunner.java:<span class="number">541</span>)</span><br><span class="line">	at org.eclipse.jdt.internal.junit.runner.RemoteTestRunner.runTests(RemoteTestRunner.java:<span class="number">763</span>)</span><br><span class="line">	at org.eclipse.jdt.internal.junit.runner.RemoteTestRunner.run(RemoteTestRunner.java:<span class="number">463</span>)</span><br><span class="line">	at org.eclipse.jdt.internal.junit.runner.RemoteTestRunner.main(RemoteTestRunner.java:<span class="number">209</span>)</span><br><span class="line"></span><br><span class="line">   Locked ownable synchronizers:</span><br><span class="line">	- None</span><br></pre></td></tr></table></figure>
+
+<h2 id="定位出错位置"><a href="#定位出错位置" class="headerlink" title="定位出错位置"></a>定位出错位置</h2><p>CSVFileImportDB.java:147</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="number">23</span>:<span class="number">12</span>:<span class="number">39</span>,<span class="number">160</span>  INFO CSVFileImportDB:<span class="number">151</span> - [<span class="number">12084</span>, <span class="number">102783</span>, <span class="number">3.0</span>, <span class="number">3.0</span>, <span class="number">2.0</span>, <span class="number">3.0</span>, <span class="number">1265183460000</span>]</span><br><span class="line"></span><br><span class="line">(line.endsWith(<span class="string">&quot;\&quot;&quot;</span>) &amp;&amp; (!line.endsWith(<span class="string">&quot;\&quot;\&quot;&quot;</span>)) &amp;&amp; line.startsWith(<span class="string">&quot;\&quot;&quot;</span>)) || (line.isEmpty())</span><br></pre></td></tr></table></figure>
+
+<h1 id="测试代码"><a href="#测试代码" class="headerlink" title="测试代码"></a>测试代码</h1><p>jdk1.8&#x2F;oracle11g</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">CREATE TABLE</span> &quot;RATINGS&quot; </span><br><span class="line">   (	&quot;USERID&quot; NUMBER, </span><br><span class="line">	&quot;RESTID&quot; VARCHAR2(<span class="number">20</span> BYTE), </span><br><span class="line">	&quot;RATING&quot; NUMBER, </span><br><span class="line">	&quot;RATING_ENV&quot; NUMBER, </span><br><span class="line">	&quot;RATING_FLAVOR&quot; NUMBER, </span><br><span class="line">	&quot;RATING_SERVICE&quot; NUMBER, </span><br><span class="line">	&quot;TIMESTAMP&quot; VARCHAR2(<span class="number">20</span> BYTE), </span><br><span class="line">	&quot;RATINGS_COMMENT&quot; <span class="type">CLOB</span></span><br><span class="line">   );</span><br></pre></td></tr></table></figure>
+<p><a target="_blank" rel="noopener" href="https://github.com/lixl-site/spring-sampler.git">https://github.com/lixl-site/spring-sampler.git</a></p>
+<p>lineCount&#x3D;18114384 	rowCount&#x3D;4110345</p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190816151813.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190816151813.html" class="post-title-link" itemprop="url">java-rdb事务问题</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-08-16 15:18:21" itemprop="dateCreated datePublished" datetime="2019-08-16T15:18:21+08:00">2019-08-16</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="hibernate与mybatis混用导致的事务问题"><a href="#hibernate与mybatis混用导致的事务问题" class="headerlink" title="hibernate与mybatis混用导致的事务问题"></a>hibernate与mybatis混用导致的事务问题</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">org.mybatis.spring.MyBatisSystemException: nested exception is org.apache.ibatis.executor.ExecutorException: Error preparing statement.  Cause: org.hibernate.HibernateException: connnection proxy not usable after transaction completion</span><br><span class="line">	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:73)</span><br><span class="line">	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:365)</span><br><span class="line">	at com.sun.proxy.$Proxy26.selectOne(Unknown Source)</span><br><span class="line">	at org.mybatis.spring.SqlSessionTemplate.selectOne(SqlSessionTemplate.java:160)</span><br><span class="line">	at org.apache.ibatis.binding.MapperMethod.execute(MapperMethod.java:95)</span><br><span class="line">	at org.apache.ibatis.binding.MapperProxy.invoke(MapperProxy.java:40)</span><br><span class="line">	at com.sun.proxy.$Proxy65.selectByPrimaryKey(Unknown Source)</span><br><span class="line">	at com.sysware.p2m.datacenter.service.impl.DCDataCenterServiceImpl.getDCDataCenterFolder(DCDataCenterServiceImpl.java:98)</span><br><span class="line">	at com.sysware.p2m.datacenter.operation.CreateProcessDataCenterOperation.onAction(CreateProcessDataCenterOperation.java:43)</span><br></pre></td></tr></table></figure>
+
+
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190708111612.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190708111612.html" class="post-title-link" itemprop="url">activemq使用</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-08 11:16:16" itemprop="dateCreated datePublished" datetime="2019-07-08T11:16:16+08:00">2019-07-08</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <p><a target="_blank" rel="noopener" href="https://gitee.com/lixl/mq-example.git">https://gitee.com/lixl/mq-example.git</a></p>
+<p><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/ecdc6eab554c">参考</a></p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/2019070995518.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/2019070995518.html" class="post-title-link" itemprop="url">SQL-关键字的解析顺序</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-09 09:55:25" itemprop="dateCreated datePublished" datetime="2019-07-09T09:55:25+08:00">2019-07-09</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="sql执行顺序"><a href="#sql执行顺序" class="headerlink" title="sql执行顺序"></a>sql执行顺序</h1><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">sql执行顺序 </span><br><span class="line">(1)from </span><br><span class="line">(3) join </span><br><span class="line">(2) on </span><br><span class="line">(4) where </span><br><span class="line">(5)group by(开始使用select中的别名，后面的语句中都可以使用)</span><br><span class="line">(6) avg,sum.... </span><br><span class="line">(7)having </span><br><span class="line">(8) select </span><br><span class="line">(9) distinct </span><br><span class="line">(10) order by </span><br></pre></td></tr></table></figure>
+
+<h1 id="多表连接"><a href="#多表连接" class="headerlink" title="多表连接"></a>多表连接</h1><p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/yyjie/p/7788413.html">深入理解SQL的四种连接-左外连接、右外连接、内连接、全连接</a></p>
+<h2 id="内连接"><a href="#内连接" class="headerlink" title="内连接"></a>内连接</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"># 等值连接 </span><br><span class="line"><span class="keyword">SELECT</span> E1.EMPNO,E1.ENAME,E1.MGR,E2.ENAME <span class="keyword">AS</span> MGRNAME <span class="keyword">FROM</span> EMP E1,EMP E2 <span class="keyword">WHERE</span> E1.MGR<span class="operator">=</span>E2.EMPNO;</span><br><span class="line"></span><br><span class="line"># 内连接</span><br><span class="line"><span class="keyword">SELECT</span> E1.EMPNO,E1.ENAME,E1.MGR,E2.ENAME <span class="keyword">AS</span> MGRNAME <span class="keyword">FROM</span> EMP E1 <span class="keyword">JOIN</span> EMP E2 <span class="keyword">ON</span> E1.MGR<span class="operator">=</span>E2.EMPNO;</span><br><span class="line"></span><br><span class="line"># 使用<span class="keyword">using</span>连接等值字段</span><br><span class="line"><span class="keyword">SELECT</span> EMPNO,ENAME, DNAME <span class="keyword">FROM</span> EMP <span class="keyword">JOIN</span> DEPT <span class="keyword">USING</span> (DEPTNO);</span><br></pre></td></tr></table></figure>
+<h2 id="左连接"><a href="#左连接" class="headerlink" title="左连接"></a>左连接</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> E1.EMPNO,E1.ENAME,E1.MGR,E2.ENAME <span class="keyword">AS</span> MGRNAME <span class="keyword">FROM</span> EMP E1 <span class="keyword">LEFT</span> <span class="keyword">JOIN</span> EMP E2 <span class="keyword">ON</span> E1.MGR<span class="operator">=</span>E2.EMPNO;</span><br></pre></td></tr></table></figure>
+
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><p><a target="_blank" rel="noopener" href="https://www.2cto.com/database/201803/728372.html">Oracle SQL语句执行流程与顺序原理详解</a><br><a target="_blank" rel="noopener" href="https://www.cnblogs.com/yyjie/p/7788428.html">关于sql和MySQL的语句执行顺序</a></p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+
+  
+  <nav class="pagination">
+    <a class="extend prev" rel="prev" href="/hexoblog/page/8/"><i class="fa fa-angle-left" aria-label="上一页"></i></a><a class="page-number" href="/hexoblog/">1</a><span class="space">&hellip;</span><a class="page-number" href="/hexoblog/page/8/">8</a><span class="page-number current">9</span><a class="page-number" href="/hexoblog/page/10/">10</a><a class="extend next" rel="next" href="/hexoblog/page/10/"><i class="fa fa-angle-right" aria-label="下一页"></i></a>
+  </nav>
+
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+
+</body>
+</html>

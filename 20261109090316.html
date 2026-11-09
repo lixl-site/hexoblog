@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="SSE 不是新协议，它就是「一个迟迟不结束的 HTTP 响应」——服务器持续往这个响应里写文本，浏览器负责按事件拆包。需要服务器单向推数据时，它比 WebSocket 更轻；需要双向通信时，它就不合适了。  做导出、批量处理、AI 流式输出这类功能时，前端要实时看到进度或内容。轮询太浪费，WebSocket 又显得重。SSE（Server-Sent Events）正好卡在中间：复用 HTTP、浏">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SSE 技术介绍：与 HTTP、WebSocket 的关系及 Spring Boot + jQuery 实践">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261109090316.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="SSE 不是新协议，它就是「一个迟迟不结束的 HTTP 响应」——服务器持续往这个响应里写文本，浏览器负责按事件拆包。需要服务器单向推数据时，它比 WebSocket 更轻；需要双向通信时，它就不合适了。  做导出、批量处理、AI 流式输出这类功能时，前端要实时看到进度或内容。轮询太浪费，WebSocket 又显得重。SSE（Server-Sent Events）正好卡在中间：复用 HTTP、浏">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-09T01:03:16.000Z">
+<meta property="article:modified_time" content="2026-11-09T02:21:19.460Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="sse">
+<meta property="article:tag" content="springboot">
+<meta property="article:tag" content="jquery">
+<meta property="article:tag" content="http">
+<meta property="article:tag" content="websocket">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261109090316.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>SSE 技术介绍：与 HTTP、WebSocket 的关系及 Spring Boot + jQuery 实践 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261109090316.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SSE 技术介绍：与 HTTP、WebSocket 的关系及 Spring Boot + jQuery 实践
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-11-09 09:03:16 / 修改时间：10:21:19" itemprop="dateCreated datePublished" datetime="2026-11-09T09:03:16+08:00">2026-11-09</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>SSE 不是新协议，它就是「一个迟迟不结束的 HTTP 响应」——服务器持续往这个响应里写文本，浏览器负责按事件拆包。需要服务器单向推数据时，它比 WebSocket 更轻；需要双向通信时，它就不合适了。</p>
+</blockquote>
+<p>做导出、批量处理、AI 流式输出这类功能时，前端要实时看到进度或内容。轮询太浪费，WebSocket 又显得重。SSE（Server-Sent Events）正好卡在中间：复用 HTTP、浏览器原生支持、断线自动重连，服务端只需要保持连接并持续写入。</p>
+<p>下面先讲清楚它和普通 HTTP、WebSocket 的关系，再用一个可运行的 Spring Boot 2.7 + jQuery 例子把关键细节串起来，包括心跳、取消、断点续推这些实际项目里绕不开的问题。</p>
+<h2 id="一、SSE-到底是什么"><a href="#一、SSE-到底是什么" class="headerlink" title="一、SSE 到底是什么"></a>一、SSE 到底是什么</h2><p>SSE 是 HTML5 规范的一部分，包含两块内容：</p>
+<ul>
+<li><strong>传输格式</strong>：响应头 <code>Content-Type: text/event-stream</code>，响应体按固定格式分帧，每帧是一个事件；</li>
+<li><strong>客户端 API</strong>：浏览器提供 <code>EventSource</code>，负责建立连接、解析事件、断线重连。</li>
+</ul>
+<p>一个事件帧长这样：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">event: progress</span><br><span class="line">id: 12</span><br><span class="line">data: &#123;&quot;current&quot;:12,&quot;total&quot;:100,&quot;percent&quot;:12&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>规则很简单：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>event</code></td>
+<td>事件名，对应 <code>addEventListener(&#39;progress&#39;, ...)</code>；省略则是默认的 <code>message</code></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>事件 ID，浏览器会记住最后一个，重连时通过 <code>Last-Event-ID</code> 请求头带回</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>数据体，只能是 UTF-8 文本，多行时每行都要写 <code>data:</code>，接收端会自动拼成多行</td>
+</tr>
+<tr>
+<td><code>retry</code></td>
+<td>重连间隔（毫秒），服务端下发给浏览器</td>
+</tr>
+<tr>
+<td>空行</td>
+<td>一个事件的结束标志，没有空行浏览器不会触发回调</td>
+</tr>
+</tbody></table>
+<p>所以 SSE 的本质是：<strong>服务端把一条 HTTP 响应当成单向管道，边产生边写，永不（或很久才）结束。</strong></p>
+<p>浏览器端最简用法：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> es = <span class="keyword">new</span> <span class="title class_">EventSource</span>(<span class="string">&#x27;/api/tasks/123/events&#x27;</span>);</span><br><span class="line"></span><br><span class="line">es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;progress&#x27;</span>, <span class="keyword">function</span> (<span class="params">e</span>) &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title class_">JSON</span>.<span class="title function_">parse</span>(e.<span class="property">data</span>));</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line">es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;done&#x27;</span>, <span class="keyword">function</span> (<span class="params">e</span>) &#123;</span><br><span class="line">    es.<span class="title function_">close</span>(); <span class="comment">// 终态事件到达后主动关闭，否则浏览器还会重连</span></span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p>注意 <code>EventSource</code> 默认在连接断开后自动重连，所以业务结束时必须手动 <code>close()</code>，不然会一直重试一个已经完成的流。</p>
+<h2 id="二、和普通-HTTP-的关系"><a href="#二、和普通-HTTP-的关系" class="headerlink" title="二、和普通 HTTP 的关系"></a>二、和普通 HTTP 的关系</h2><p>SSE 没有引入新协议，它跑在 HTTP&#x2F;1.1 或 HTTP&#x2F;2 上，走的是普通端口、普通 Cookie、普通鉴权。区别只在「响应什么时候结束」。</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>普通 HTTP 请求</th>
+<th>轮询</th>
+<th>SSE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>响应体</td>
+<td>一次性写完并结束</td>
+<td>每次请求返回一份快照</td>
+<td>持续写入，长时间不结束</td>
+</tr>
+<tr>
+<td>通信方向</td>
+<td>客户端问、服务端答</td>
+<td>客户端反复问</td>
+<td>服务端主动推</td>
+</tr>
+<tr>
+<td>实时性</td>
+<td>取决于何时发请求</td>
+<td>取决于轮询间隔</td>
+<td>事件产生即到达</td>
+</tr>
+<tr>
+<td>额外开销</td>
+<td>一次请求</td>
+<td>每轮一次完整请求</td>
+<td>一次连接，后续只有事件数据</td>
+</tr>
+<tr>
+<td>断线恢复</td>
+<td>无</td>
+<td>无</td>
+<td>浏览器自动重连，带 <code>Last-Event-ID</code></td>
+</tr>
+</tbody></table>
+<p>和「HTTP 流式响应」比，SSE 只是在流的基础上规定了帧格式。没有 SSE 你也能用 chunked 一直写 JSON，但前端得自己处理分包、粘包、重连；用了 SSE，这些都由浏览器接走了。</p>
+<p>它也不是「长轮询」。长轮询是服务端挂起请求，有数据就返回并结束，客户端再发下一次；SSE 是同一个连接上连续写多个事件，连接本身不重建。</p>
+<h3 id="HTTP-x2F-1-1-的六连接限制"><a href="#HTTP-x2F-1-1-的六连接限制" class="headerlink" title="HTTP&#x2F;1.1 的六连接限制"></a>HTTP&#x2F;1.1 的六连接限制</h3><p>这点在老项目里很容易踩坑：HTTP&#x2F;1.1 下浏览器对同一域名通常只允许 6 个并发连接，SSE 会长期占用其中一个。如果用户同时开了多个标签页，或者页面里还有其他长连接，后面的请求就会排队。</p>
+<p>解决方式有两种：</p>
+<ol>
+<li>升级到 HTTP&#x2F;2，多路复用不受这个限制；</li>
+<li>控制订阅数量，一个页面只保留必要的事件流，离开页面及时 <code>close()</code>。</li>
+</ol>
+<h2 id="三、和-WebSocket-的关系"><a href="#三、和-WebSocket-的关系" class="headerlink" title="三、和 WebSocket 的关系"></a>三、和 WebSocket 的关系</h2><p>两者都能做服务端推送，但定位完全不同。</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>SSE</th>
+<th>WebSocket</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方向</td>
+<td>单向：服务端 → 客户端</td>
+<td>双向全双工</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>普通 HTTP</td>
+<td>握手后升级为 <code>ws://</code> &#x2F; <code>wss://</code>，独立协议</td>
+</tr>
+<tr>
+<td>数据格式</td>
+<td>仅 UTF-8 文本</td>
+<td>文本 + 二进制</td>
+</tr>
+<tr>
+<td>自动重连</td>
+<td>浏览器内置，支持 <code>Last-Event-ID</code></td>
+<td>需要自己实现</td>
+</tr>
+<tr>
+<td>自定义请求头</td>
+<td>原生 <code>EventSource</code> 不支持</td>
+<td>握手阶段可协商</td>
+</tr>
+<tr>
+<td>代理&#x2F;网关兼容</td>
+<td>基本等同于 HTTP，较好</td>
+<td>需要显式支持 Upgrade</td>
+</tr>
+<tr>
+<td>服务端实现</td>
+<td>一个 Controller 方法即可</td>
+<td>需要 WebSocket 端点、会话管理</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>进度通知、日志流、AI 流式输出、行情推送</td>
+<td>聊天、协同编辑、在线游戏、高频双向指令</td>
+</tr>
+</tbody></table>
+<p>一句话选型：</p>
+<ul>
+<li><strong>只需要服务端推、客户端偶尔发个普通请求</strong> → 选 SSE，成本最低；</li>
+<li><strong>双方要频繁互发消息、需要二进制</strong> → 选 WebSocket；</li>
+<li><strong>数据量小、实时性要求不高</strong> → 轮询反而最简单。</li>
+</ul>
+<p>SSE 还有一个容易被忽略的优点：它天生适合穿过企业网络。因为看起来就是普通 HTTP 响应，不需要网关额外开 Upgrade，也不需要处理 WebSocket 的粘性会话。</p>
+<h2 id="四、Spring-Boot-实现：任务进度推送"><a href="#四、Spring-Boot-实现：任务进度推送" class="headerlink" title="四、Spring Boot 实现：任务进度推送"></a>四、Spring Boot 实现：任务进度推送</h2><p>下面这个例子来自一个最小可运行工程 <code>sse-progress-demo</code>（<a target="_blank" rel="noopener" href="https://gitee.com/lixl/sse-progress-demo.git">https://gitee.com/lixl/sse-progress-demo.git</a>），Spring Boot 2.7.18 + Java 17，只依赖 <code>spring-boot-starter-web</code>，没有 WebSocket、没有数据库。</p>
+<p>功能包括：创建异步任务、实时推送进度、取消任务、失败模拟、刷新页面恢复、断线续推。</p>
+<h3 id="1-依赖与配置"><a href="#1-依赖与配置" class="headerlink" title="1. 依赖与配置"></a>1. 依赖与配置</h3><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">parent</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-parent<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>2.7.18<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">parent</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-web<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><code>application.yml</code> 里有两处和 SSE 直接相关：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">server:</span></span><br><span class="line">  <span class="attr">port:</span> <span class="number">9090</span></span><br><span class="line">  <span class="attr">tomcat:</span></span><br><span class="line">    <span class="comment"># SSE 长连接会占用工作线程，适当放大线程池</span></span><br><span class="line">    <span class="attr">threads:</span></span><br><span class="line">      <span class="attr">max:</span> <span class="number">200</span></span><br><span class="line">      <span class="attr">min-spare:</span> <span class="number">20</span></span><br><span class="line">  <span class="comment"># 关闭压缩，避免容器/代理把事件流攒成一批再发</span></span><br><span class="line">  <span class="attr">compression:</span></span><br><span class="line">    <span class="attr">enabled:</span> <span class="literal">false</span></span><br><span class="line"></span><br><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">mvc:</span></span><br><span class="line">    <span class="attr">async:</span></span><br><span class="line">      <span class="comment"># 兜底：不让容器在 30s 后掐断异步请求</span></span><br><span class="line">      <span class="attr">request-timeout:</span> <span class="number">-1</span></span><br></pre></td></tr></table></figure>
+
+<p>关闭压缩很关键。gzip 需要攒够缓冲区才输出，进度事件本来就只有几十字节，被压缩缓冲后前端会感觉「卡住不动」。</p>
+<h3 id="2-暴露-SSE-端点"><a href="#2-暴露-SSE-端点" class="headerlink" title="2. 暴露 SSE 端点"></a>2. 暴露 SSE 端点</h3><p>Spring MVC 用 <code>SseEmitter</code> 表示一个事件流。Controller 方法返回它，容器就知道这个响应要一直开着：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="meta">@RequestMapping(&quot;/api/tasks&quot;)</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TaskController</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> TaskService taskService;</span><br><span class="line"></span><br><span class="line">    <span class="type">public</span> <span class="title function_">TaskController</span><span class="params">(TaskService taskService)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.taskService = taskService;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@GetMapping(value = &quot;/&#123;taskId&#125;/events&quot;, produces = MediaType.TEXT_EVENT_STREAM_VALUE)</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">ResponseEntity</span>&lt;SseEmitter&gt; <span class="title function_">events</span><span class="params">(</span></span><br><span class="line"><span class="params">            <span class="meta">@PathVariable</span> String taskId,</span></span><br><span class="line"><span class="params">            <span class="meta">@RequestHeader(value = &quot;Last-Event-ID&quot;, required = false)</span> String lastEventId)</span> &#123;</span><br><span class="line"></span><br><span class="line">        <span class="type">SseEmitter</span> <span class="variable">emitter</span> <span class="operator">=</span> taskService.subscribe(taskId, lastEventId);</span><br><span class="line">        <span class="keyword">return</span> ResponseEntity.ok()</span><br><span class="line">                .header(HttpHeaders.CACHE_CONTROL, <span class="string">&quot;no-cache, no-transform&quot;</span>)</span><br><span class="line">                .header(<span class="string">&quot;X-Accel-Buffering&quot;</span>, <span class="string">&quot;no&quot;</span>)</span><br><span class="line">                .header(HttpHeaders.CONNECTION, <span class="string">&quot;keep-alive&quot;</span>)</span><br><span class="line">                .body(emitter);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>三个响应头都不是可有可无：</p>
+<ul>
+<li><code>no-cache, no-transform</code>：禁止缓存，也禁止代理改写内容；</li>
+<li><code>X-Accel-Buffering: no</code>：告诉 Nginx 不要缓冲这个响应，否则事件会堆在网关里；</li>
+<li><code>keep-alive</code>：保持连接。</li>
+</ul>
+<p>如果前面挂了 Nginx，还需要确认 <code>proxy_buffering off;</code> 和足够大的 <code>proxy_read_timeout</code>，这两项是 SSE 上生产最常见的坑。</p>
+<h3 id="3-管理订阅者与广播"><a href="#3-管理订阅者与广播" class="headerlink" title="3. 管理订阅者与广播"></a>3. 管理订阅者与广播</h3><p><code>SseEmitter</code> 本身不是线程安全的集合元素，一个任务可能被多个页面订阅，还要并发地写事件。示例里给每个任务建了一个 <code>TaskContext</code>，把所有写操作串行化：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">TaskContext</span> &#123;</span><br><span class="line">    <span class="keyword">final</span> String taskId;</span><br><span class="line">    <span class="keyword">final</span> <span class="type">int</span> totalSteps;</span><br><span class="line">    <span class="keyword">volatile</span> <span class="type">int</span> <span class="variable">currentStep</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">volatile</span> <span class="type">TaskStatus</span> <span class="variable">status</span> <span class="operator">=</span> TaskStatus.RUNNING;</span><br><span class="line">    <span class="keyword">volatile</span> <span class="type">String</span> <span class="variable">message</span> <span class="operator">=</span> <span class="string">&quot;任务已创建，等待执行&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">final</span> <span class="type">AtomicBoolean</span> <span class="variable">cancelRequested</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">AtomicBoolean</span>(<span class="literal">false</span>);</span><br><span class="line">    <span class="keyword">final</span> <span class="type">List</span>&lt;SseEmitter&gt; <span class="variable">emitters</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">CopyOnWriteArrayList</span>&lt;&gt;();</span><br><span class="line">    <span class="comment">/** 已推送的 progress 事件，用于 Last-Event-ID 断点续推 */</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">List</span>&lt;TaskEventPayload&gt; <span class="variable">history</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>订阅时注册三个回调，保证连接无论怎么结束都能从列表里移除，不泄漏：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">SseEmitter</span> <span class="title function_">subscribe</span><span class="params">(String taskId, String lastEventId)</span> &#123;</span><br><span class="line">    <span class="type">TaskContext</span> <span class="variable">ctx</span> <span class="operator">=</span> require(taskId);</span><br><span class="line">    <span class="type">SseEmitter</span> <span class="variable">emitter</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SseEmitter</span>(TimeUnit.HOURS.toMillis(<span class="number">2</span>));</span><br><span class="line"></span><br><span class="line">    emitter.onCompletion(() -&gt; ctx.emitters.remove(emitter));</span><br><span class="line">    emitter.onTimeout(() -&gt; &#123;</span><br><span class="line">        ctx.emitters.remove(emitter);</span><br><span class="line">        safeComplete(emitter);</span><br><span class="line">    &#125;);</span><br><span class="line">    emitter.onError(ex -&gt; ctx.emitters.remove(emitter));</span><br><span class="line"></span><br><span class="line">    <span class="keyword">synchronized</span> (ctx) &#123;</span><br><span class="line">        <span class="comment">// 1. 断线重连：补发 lastEventId 之后漏掉的事件</span></span><br><span class="line">        <span class="type">Integer</span> <span class="variable">lastStep</span> <span class="operator">=</span> parseLastEventId(lastEventId);</span><br><span class="line">        <span class="keyword">if</span> (lastStep != <span class="literal">null</span>) &#123;</span><br><span class="line">            <span class="keyword">for</span> (TaskEventPayload p : ctx.historySince(lastStep)) &#123;</span><br><span class="line">                send(ctx, emitter, <span class="string">&quot;progress&quot;</span>, p);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 2. 任务已结束：直接补终态事件并关闭</span></span><br><span class="line">        <span class="keyword">if</span> (ctx.status != TaskStatus.RUNNING) &#123;</span><br><span class="line">            send(ctx, emitter, terminalEventName(ctx.status), terminalPayload(ctx));</span><br><span class="line">            safeComplete(emitter);</span><br><span class="line">            <span class="keyword">return</span> emitter;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 3. 正常订阅：先推一次当前进度，避免前端空等</span></span><br><span class="line">        ctx.emitters.add(emitter);</span><br><span class="line">        send(ctx, emitter, <span class="string">&quot;progress&quot;</span>, progressPayload(ctx));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> emitter;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>广播就是把事件写给该任务下的所有 emitter：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="type">void</span> <span class="title function_">broadcastLocked</span><span class="params">(TaskContext ctx, String eventName, TaskEventPayload payload)</span> &#123;</span><br><span class="line">    <span class="keyword">for</span> (SseEmitter emitter : ctx.emitters) &#123;</span><br><span class="line">        <span class="keyword">if</span> (!send(ctx, emitter, eventName, payload)) &#123;</span><br><span class="line">            ctx.emitters.remove(emitter); <span class="comment">// 客户端断开，移除但不影响任务继续跑</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里有个设计取舍值得注意：<strong>客户端断开不等于任务失败</strong>。用户刷新页面时连接会断，但后台任务应该继续执行，重新订阅后接着看进度。示例里的 <code>send</code> 捕获 <code>IOException</code> &#x2F; <code>IllegalStateException</code> 后只移除订阅者，不中断任务线程。</p>
+<h3 id="4-事件-ID-与断点续推"><a href="#4-事件-ID-与断点续推" class="headerlink" title="4. 事件 ID 与断点续推"></a>4. 事件 ID 与断点续推</h3><p>每条进度事件都带上 <code>id</code>，值就是当前步骤号：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="type">boolean</span> <span class="title function_">send</span><span class="params">(TaskContext ctx, SseEmitter emitter, String eventName, TaskEventPayload payload)</span> &#123;</span><br><span class="line">    <span class="keyword">try</span> &#123;</span><br><span class="line">        SseEmitter.<span class="type">SseEventBuilder</span> <span class="variable">builder</span> <span class="operator">=</span> SseEmitter.event().name(eventName);</span><br><span class="line">        <span class="keyword">if</span> (payload.getCurrent() != <span class="literal">null</span>) &#123;</span><br><span class="line">            builder.id(String.valueOf(payload.getCurrent()));</span><br><span class="line">        &#125;</span><br><span class="line">        builder.data(payload, MediaType.APPLICATION_JSON);</span><br><span class="line">        emitter.send(builder);</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    &#125; <span class="keyword">catch</span> (IOException | IllegalStateException e) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>浏览器重连时会自动带上：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Last-Event-ID: 12</span><br></pre></td></tr></table></figure>
+
+<p>服务端从历史里找出 <code>current &gt; 12</code> 的事件补发，前端就不会看到进度从 12 跳回 0。历史只保留最近 1000 条（<code>MAX_HISTORY</code>），既够用又不会无限占内存。</p>
+<p>注意历史是按 <code>current</code> 过滤而不是按下标切片，这样即使做了裁剪，续推逻辑依然正确。</p>
+<h3 id="5-心跳保活"><a href="#5-心跳保活" class="headerlink" title="5. 心跳保活"></a>5. 心跳保活</h3><p>即使没有进度变化，连接也不能长时间静默。中间代理、负载均衡、浏览器都可能因为空闲把连接断掉，所以示例每 15 秒发一次心跳：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Scheduled(fixedRate = 15_000L)</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">void</span> <span class="title function_">sendHeartbeat</span><span class="params">()</span> &#123;</span><br><span class="line">    <span class="type">long</span> <span class="variable">now</span> <span class="operator">=</span> System.currentTimeMillis();</span><br><span class="line">    <span class="keyword">for</span> (TaskContext ctx : tasks.values()) &#123;</span><br><span class="line">        <span class="keyword">if</span> (ctx.emitters.isEmpty()) &#123;</span><br><span class="line">            <span class="keyword">continue</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">synchronized</span> (ctx) &#123;</span><br><span class="line">            <span class="keyword">for</span> (SseEmitter emitter : ctx.emitters) &#123;</span><br><span class="line">                <span class="keyword">try</span> &#123;</span><br><span class="line">                    emitter.send(SseEmitter.event()</span><br><span class="line">                            .name(<span class="string">&quot;heartbeat&quot;</span>)</span><br><span class="line">                            .data(Collections.singletonMap(<span class="string">&quot;ts&quot;</span>, now), MediaType.APPLICATION_JSON));</span><br><span class="line">                &#125; <span class="keyword">catch</span> (IOException | IllegalStateException e) &#123;</span><br><span class="line">                    ctx.emitters.remove(emitter);</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>心跳事件前端不需要处理，收到即丢，只用来维持 TCP 连接和刷新网关的空闲计时。</p>
+<h3 id="6-异步任务与线程池"><a href="#6-异步任务与线程池" class="headerlink" title="6. 异步任务与线程池"></a>6. 异步任务与线程池</h3><p>任务不能占用 Tomcat 的请求线程，否则几个长任务就能把服务拖死。示例用独立线程池执行：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Bean(TASK_EXECUTOR)</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">ThreadPoolTaskExecutor</span> <span class="title function_">sseTaskExecutor</span><span class="params">()</span> &#123;</span><br><span class="line">    <span class="type">ThreadPoolTaskExecutor</span> <span class="variable">executor</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ThreadPoolTaskExecutor</span>();</span><br><span class="line">    executor.setCorePoolSize(<span class="number">4</span>);</span><br><span class="line">    executor.setMaxPoolSize(<span class="number">8</span>);</span><br><span class="line">    executor.setQueueCapacity(<span class="number">50</span>);</span><br><span class="line">    executor.setKeepAliveSeconds(<span class="number">60</span>);</span><br><span class="line">    executor.setThreadNamePrefix(<span class="string">&quot;sse-task-&quot;</span>);</span><br><span class="line">    executor.setWaitForTasksToCompleteOnShutdown(<span class="literal">true</span>);</span><br><span class="line">    executor.setAwaitTerminationSeconds(<span class="number">10</span>);</span><br><span class="line">    executor.initialize();</span><br><span class="line">    <span class="keyword">return</span> executor;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>任务体里循环推进步骤，每一步更新状态、写历史、广播：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> <span class="variable">step</span> <span class="operator">=</span> <span class="number">1</span>; step &lt;= ctx.totalSteps; step++) &#123;</span><br><span class="line">    <span class="keyword">if</span> (ctx.cancelRequested.get()) &#123;</span><br><span class="line">        finishCancelled(ctx);</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    Thread.sleep(ThreadLocalRandom.current().nextInt(<span class="number">100</span>, <span class="number">300</span>));</span><br><span class="line"></span><br><span class="line">    ctx.currentStep = step;</span><br><span class="line">    ctx.message = <span class="string">&quot;正在处理第 &quot;</span> + step + <span class="string">&quot; 步&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> (ctx.failAtStep != <span class="literal">null</span> &amp;&amp; step == ctx.failAtStep) &#123;</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalStateException</span>(<span class="string">&quot;模拟业务异常：第 &quot;</span> + step + <span class="string">&quot; 步处理失败&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="type">TaskEventPayload</span> <span class="variable">payload</span> <span class="operator">=</span> progressPayload(ctx);</span><br><span class="line">    <span class="keyword">synchronized</span> (ctx) &#123;</span><br><span class="line">        ctx.recordHistory(payload);</span><br><span class="line">        broadcastLocked(ctx, <span class="string">&quot;progress&quot;</span>, payload);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line">finishSuccess(ctx, start);</span><br></pre></td></tr></table></figure>
+
+<p>取消用一个 <code>AtomicBoolean</code> 标记，任务线程在步骤之间检查并主动退出，属于协作式取消，比 <code>Thread.stop()</code> 安全得多。</p>
+<h3 id="7-事件协议"><a href="#7-事件协议" class="headerlink" title="7. 事件协议"></a>7. 事件协议</h3><p>最终推给浏览器的流是这样的：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">event:progress</span><br><span class="line">id:12</span><br><span class="line">data:&#123;&quot;taskId&quot;:&quot;...&quot;,&quot;status&quot;:&quot;RUNNING&quot;,&quot;current&quot;:12,&quot;total&quot;:100,&quot;percent&quot;:12,&quot;message&quot;:&quot;正在处理第 12 步&quot;,&quot;elapsedMs&quot;:2450&#125;</span><br><span class="line"></span><br><span class="line">event:done</span><br><span class="line">id:100</span><br><span class="line">data:&#123;&quot;taskId&quot;:&quot;...&quot;,&quot;status&quot;:&quot;SUCCESS&quot;,&quot;current&quot;:100,&quot;total&quot;:100,&quot;percent&quot;:100,&quot;message&quot;:&quot;任务执行完成&quot;,&quot;elapsedMs&quot;:18700&#125;</span><br><span class="line"></span><br><span class="line">event:error</span><br><span class="line">data:&#123;&quot;taskId&quot;:&quot;...&quot;,&quot;status&quot;:&quot;FAILED&quot;,&quot;current&quot;:50,&quot;total&quot;:50,&quot;percent&quot;:50,&quot;message&quot;:&quot;模拟业务异常：第 50 步处理失败&quot;,&quot;elapsedMs&quot;:9000&#125;</span><br><span class="line"></span><br><span class="line">event:cancelled</span><br><span class="line">data:&#123;&quot;taskId&quot;:&quot;...&quot;,&quot;status&quot;:&quot;CANCELLED&quot;,&quot;current&quot;:23,&quot;total&quot;:100,&quot;percent&quot;:23,&quot;message&quot;:&quot;任务已取消&quot;,&quot;elapsedMs&quot;:4600&#125;</span><br><span class="line"></span><br><span class="line">event:heartbeat</span><br><span class="line">data:&#123;&quot;ts&quot;:1794159925694&#125;</span><br></pre></td></tr></table></figure>
+
+<p>四种业务事件复用同一个载荷结构，只有 <code>event</code> 名不同。终态事件发完就 <code>complete()</code>，连接正常关闭。</p>
+<h2 id="五、jQuery-前端怎么接"><a href="#五、jQuery-前端怎么接" class="headerlink" title="五、jQuery 前端怎么接"></a>五、jQuery 前端怎么接</h2><p>先说结论：<strong>jQuery 的 <code>$.ajax</code> 不适合消费 SSE</strong>。它拿不到增量输出，只能等响应结束，等于把流当成普通请求。真正干活的必须是浏览器原生 <code>EventSource</code>，jQuery 负责页面操作和普通接口。</p>
+<h3 id="1-创建任务后订阅"><a href="#1-创建任务后订阅" class="headerlink" title="1. 创建任务后订阅"></a>1. 创建任务后订阅</h3><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">startTask</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> payload = &#123;</span><br><span class="line">        <span class="attr">name</span>: $.<span class="title function_">trim</span>($(<span class="string">&#x27;#taskName&#x27;</span>).<span class="title function_">val</span>()) || <span class="string">&#x27;导出任务&#x27;</span>,</span><br><span class="line">        <span class="attr">totalSteps</span>: <span class="built_in">parseInt</span>($(<span class="string">&#x27;#totalSteps&#x27;</span>).<span class="title function_">val</span>(), <span class="number">10</span>)</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line">    $.<span class="title function_">ajax</span>(&#123;</span><br><span class="line">        <span class="attr">url</span>: <span class="string">&#x27;/api/tasks&#x27;</span>,</span><br><span class="line">        <span class="attr">method</span>: <span class="string">&#x27;POST&#x27;</span>,</span><br><span class="line">        <span class="attr">contentType</span>: <span class="string">&#x27;application/json&#x27;</span>,</span><br><span class="line">        <span class="attr">data</span>: <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(payload)</span><br><span class="line">    &#125;).<span class="title function_">done</span>(<span class="keyword">function</span> (<span class="params">task</span>) &#123;</span><br><span class="line">        <span class="title function_">subscribe</span>(task.<span class="property">taskId</span>);</span><br><span class="line">        <span class="title function_">loadTasks</span>();</span><br><span class="line">    &#125;).<span class="title function_">fail</span>(<span class="keyword">function</span> (<span class="params">xhr</span>) &#123;</span><br><span class="line">        <span class="title function_">log</span>(<span class="string">&#x27;创建任务失败：HTTP &#x27;</span> + xhr.<span class="property">status</span>, <span class="string">&#x27;error&#x27;</span>);</span><br><span class="line">    &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-订阅与事件处理"><a href="#2-订阅与事件处理" class="headerlink" title="2. 订阅与事件处理"></a>2. 订阅与事件处理</h3><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">subscribe</span>(<span class="params">taskId</span>) &#123;</span><br><span class="line">    <span class="title function_">closeEs</span>();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">var</span> es = <span class="keyword">new</span> <span class="title class_">EventSource</span>(<span class="string">&#x27;/api/tasks/&#x27;</span> + <span class="built_in">encodeURIComponent</span>(taskId) + <span class="string">&#x27;/events&#x27;</span>);</span><br><span class="line">    state.<span class="property">es</span> = es;</span><br><span class="line"></span><br><span class="line">    es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;progress&#x27;</span>, <span class="keyword">function</span> (<span class="params">e</span>) &#123;</span><br><span class="line">        <span class="keyword">var</span> data = <span class="title class_">JSON</span>.<span class="title function_">parse</span>(e.<span class="property">data</span>);</span><br><span class="line">        <span class="title function_">renderProgress</span>(data);</span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;heartbeat&#x27;</span>, <span class="keyword">function</span> (<span class="params"></span>) &#123;</span><br><span class="line">        <span class="comment">// 保活，不做业务处理</span></span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;done&#x27;</span>, <span class="keyword">function</span> (<span class="params">e</span>) &#123;</span><br><span class="line">        <span class="title function_">finish</span>(e, <span class="string">&#x27;SUCCESS&#x27;</span>, <span class="string">&#x27;任务完成&#x27;</span>);</span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;cancelled&#x27;</span>, <span class="keyword">function</span> (<span class="params">e</span>) &#123;</span><br><span class="line">        <span class="title function_">finish</span>(e, <span class="string">&#x27;CANCELLED&#x27;</span>, <span class="string">&#x27;任务已取消&#x27;</span>);</span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    es.<span class="title function_">addEventListener</span>(<span class="string">&#x27;error&#x27;</span>, <span class="keyword">function</span> (<span class="params">e</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (e.<span class="property">data</span>) &#123;</span><br><span class="line">            <span class="title function_">finish</span>(e, <span class="string">&#x27;FAILED&#x27;</span>, <span class="string">&#x27;任务失败&#x27;</span>);</span><br><span class="line">            <span class="keyword">return</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (es.<span class="property">readyState</span> === <span class="title class_">EventSource</span>.<span class="property">CLOSED</span>) &#123;</span><br><span class="line">            <span class="title function_">log</span>(<span class="string">&#x27;SSE 连接已关闭&#x27;</span>, <span class="string">&#x27;warn&#x27;</span>);</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            <span class="title function_">log</span>(<span class="string">&#x27;连接中断，浏览器将自动重连并携带 Last-Event-ID&#x27;</span>, <span class="string">&#x27;warn&#x27;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里有个很容易踩的坑：<strong>服务端自定义的 <code>event: error</code> 和 <code>EventSource</code> 连接层的错误共用同一个 <code>error</code> 监听器</strong>。前者的 <code>e.data</code> 有值，后者没有。必须用 <code>e.data</code> 是否存在来区分，否则业务失败和网络断开会被混为一谈。</p>
+<p>另外，业务终态事件到达后要主动 <code>close()</code>：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">finish</span>(<span class="params">e, fallbackStatus, title</span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> data = e &amp;&amp; e.<span class="property">data</span> ? <span class="title class_">JSON</span>.<span class="title function_">parse</span>(e.<span class="property">data</span>) : &#123;<span class="attr">status</span>: fallbackStatus&#125;;</span><br><span class="line">    <span class="title function_">closeEs</span>();</span><br><span class="line">    <span class="title function_">renderProgress</span>(data);</span><br><span class="line">    <span class="title function_">setButtons</span>(<span class="literal">false</span>);</span><br><span class="line">    <span class="title function_">loadTasks</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>不关闭的话，浏览器会认为流异常中断并自动重连，服务端又补发一次终态事件，形成循环。</p>
+<h3 id="3-刷新页面后恢复"><a href="#3-刷新页面后恢复" class="headerlink" title="3. 刷新页面后恢复"></a>3. 刷新页面后恢复</h3><p>长任务动辄几分钟，用户刷新页面很常见。示例把 <code>taskId</code> 写进 URL，页面加载时先拉快照，再决定要不要重新订阅：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">restoreFromUrl</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> taskId = <span class="title function_">getUrlTaskId</span>();</span><br><span class="line">    <span class="keyword">if</span> (!taskId) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    $.<span class="title function_">getJSON</span>(<span class="string">&#x27;/api/tasks/&#x27;</span> + <span class="built_in">encodeURIComponent</span>(taskId))</span><br><span class="line">        .<span class="title function_">done</span>(<span class="keyword">function</span> (<span class="params">task</span>) &#123;</span><br><span class="line">            <span class="title function_">renderProgress</span>(task);</span><br><span class="line">            <span class="keyword">if</span> (task.<span class="property">status</span> === <span class="string">&#x27;RUNNING&#x27;</span>) &#123;</span><br><span class="line">                <span class="title function_">subscribe</span>(task.<span class="property">taskId</span>);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;)</span><br><span class="line">        .<span class="title function_">fail</span>(<span class="keyword">function</span> (<span class="params">xhr</span>) &#123;</span><br><span class="line">            <span class="keyword">if</span> (xhr.<span class="property">status</span> === <span class="number">404</span>) &#123;</span><br><span class="line">                <span class="title function_">setUrlTaskId</span>(<span class="literal">null</span>);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>GET /api/tasks/&#123;taskId&#125;</code> 返回快照，<code>GET /api/tasks/&#123;taskId&#125;/events</code> 返回事件流，两者职责分开，刷新恢复和实时更新互不干扰。</p>
+<h3 id="4-取消任务"><a href="#4-取消任务" class="headerlink" title="4. 取消任务"></a>4. 取消任务</h3><p>取消就是普通的 POST，不需要走 SSE：</p>
+<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">cancelTask</span>(<span class="params"></span>) &#123;</span><br><span class="line">    $.<span class="title function_">post</span>(<span class="string">&#x27;/api/tasks/&#x27;</span> + <span class="built_in">encodeURIComponent</span>(state.<span class="property">taskId</span>) + <span class="string">&#x27;/cancel&#x27;</span>)</span><br><span class="line">        .<span class="title function_">done</span>(<span class="keyword">function</span> (<span class="params">task</span>) &#123;</span><br><span class="line">            <span class="title function_">log</span>(<span class="string">&#x27;取消请求已受理，当前状态 &#x27;</span> + task.<span class="property">status</span>);</span><br><span class="line">        &#125;)</span><br><span class="line">        .<span class="title function_">fail</span>(<span class="keyword">function</span> (<span class="params">xhr</span>) &#123;</span><br><span class="line">            <span class="title function_">log</span>(<span class="string">&#x27;取消失败：HTTP &#x27;</span> + xhr.<span class="property">status</span>, <span class="string">&#x27;error&#x27;</span>);</span><br><span class="line">        &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>真正的状态变化由服务端通过 <code>cancelled</code> 事件推回来，前端不自行修改状态，避免两边不一致。</p>
+<h2 id="六、运行与验证"><a href="#六、运行与验证" class="headerlink" title="六、运行与验证"></a>六、运行与验证</h2><p>启动工程：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://gitee.com/lixl/sse-progress-demo.git</span><br><span class="line"><span class="built_in">cd</span> sse-progress-demo</span><br><span class="line">mvn spring-boot:run</span><br></pre></td></tr></table></figure>
+
+<p>浏览器打开 <code>http://localhost:9090/</code>，点「开始任务」，就能看到进度条和实时日志。也可以用 <code>curl</code> 直接观察原始事件流：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -N http://localhost:9090/api/tasks/&lt;taskId&gt;/events</span><br></pre></td></tr></table></figure>
+
+<p><code>-N</code> 关闭 curl 自己的缓冲，预期能看到连续的 <code>event:</code> &#x2F; <code>id:</code> &#x2F; <code>data:</code> 块，以及每 15 秒一条 <code>heartbeat</code>。</p>
+<p>几个值得实测的场景：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认 100 步运行</td>
+<td>进度 0 → 100%，约 10~30 秒结束，状态变 SUCCESS</td>
+</tr>
+<tr>
+<td>运行中刷新页面</td>
+<td>URL 带 <code>?taskId=</code>，进度从当前值继续，不回到 0</td>
+</tr>
+<tr>
+<td>运行中点取消</td>
+<td>停在当前步骤，状态变 CANCELLED</td>
+</tr>
+<tr>
+<td>失败步数填 50</td>
+<td>第 50 步收到 <code>error</code> 事件，状态 FAILED</td>
+</tr>
+<tr>
+<td>同时开两个页面</td>
+<td>两条流互不干扰</td>
+</tr>
+</tbody></table>
+<h2 id="七、上生产前要确认的几件事"><a href="#七、上生产前要确认的几件事" class="headerlink" title="七、上生产前要确认的几件事"></a>七、上生产前要确认的几件事</h2><ol>
+<li><strong>代理缓冲</strong>：Nginx 需要 <code>proxy_buffering off;</code>，并调大 <code>proxy_read_timeout</code>；响应头加上 <code>X-Accel-Buffering: no</code> 作为兜底。</li>
+<li><strong>压缩</strong>：关闭 SSE 路径的 gzip，或确保压缩不会引入缓冲。</li>
+<li><strong>超时</strong>：<code>SseEmitter</code> 超时、容器 <code>async.request-timeout</code>、网关读超时，三者要一起看，任何一层短了都会断流。</li>
+<li><strong>连接数</strong>：HTTP&#x2F;1.1 下同域 6 连接，页面上的 SSE 要克制；能用 HTTP&#x2F;2 就用 HTTP&#x2F;2。</li>
+<li><strong>鉴权</strong>：原生 <code>EventSource</code> 不能自定义请求头，Token 一般放在 Cookie，或者用一次性票据放在 URL 上（注意日志脱敏）。需要自定义头时，可以考虑 <code>fetch</code> + <code>ReadableStream</code> 自行解析 SSE 格式。</li>
+<li><strong>资源回收</strong>：结束的任务、断开的 emitter、历史事件都要有清理策略，否则就是内存泄漏。</li>
+<li><strong>多实例部署</strong>：SSE 连接落在某台机器上，任务却在另一台执行时，需要引入 Redis Pub&#x2F;Sub 或 MQ 做跨节点广播。单机内存里的 <code>Map&lt;String, TaskContext&gt;</code> 只在单实例下成立。</li>
+</ol>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>SSE 的价值在于「用最小的成本解决服务端单向推送」：协议是 HTTP，客户端是浏览器自带的 <code>EventSource</code>，服务端在 Spring MVC 里就是一个返回 <code>SseEmitter</code> 的方法。</p>
+<p>它替代不了 WebSocket，但很多被做成 WebSocket 的功能其实只需要单向推送。判断标准只有一条：<strong>客户端需不需要在同一个连接上频繁发消息</strong>。不需要，就优先考虑 SSE。</p>
+<p>示例工程的完整代码在 <a target="_blank" rel="noopener" href="https://gitee.com/lixl/sse-progress-demo.git">https://gitee.com/lixl/sse-progress-demo.git</a>，核心文件是 <code>TaskController</code>、<code>TaskService</code>、<code>TaskContext</code> 和 <code>static/js/app.js</code>，可以直接改成自己的进度推送逻辑。</p>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/sse/" rel="tag"># sse</a>
+              <a href="/hexoblog/tags/springboot/" rel="tag"># springboot</a>
+              <a href="/hexoblog/tags/jquery/" rel="tag"># jquery</a>
+              <a href="/hexoblog/tags/http/" rel="tag"># http</a>
+              <a href="/hexoblog/tags/websocket/" rel="tag"># websocket</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261015152853.html" rel="prev" title="JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这">
+      <i class="fa fa-chevron-left"></i> JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这
+    </a></div>
+      <div class="post-nav-item"></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81SSE-%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88"><span class="nav-number">1.</span> <span class="nav-text">一、SSE 到底是什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%92%8C%E6%99%AE%E9%80%9A-HTTP-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-number">2.</span> <span class="nav-text">二、和普通 HTTP 的关系</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#HTTP-x2F-1-1-%E7%9A%84%E5%85%AD%E8%BF%9E%E6%8E%A5%E9%99%90%E5%88%B6"><span class="nav-number">2.1.</span> <span class="nav-text">HTTP&#x2F;1.1 的六连接限制</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%92%8C-WebSocket-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-number">3.</span> <span class="nav-text">三、和 WebSocket 的关系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81Spring-Boot-%E5%AE%9E%E7%8E%B0%EF%BC%9A%E4%BB%BB%E5%8A%A1%E8%BF%9B%E5%BA%A6%E6%8E%A8%E9%80%81"><span class="nav-number">4.</span> <span class="nav-text">四、Spring Boot 实现：任务进度推送</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%BE%9D%E8%B5%96%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="nav-number">4.1.</span> <span class="nav-text">1. 依赖与配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%9A%B4%E9%9C%B2-SSE-%E7%AB%AF%E7%82%B9"><span class="nav-number">4.2.</span> <span class="nav-text">2. 暴露 SSE 端点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E7%AE%A1%E7%90%86%E8%AE%A2%E9%98%85%E8%80%85%E4%B8%8E%E5%B9%BF%E6%92%AD"><span class="nav-number">4.3.</span> <span class="nav-text">3. 管理订阅者与广播</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E4%BA%8B%E4%BB%B6-ID-%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E6%8E%A8"><span class="nav-number">4.4.</span> <span class="nav-text">4. 事件 ID 与断点续推</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E5%BF%83%E8%B7%B3%E4%BF%9D%E6%B4%BB"><span class="nav-number">4.5.</span> <span class="nav-text">5. 心跳保活</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-%E5%BC%82%E6%AD%A5%E4%BB%BB%E5%8A%A1%E4%B8%8E%E7%BA%BF%E7%A8%8B%E6%B1%A0"><span class="nav-number">4.6.</span> <span class="nav-text">6. 异步任务与线程池</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-%E4%BA%8B%E4%BB%B6%E5%8D%8F%E8%AE%AE"><span class="nav-number">4.7.</span> <span class="nav-text">7. 事件协议</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81jQuery-%E5%89%8D%E7%AB%AF%E6%80%8E%E4%B9%88%E6%8E%A5"><span class="nav-number">5.</span> <span class="nav-text">五、jQuery 前端怎么接</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E5%88%9B%E5%BB%BA%E4%BB%BB%E5%8A%A1%E5%90%8E%E8%AE%A2%E9%98%85"><span class="nav-number">5.1.</span> <span class="nav-text">1. 创建任务后订阅</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E8%AE%A2%E9%98%85%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86"><span class="nav-number">5.2.</span> <span class="nav-text">2. 订阅与事件处理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%88%B7%E6%96%B0%E9%A1%B5%E9%9D%A2%E5%90%8E%E6%81%A2%E5%A4%8D"><span class="nav-number">5.3.</span> <span class="nav-text">3. 刷新页面后恢复</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E5%8F%96%E6%B6%88%E4%BB%BB%E5%8A%A1"><span class="nav-number">5.4.</span> <span class="nav-text">4. 取消任务</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E8%BF%90%E8%A1%8C%E4%B8%8E%E9%AA%8C%E8%AF%81"><span class="nav-number">6.</span> <span class="nav-text">六、运行与验证</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E4%B8%8A%E7%94%9F%E4%BA%A7%E5%89%8D%E8%A6%81%E7%A1%AE%E8%AE%A4%E7%9A%84%E5%87%A0%E4%BB%B6%E4%BA%8B"><span class="nav-number">7.</span> <span class="nav-text">七、上生产前要确认的几件事</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">8.</span> <span class="nav-text">小结</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : 'bbfdf2a1910e5be177a8bea8c3797c02',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>
