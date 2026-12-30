@@ -1586,7 +1586,7 @@
 <li><p><a href="https://www.cnblogs.com/wenxingxu/p/9597307.html">免密码登录</a><br>  centos:         </p>
 <pre><code>  1.客户端生成公私秘钥 ssh-keygen
 </code></pre>
-<p>  ssh-copy-id -i ~&#x2F;.ssh&#x2F;id_rsa.pub <a href="mailto:&#117;&#115;&#101;&#114;&#x31;&#x40;&#x31;&#57;&#50;&#x2e;&#49;&#x35;&#x38;&#x2e;&#x35;&#46;&#x34;&#x31;">&#117;&#115;&#101;&#114;&#x31;&#x40;&#x31;&#57;&#50;&#x2e;&#49;&#x35;&#x38;&#x2e;&#x35;&#46;&#x34;&#x31;</a> </p>
+<p>  ssh-copy-id -i ~&#x2F;.ssh&#x2F;id_rsa.pub <a href="mailto:&#117;&#115;&#101;&#x72;&#49;&#x40;&#x31;&#57;&#x32;&#x2e;&#x31;&#53;&#x38;&#x2e;&#53;&#46;&#52;&#49;">&#117;&#115;&#101;&#x72;&#49;&#x40;&#x31;&#57;&#x32;&#x2e;&#x31;&#53;&#x38;&#x2e;&#53;&#46;&#52;&#49;</a> </p>
 </li>
 <li><p><a href="https://blog.csdn.net/TongxinV/article/details/94883101">win10 ssh配置</a></p>
 </li>
@@ -3490,6 +3490,50 @@ https://zhuanlan.zhihu.com/p/32798888
 ]]></content>
   </entry>
   <entry>
+    <title>git常用操作</title>
+    <url>/hexoblog/20190705162611.html</url>
+    <content><![CDATA[<h1 id="安装git"><a href="#安装git" class="headerlink" title="安装git"></a>安装git</h1><h2 id="centos"><a href="#centos" class="headerlink" title="centos"></a>centos</h2><p>yum -y install git</p>
+<h2 id="ubuntu"><a href="#ubuntu" class="headerlink" title="ubuntu"></a>ubuntu</h2><h1 id="git命令"><a href="#git命令" class="headerlink" title="git命令"></a>git命令</h1><ul>
+<li><p>下载远程仓库代码默认分支<br>git clone url</p>
+</li>
+<li><p>下载指定分支<br>git clone url -b dev_branch</p>
+</li>
+<li><p>切换分支<br>git checkout b1 </p>
+</li>
+<li><p>删除本地未提交(uncommit修改过的)代码<br>git clean -xdf</p>
+</li>
+<li><p>查看当前分支<br>git branch</p>
+</li>
+<li><p>合并另一个分支代码到当前分支<br>git merge dev</p>
+</li>
+<li><p>带合并记录，方便追溯<br>git merge dev –no-ff </p>
+</li>
+<li><p>不产生合并记录<br>git rebase dev</p>
+</li>
+</ul>
+<h1 id="记住密码"><a href="#记住密码" class="headerlink" title="记住密码"></a>记住密码</h1><ul>
+<li><p>bash操作<br>git config –global credential.helper store</p>
+</li>
+<li><p>修改~&#x2F;.gitconfig文件</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[credential]</span><br><span class="line">    helper = store</span><br></pre></td></tr></table></figure>
+
+<p>git config –global user.email “<a href="mailto:&#x79;&#x6f;&#x75;&#64;&#101;&#x78;&#x61;&#x6d;&#112;&#108;&#101;&#46;&#x63;&#x6f;&#x6d;">&#x79;&#x6f;&#x75;&#64;&#101;&#x78;&#x61;&#x6d;&#112;&#108;&#101;&#46;&#x63;&#x6f;&#x6d;</a>“<br>git config –global user.name “Your Name”</p>
+</li>
+</ul>
+<h1 id="提交"><a href="#提交" class="headerlink" title="提交"></a>提交</h1><ul>
+<li><p>添加远程仓库地址<br>git remote add origin <a href="mailto:&#x67;&#x69;&#x74;&#64;&#x31;&#x39;&#x32;&#46;&#49;&#x36;&#x38;&#46;&#x35;&#x2e;&#x31;&#x36;&#54;">&#x67;&#x69;&#x74;&#64;&#x31;&#x39;&#x32;&#46;&#49;&#x36;&#x38;&#46;&#x35;&#x2e;&#x31;&#x36;&#54;</a>:lixl&#x2F;p2m-sf-history.git</p>
+</li>
+<li><p>推送到本地到远程分支<br>git push origin b_local:b_remote</p>
+</li>
+</ul>
+<h1 id="jgit"><a href="#jgit" class="headerlink" title="jgit"></a>jgit</h1><p><a href="https://github.com/centic9/jgit-cookbook">jgit示例代码</a></p>
+
+
+<h1 id="从svn迁移到git"><a href="#从svn迁移到git" class="headerlink" title="从svn迁移到git"></a>从svn迁移到git</h1><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">#yum -y install git-svn</span><br><span class="line"></span><br><span class="line">$git svn clone svnRepoUrl localDir -r 5:HEAD --username userA</span><br></pre></td></tr></table></figure>
+<p>爬坑-使用windows转换时，如果svn历史记录里有大量的文件删除操作，在转换为git记录时可能会出错;<br>使用linux进行改操作比较好。</p>
+]]></content>
+  </entry>
+  <entry>
     <title>h2 database</title>
     <url>/hexoblog/20200526233751.html</url>
     <content><![CDATA[<h1 id="介绍"><a href="#介绍" class="headerlink" title="介绍"></a>介绍</h1><p>h2-database java版本的数据库        </p>
@@ -3533,50 +3577,6 @@ https://zhuanlan.zhihu.com/p/32798888
 <h1 id="连接池"><a href="#连接池" class="headerlink" title="连接池"></a>连接池</h1><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">org.h2.jdbcx.JdbcConnectionPool.create</span><br></pre></td></tr></table></figure>
 
 <h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><p><a href="https://gitee.com/lixl/spring-schedule.git">https://gitee.com/lixl/spring-schedule.git</a><br><a href="https://github.com/waylau/h2-database-doc">h2使用文档</a><br><a href="https://github.com/h2database/h2database">h2database</a>      </p>
-]]></content>
-  </entry>
-  <entry>
-    <title>git常用操作</title>
-    <url>/hexoblog/20190705162611.html</url>
-    <content><![CDATA[<h1 id="安装git"><a href="#安装git" class="headerlink" title="安装git"></a>安装git</h1><h2 id="centos"><a href="#centos" class="headerlink" title="centos"></a>centos</h2><p>yum -y install git</p>
-<h2 id="ubuntu"><a href="#ubuntu" class="headerlink" title="ubuntu"></a>ubuntu</h2><h1 id="git命令"><a href="#git命令" class="headerlink" title="git命令"></a>git命令</h1><ul>
-<li><p>下载远程仓库代码默认分支<br>git clone url</p>
-</li>
-<li><p>下载指定分支<br>git clone url -b dev_branch</p>
-</li>
-<li><p>切换分支<br>git checkout b1 </p>
-</li>
-<li><p>删除本地未提交(uncommit修改过的)代码<br>git clean -xdf</p>
-</li>
-<li><p>查看当前分支<br>git branch</p>
-</li>
-<li><p>合并另一个分支代码到当前分支<br>git merge dev</p>
-</li>
-<li><p>带合并记录，方便追溯<br>git merge dev –no-ff </p>
-</li>
-<li><p>不产生合并记录<br>git rebase dev</p>
-</li>
-</ul>
-<h1 id="记住密码"><a href="#记住密码" class="headerlink" title="记住密码"></a>记住密码</h1><ul>
-<li><p>bash操作<br>git config –global credential.helper store</p>
-</li>
-<li><p>修改~&#x2F;.gitconfig文件</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[credential]</span><br><span class="line">    helper = store</span><br></pre></td></tr></table></figure>
-
-<p>git config –global user.email “<a href="mailto:&#121;&#x6f;&#117;&#x40;&#x65;&#120;&#x61;&#109;&#112;&#x6c;&#101;&#46;&#99;&#x6f;&#x6d;">&#121;&#x6f;&#117;&#x40;&#x65;&#120;&#x61;&#109;&#112;&#x6c;&#101;&#46;&#99;&#x6f;&#x6d;</a>“<br>git config –global user.name “Your Name”</p>
-</li>
-</ul>
-<h1 id="提交"><a href="#提交" class="headerlink" title="提交"></a>提交</h1><ul>
-<li><p>添加远程仓库地址<br>git remote add origin <a href="mailto:&#x67;&#x69;&#116;&#64;&#x31;&#x39;&#x32;&#46;&#x31;&#x36;&#56;&#x2e;&#x35;&#x2e;&#49;&#x36;&#54;">&#x67;&#x69;&#116;&#64;&#x31;&#x39;&#x32;&#46;&#x31;&#x36;&#56;&#x2e;&#x35;&#x2e;&#49;&#x36;&#54;</a>:lixl&#x2F;p2m-sf-history.git</p>
-</li>
-<li><p>推送到本地到远程分支<br>git push origin b_local:b_remote</p>
-</li>
-</ul>
-<h1 id="jgit"><a href="#jgit" class="headerlink" title="jgit"></a>jgit</h1><p><a href="https://github.com/centic9/jgit-cookbook">jgit示例代码</a></p>
-
-
-<h1 id="从svn迁移到git"><a href="#从svn迁移到git" class="headerlink" title="从svn迁移到git"></a>从svn迁移到git</h1><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">#yum -y install git-svn</span><br><span class="line"></span><br><span class="line">$git svn clone svnRepoUrl localDir -r 5:HEAD --username userA</span><br></pre></td></tr></table></figure>
-<p>爬坑-使用windows转换时，如果svn历史记录里有大量的文件删除操作，在转换为git记录时可能会出错;<br>使用linux进行改操作比较好。</p>
 ]]></content>
   </entry>
   <entry>
@@ -3691,6 +3691,36 @@ Bob-->>John: Jolly good!</pre>
       <tags>
         <tag>nodejs</tag>
         <tag>git</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>http协议相关</title>
+    <url>/hexoblog/20201117104656.html</url>
+    <content><![CDATA[<h1 id="get与post请求区别"><a href="#get与post请求区别" class="headerlink" title="get与post请求区别"></a>get与post请求区别</h1><ol>
+<li>get请求只能使用query方式请求参数，post参数可以放到body里</li>
+<li>get请求长度有限制      <ul>
+<li>get请求参数长度(过长服务端返回400),<br> 经测试，<br> 使用httpclient可达到7810 byte,<br> 使用ajax及浏览器可达到6930 bytes</li>
+</ul>
+</li>
+<li>下载文件时,get方式前端处理更方便一些      <ul>
+<li>get方式可以通过a标签或者window.href下载</li>
+<li>post方式需要模拟form表单提交参数并下载(不能直接使用ajax方式)</li>
+</ul>
+</li>
+</ol>
+<h1 id="base64编码"><a href="#base64编码" class="headerlink" title="base64编码"></a>base64编码</h1><p>作用：</p>
+<ul>
+<li>1.base64编码后的字符串会比原来长三分之一，不会压缩字符串长度        </li>
+<li>2.在必须使用get请求(如文件下载)时，而参数又过多或包含中文时，可以使用base64编码参数</li>
+</ul>
+<p>实现方式：</p>
+<ul>
+<li><a href="https://blog.csdn.net/weixin_30588675/article/details/97717482">js使用base64实现</a></li>
+<li>java.util.Base64</li>
+</ul>
+]]></content>
+      <tags>
+        <tag>http</tag>
       </tags>
   </entry>
   <entry>
@@ -3822,36 +3852,6 @@ Bob-->>John: Jolly good!</pre>
 <p>总结：phantomReference.get()是一致为空的，说明在jvm内存中是一直获取不到的。<br>作用：用来管理堆外内存的。<br>如NIO中DirectByteBuffer对象，使用的是堆外内存；<br>由专门的gc线程负责监视ReferenceQueue并销毁。</p>
 <p><a href="https://www.jianshu.com/p/91a824948d1d">内存映射文件与DirectMemory</a></p>
 ]]></content>
-  </entry>
-  <entry>
-    <title>http协议相关</title>
-    <url>/hexoblog/20201117104656.html</url>
-    <content><![CDATA[<h1 id="get与post请求区别"><a href="#get与post请求区别" class="headerlink" title="get与post请求区别"></a>get与post请求区别</h1><ol>
-<li>get请求只能使用query方式请求参数，post参数可以放到body里</li>
-<li>get请求长度有限制      <ul>
-<li>get请求参数长度(过长服务端返回400),<br> 经测试，<br> 使用httpclient可达到7810 byte,<br> 使用ajax及浏览器可达到6930 bytes</li>
-</ul>
-</li>
-<li>下载文件时,get方式前端处理更方便一些      <ul>
-<li>get方式可以通过a标签或者window.href下载</li>
-<li>post方式需要模拟form表单提交参数并下载(不能直接使用ajax方式)</li>
-</ul>
-</li>
-</ol>
-<h1 id="base64编码"><a href="#base64编码" class="headerlink" title="base64编码"></a>base64编码</h1><p>作用：</p>
-<ul>
-<li>1.base64编码后的字符串会比原来长三分之一，不会压缩字符串长度        </li>
-<li>2.在必须使用get请求(如文件下载)时，而参数又过多或包含中文时，可以使用base64编码参数</li>
-</ul>
-<p>实现方式：</p>
-<ul>
-<li><a href="https://blog.csdn.net/weixin_30588675/article/details/97717482">js使用base64实现</a></li>
-<li>java.util.Base64</li>
-</ul>
-]]></content>
-      <tags>
-        <tag>http</tag>
-      </tags>
   </entry>
   <entry>
     <title>java-commons-cli使用</title>
@@ -4234,6 +4234,46 @@ UndoCommand --|> Command</pre>
 <figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> org.shirdrn.java.communications.nio;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> java.net.InetSocketAddress;</span><br><span class="line"><span class="keyword">import</span> java.nio.ByteBuffer;</span><br><span class="line"><span class="keyword">import</span> java.nio.channels.SocketChannel;</span><br><span class="line"><span class="keyword">import</span> java.util.logging.Logger;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * NIO客户端</span></span><br><span class="line"><span class="comment"> * </span></span><br><span class="line"><span class="comment"> * <span class="doctag">@author</span> shirdrn</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">NioTcpClient</span> &#123;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">Logger</span> <span class="variable">log</span> <span class="operator">=</span> Logger.getLogger(NioTcpClient.class.getName());</span><br><span class="line">	<span class="keyword">private</span> InetSocketAddress inetSocketAddress;</span><br><span class="line">	</span><br><span class="line">	<span class="type">public</span> <span class="title function_">NioTcpClient</span><span class="params">(String hostname, <span class="type">int</span> port)</span> &#123;</span><br><span class="line">		inetSocketAddress = <span class="keyword">new</span> <span class="title class_">InetSocketAddress</span>(hostname, port);</span><br><span class="line">	&#125;</span><br><span class="line">	</span><br><span class="line">	<span class="comment">/**</span></span><br><span class="line"><span class="comment">	 * 发送请求数据</span></span><br><span class="line"><span class="comment">	 * <span class="doctag">@param</span> requestData</span></span><br><span class="line"><span class="comment">	 */</span></span><br><span class="line">	<span class="keyword">public</span> <span class="type">void</span> <span class="title function_">send</span><span class="params">(String requestData)</span> &#123;</span><br><span class="line">		<span class="keyword">try</span> &#123;</span><br><span class="line">			<span class="type">SocketChannel</span> <span class="variable">socketChannel</span> <span class="operator">=</span> SocketChannel.open(inetSocketAddress);</span><br><span class="line">			socketChannel.configureBlocking(<span class="literal">false</span>);</span><br><span class="line">			<span class="type">ByteBuffer</span> <span class="variable">byteBuffer</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">512</span>);</span><br><span class="line">			socketChannel.write(ByteBuffer.wrap(requestData.getBytes()));</span><br><span class="line">			<span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">				byteBuffer.clear();</span><br><span class="line">				<span class="type">int</span> <span class="variable">readBytes</span> <span class="operator">=</span> socketChannel.read(byteBuffer);</span><br><span class="line">				<span class="keyword">if</span> (readBytes &gt; <span class="number">0</span>) &#123;</span><br><span class="line">					byteBuffer.flip();</span><br><span class="line">					log.info(<span class="string">&quot;Client: readBytes = &quot;</span> + readBytes);</span><br><span class="line">					log.info(<span class="string">&quot;Client: data = &quot;</span> + <span class="keyword">new</span> <span class="title class_">String</span>(byteBuffer.array(), <span class="number">0</span>, readBytes));</span><br><span class="line">					socketChannel.close();</span><br><span class="line">					<span class="keyword">break</span>;</span><br><span class="line">				&#125;</span><br><span class="line">			&#125;</span><br><span class="line"></span><br><span class="line">		&#125; <span class="keyword">catch</span> (IOException e) &#123;</span><br><span class="line">			e.printStackTrace();</span><br><span class="line">		&#125;</span><br><span class="line">	&#125;</span><br><span class="line">	</span><br><span class="line">	<span class="keyword">public</span> <span class="keyword">static</span> <span class="type">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">		<span class="type">String</span> <span class="variable">hostname</span> <span class="operator">=</span> <span class="string">&quot;localhost&quot;</span>;</span><br><span class="line">		<span class="type">String</span> <span class="variable">requestData</span> <span class="operator">=</span> <span class="string">&quot;Actions speak louder than words!&quot;</span>;</span><br><span class="line">		<span class="type">int</span> <span class="variable">port</span> <span class="operator">=</span> <span class="number">1000</span>;</span><br><span class="line">		<span class="keyword">new</span> <span class="title class_">NioTcpClient</span>(hostname, port).send(requestData);</span><br><span class="line">	&#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>]]></content>
   </entry>
   <entry>
+    <title>java-jdk与cglib代理</title>
+    <url>/hexoblog/20200617170059.html</url>
+    <content><![CDATA[<h1 id="先理解这几个概念"><a href="#先理解这几个概念" class="headerlink" title="先理解这几个概念"></a>先理解这几个概念</h1><p>reflect、jdk-proxy、cglib-proxy、asm&#x2F;javassist<br><a href="https://gitee.com/lixl/springboot-demo/tree/intercepter/src/test/java/com/example/springbootdemo/proxy">示例代码</a></p>
+<h2 id="reflect反射"><a href="#reflect反射" class="headerlink" title="reflect反射"></a>reflect反射</h2><ul>
+<li>不使用new关键字创建对象</li>
+<li>反射创建对象分两步<ul>
+<li>1.加载class<br>  <code>GoodsService.class 或者 Class.forName(&quot;com.example.GoodsService&quot;)</code></li>
+<li>2.创建对象<br>  使用默认的构造器生成对象    <code>clazz.newInstance() </code><br>  使用私有构造器生成对象  <figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Constructor constructor = clazz.getDeclaredConstructor()</span><br><span class="line">constructor.setAccessible(true);</span><br><span class="line">Object object = constructor.newInstance();</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+</ul>
+<h2 id="javassist、asm"><a href="#javassist、asm" class="headerlink" title="javassist、asm"></a>javassist、asm</h2><ul>
+<li>字节码操作框架</li>
+<li>直接生成字节码流 &#x3D;&#x3D;&gt; 类加载器 &#x3D;&#x3D;&gt; 对象<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">&lt;dependency&gt;</span><br><span class="line">    &lt;groupId&gt;javassist&lt;/groupId&gt;</span><br><span class="line">    &lt;artifactId&gt;javassist&lt;/artifactId&gt;</span><br><span class="line">    &lt;version&gt;3.12.0.GA&lt;/version&gt;</span><br><span class="line">&lt;/dependency&gt;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h2 id="jdk-proxy"><a href="#jdk-proxy" class="headerlink" title="jdk-proxy"></a>jdk-proxy</h2><p><code>java.lang.reflect.Proxy</code>可根据原对象生成代理对象;<br><code>java.lang.reflect.InvocationHandler</code>可以代理对象方法调用过程中织入新逻辑</p>
+<h2 id="cglib-proxy"><a href="#cglib-proxy" class="headerlink" title="cglib-proxy"></a>cglib-proxy</h2><p><code>org.springframework.cglib.proxy.Enhancer</code>可增强原类生成代理类；</p>
+<h2 id="AOP"><a href="#AOP" class="headerlink" title="AOP"></a>AOP</h2><ul>
+<li>对现有类功能的增强；</li>
+<li>实现方式：生成一个增强后的class、或者在方法调用时增加逻辑</li>
+<li>实现途径：<br>  1、织入静态代码 (javassit&#x2F;asm都能生成新class)<br>  2、调用过程中加逻辑(reflect)</li>
+</ul>
+<h1 id="jdk-proxy与cgib对比"><a href="#jdk-proxy与cgib对比" class="headerlink" title="jdk-proxy与cgib对比"></a>jdk-proxy与cgib对比</h1><ul>
+<li>1.使用场景：<ul>
+<li>jdk动态代理，只能代理接口；cglib动态代理，所有类都能</li>
+<li>都能实现AOP</li>
+</ul>
+</li>
+<li>2.实现方式<ul>
+<li>jdk动态代理，是通过原对象生成代理对象；<br>  cglib动态代理，是通过原类生成代理类，然后生成对象</li>
+</ul>
+</li>
+</ul>
+<h1 id="问题"><a href="#问题" class="headerlink" title="问题"></a>问题</h1><ul>
+<li>1.cglib与jdk-proxy是否生成新class???</li>
+<li>2.使用什么方式去实现aop的？？(reflect还是asm还是其他的)</li>
+</ul>
+]]></content>
+  </entry>
+  <entry>
     <title>JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这</title>
     <url>/hexoblog/20261015152853.html</url>
     <content><![CDATA[<blockquote>
@@ -4589,46 +4629,6 @@ UndoCommand --|> Command</pre>
       </tags>
   </entry>
   <entry>
-    <title>java-jdk与cglib代理</title>
-    <url>/hexoblog/20200617170059.html</url>
-    <content><![CDATA[<h1 id="先理解这几个概念"><a href="#先理解这几个概念" class="headerlink" title="先理解这几个概念"></a>先理解这几个概念</h1><p>reflect、jdk-proxy、cglib-proxy、asm&#x2F;javassist<br><a href="https://gitee.com/lixl/springboot-demo/tree/intercepter/src/test/java/com/example/springbootdemo/proxy">示例代码</a></p>
-<h2 id="reflect反射"><a href="#reflect反射" class="headerlink" title="reflect反射"></a>reflect反射</h2><ul>
-<li>不使用new关键字创建对象</li>
-<li>反射创建对象分两步<ul>
-<li>1.加载class<br>  <code>GoodsService.class 或者 Class.forName(&quot;com.example.GoodsService&quot;)</code></li>
-<li>2.创建对象<br>  使用默认的构造器生成对象    <code>clazz.newInstance() </code><br>  使用私有构造器生成对象  <figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Constructor constructor = clazz.getDeclaredConstructor()</span><br><span class="line">constructor.setAccessible(true);</span><br><span class="line">Object object = constructor.newInstance();</span><br></pre></td></tr></table></figure></li>
-</ul>
-</li>
-</ul>
-<h2 id="javassist、asm"><a href="#javassist、asm" class="headerlink" title="javassist、asm"></a>javassist、asm</h2><ul>
-<li>字节码操作框架</li>
-<li>直接生成字节码流 &#x3D;&#x3D;&gt; 类加载器 &#x3D;&#x3D;&gt; 对象<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">&lt;dependency&gt;</span><br><span class="line">    &lt;groupId&gt;javassist&lt;/groupId&gt;</span><br><span class="line">    &lt;artifactId&gt;javassist&lt;/artifactId&gt;</span><br><span class="line">    &lt;version&gt;3.12.0.GA&lt;/version&gt;</span><br><span class="line">&lt;/dependency&gt;</span><br></pre></td></tr></table></figure></li>
-</ul>
-<h2 id="jdk-proxy"><a href="#jdk-proxy" class="headerlink" title="jdk-proxy"></a>jdk-proxy</h2><p><code>java.lang.reflect.Proxy</code>可根据原对象生成代理对象;<br><code>java.lang.reflect.InvocationHandler</code>可以代理对象方法调用过程中织入新逻辑</p>
-<h2 id="cglib-proxy"><a href="#cglib-proxy" class="headerlink" title="cglib-proxy"></a>cglib-proxy</h2><p><code>org.springframework.cglib.proxy.Enhancer</code>可增强原类生成代理类；</p>
-<h2 id="AOP"><a href="#AOP" class="headerlink" title="AOP"></a>AOP</h2><ul>
-<li>对现有类功能的增强；</li>
-<li>实现方式：生成一个增强后的class、或者在方法调用时增加逻辑</li>
-<li>实现途径：<br>  1、织入静态代码 (javassit&#x2F;asm都能生成新class)<br>  2、调用过程中加逻辑(reflect)</li>
-</ul>
-<h1 id="jdk-proxy与cgib对比"><a href="#jdk-proxy与cgib对比" class="headerlink" title="jdk-proxy与cgib对比"></a>jdk-proxy与cgib对比</h1><ul>
-<li>1.使用场景：<ul>
-<li>jdk动态代理，只能代理接口；cglib动态代理，所有类都能</li>
-<li>都能实现AOP</li>
-</ul>
-</li>
-<li>2.实现方式<ul>
-<li>jdk动态代理，是通过原对象生成代理对象；<br>  cglib动态代理，是通过原类生成代理类，然后生成对象</li>
-</ul>
-</li>
-</ul>
-<h1 id="问题"><a href="#问题" class="headerlink" title="问题"></a>问题</h1><ul>
-<li>1.cglib与jdk-proxy是否生成新class???</li>
-<li>2.使用什么方式去实现aop的？？(reflect还是asm还是其他的)</li>
-</ul>
-]]></content>
-  </entry>
-  <entry>
     <title>java-jvm问题排错</title>
     <url>/hexoblog/20190714234553.html</url>
     <content><![CDATA[<h1 id="问题描述"><a href="#问题描述" class="headerlink" title="问题描述"></a>问题描述</h1><p>main方法执行过程中卡死，没有日志也没有继续执行      </p>
@@ -4650,6 +4650,14 @@ UndoCommand --|> Command</pre>
       </tags>
   </entry>
   <entry>
+    <title>java-rdb事务问题</title>
+    <url>/hexoblog/20190816151813.html</url>
+    <content><![CDATA[<h1 id="hibernate与mybatis混用导致的事务问题"><a href="#hibernate与mybatis混用导致的事务问题" class="headerlink" title="hibernate与mybatis混用导致的事务问题"></a>hibernate与mybatis混用导致的事务问题</h1><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">org.mybatis.spring.MyBatisSystemException: nested exception is org.apache.ibatis.executor.ExecutorException: Error preparing statement.  Cause: org.hibernate.HibernateException: connnection proxy not usable after transaction completion</span><br><span class="line">	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:73)</span><br><span class="line">	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:365)</span><br><span class="line">	at com.sun.proxy.$Proxy26.selectOne(Unknown Source)</span><br><span class="line">	at org.mybatis.spring.SqlSessionTemplate.selectOne(SqlSessionTemplate.java:160)</span><br><span class="line">	at org.apache.ibatis.binding.MapperMethod.execute(MapperMethod.java:95)</span><br><span class="line">	at org.apache.ibatis.binding.MapperProxy.invoke(MapperProxy.java:40)</span><br><span class="line">	at com.sun.proxy.$Proxy65.selectByPrimaryKey(Unknown Source)</span><br><span class="line">	at com.sysware.p2m.datacenter.service.impl.DCDataCenterServiceImpl.getDCDataCenterFolder(DCDataCenterServiceImpl.java:98)</span><br><span class="line">	at com.sysware.p2m.datacenter.operation.CreateProcessDataCenterOperation.onAction(CreateProcessDataCenterOperation.java:43)</span><br></pre></td></tr></table></figure>
+
+
+]]></content>
+  </entry>
+  <entry>
     <title>java-socket的bio与nio示例</title>
     <url>/hexoblog/20210601175838.html</url>
     <content><![CDATA[<h1 id="socket-bio"><a href="#socket-bio" class="headerlink" title="socket-bio"></a>socket-bio</h1><p>传统的阻塞IO(blocking_io)的缺点：<br>1.服务器以阻塞方式处理客户端连接,所以服务器需要创建大量线程来处理客户端连接；线程的创建与销毁影响服务器性能<br>2.服务器需要维护已连接的客户端信息，遍历过程会消耗服务器性能<br>3.服务器以阻塞方式读取客户端信息，服务端会因客户端响应不及时而无法释放连接影响性        </p>
@@ -4658,14 +4666,6 @@ UndoCommand --|> Command</pre>
 
 <h1 id="nio"><a href="#nio" class="headerlink" title="nio"></a>nio</h1><p>使用nio API处理客户端请求示例</p>
 <figure class="highlight java"><table><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> com.lixl.demo;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> org.junit.Test;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> java.net.InetSocketAddress;</span><br><span class="line"><span class="keyword">import</span> java.net.ServerSocket;</span><br><span class="line"><span class="keyword">import</span> java.net.Socket;</span><br><span class="line"><span class="keyword">import</span> java.nio.ByteBuffer;</span><br><span class="line"><span class="keyword">import</span> java.nio.channels.SelectionKey;</span><br><span class="line"><span class="keyword">import</span> java.nio.channels.Selector;</span><br><span class="line"><span class="keyword">import</span> java.nio.channels.ServerSocketChannel;</span><br><span class="line"><span class="keyword">import</span> java.nio.channels.SocketChannel;</span><br><span class="line"><span class="keyword">import</span> java.util.Set;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过nio api处理客户端连接和请求</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">NioSocketServerDemo</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Test</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">void</span> <span class="title function_">doBlockingServer</span><span class="params">()</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="type">ServerSocketChannel</span> <span class="variable">serverSocketChannel</span> <span class="operator">=</span> ServerSocketChannel.open()</span><br><span class="line">                .bind(<span class="keyword">new</span> <span class="title class_">InetSocketAddress</span>(<span class="number">9999</span>));</span><br><span class="line">        serverSocketChannel.configureBlocking(<span class="literal">true</span>);<span class="comment">//默认为true,不能设置为false java.nio.channels.IllegalBlockingModeException</span></span><br><span class="line"></span><br><span class="line">        <span class="type">ServerSocket</span> <span class="variable">serverSocket</span> <span class="operator">=</span> serverSocketChannel.socket();</span><br><span class="line"></span><br><span class="line">        <span class="type">Socket</span> <span class="variable">socket</span> <span class="operator">=</span> serverSocket.accept();<span class="comment">// block=true,此处会阻塞方式等待客户端连接</span></span><br><span class="line">        <span class="type">byte</span>[] <span class="variable">bytes</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">1024</span>];</span><br><span class="line">        <span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> socket.getInputStream().read(bytes);<span class="comment">// 与blocking_io一样，阻塞在</span></span><br><span class="line">        <span class="keyword">if</span> (i != -<span class="number">1</span>) &#123;</span><br><span class="line">            System.out.println(<span class="keyword">new</span> <span class="title class_">String</span>(bytes));</span><br><span class="line">        &#125;</span><br><span class="line">        socket.close();</span><br><span class="line">        serverSocket.close();</span><br><span class="line">        serverSocketChannel.close();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Test</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">void</span> <span class="title function_">doServer</span><span class="params">()</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="comment">// 1.创建ServerSocketChannel</span></span><br><span class="line">        <span class="type">ServerSocketChannel</span> <span class="variable">serverSocketChannel</span> <span class="operator">=</span> ServerSocketChannel.open()</span><br><span class="line">                .bind(<span class="keyword">new</span> <span class="title class_">InetSocketAddress</span>(<span class="number">9999</span>));</span><br><span class="line">        serverSocketChannel.configureBlocking(<span class="literal">false</span>);<span class="comment">//设置为非阻塞</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2.创建选择器Selector</span></span><br><span class="line">        <span class="type">Selector</span> <span class="variable">selector</span> <span class="operator">=</span> Selector.open();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3.将ServerSocketChannel注册到Selector(默认监听客户端的连接请求)</span></span><br><span class="line">        serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);<span class="comment">//block=true的话此处会报错</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">            selector.select();<span class="comment">//阻塞在此处并等待客户端连接及请求</span></span><br><span class="line"></span><br><span class="line">            <span class="comment">// 4.通过Selector获取需要处理的客户端连接</span></span><br><span class="line">            <span class="type">Set</span>&lt;SelectionKey&gt; <span class="variable">selectionKeys</span> <span class="operator">=</span> selector.selectedKeys();</span><br><span class="line">            <span class="keyword">for</span> (SelectionKey selectionKey : selectionKeys) &#123;</span><br><span class="line">                <span class="comment">// 5.循环处理接收到的客户端请求</span></span><br><span class="line">                <span class="keyword">if</span> (selectionKey.isAcceptable()) &#123;<span class="comment">//处理客户端的连接请求</span></span><br><span class="line">                    <span class="type">ServerSocketChannel</span> <span class="variable">server</span> <span class="operator">=</span> (ServerSocketChannel) selectionKey.channel();</span><br><span class="line">                    <span class="comment">//获取到真实的客户端</span></span><br><span class="line">                    <span class="keyword">try</span> &#123;</span><br><span class="line">                        <span class="type">SocketChannel</span> <span class="variable">client</span> <span class="operator">=</span> server.accept();</span><br><span class="line">                        client.configureBlocking(<span class="literal">false</span>);</span><br><span class="line">                        <span class="comment">//客户端连接注册到selector</span></span><br><span class="line">                        client.register(selector, SelectionKey.OP_READ);</span><br><span class="line">                    &#125; <span class="keyword">catch</span> (IOException e) &#123;</span><br><span class="line">                        <span class="comment">//e.printStackTrace();</span></span><br><span class="line">                    &#125;</span><br><span class="line"></span><br><span class="line">                &#125; <span class="keyword">else</span> <span class="keyword">if</span> (selectionKey.isReadable()) &#123;<span class="comment">//处理客户端的访问请求</span></span><br><span class="line">                    <span class="keyword">try</span> &#123;</span><br><span class="line">                        <span class="type">SocketChannel</span> <span class="variable">client</span> <span class="operator">=</span> (SocketChannel) selectionKey.channel();</span><br><span class="line">                        <span class="type">ByteBuffer</span> <span class="variable">byteBuffer</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">1024</span>);</span><br><span class="line">                        <span class="comment">//服务端读数据到Buffer</span></span><br><span class="line">                        <span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> client.read(byteBuffer);</span><br><span class="line">                        <span class="keyword">if</span> (count &gt; <span class="number">0</span>) &#123;</span><br><span class="line">                            <span class="comment">//读写转换</span></span><br><span class="line">                            byteBuffer.flip();</span><br><span class="line">                            System.out.println(<span class="keyword">new</span> <span class="title class_">String</span>(byteBuffer.array()));</span><br><span class="line">                        &#125;</span><br><span class="line">                    &#125; <span class="keyword">catch</span> (IOException e) &#123;</span><br><span class="line">                        <span class="comment">//e.printStackTrace();</span></span><br><span class="line">                    &#125;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">            selectionKeys.clear();<span class="comment">//循环处理完客户端请求后，需要清空Selector中已处理过的事件索引，防止下次重复处理</span></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-
-]]></content>
-  </entry>
-  <entry>
-    <title>java-rdb事务问题</title>
-    <url>/hexoblog/20190816151813.html</url>
-    <content><![CDATA[<h1 id="hibernate与mybatis混用导致的事务问题"><a href="#hibernate与mybatis混用导致的事务问题" class="headerlink" title="hibernate与mybatis混用导致的事务问题"></a>hibernate与mybatis混用导致的事务问题</h1><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">org.mybatis.spring.MyBatisSystemException: nested exception is org.apache.ibatis.executor.ExecutorException: Error preparing statement.  Cause: org.hibernate.HibernateException: connnection proxy not usable after transaction completion</span><br><span class="line">	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:73)</span><br><span class="line">	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:365)</span><br><span class="line">	at com.sun.proxy.$Proxy26.selectOne(Unknown Source)</span><br><span class="line">	at org.mybatis.spring.SqlSessionTemplate.selectOne(SqlSessionTemplate.java:160)</span><br><span class="line">	at org.apache.ibatis.binding.MapperMethod.execute(MapperMethod.java:95)</span><br><span class="line">	at org.apache.ibatis.binding.MapperProxy.invoke(MapperProxy.java:40)</span><br><span class="line">	at com.sun.proxy.$Proxy65.selectByPrimaryKey(Unknown Source)</span><br><span class="line">	at com.sysware.p2m.datacenter.service.impl.DCDataCenterServiceImpl.getDCDataCenterFolder(DCDataCenterServiceImpl.java:98)</span><br><span class="line">	at com.sysware.p2m.datacenter.operation.CreateProcessDataCenterOperation.onAction(CreateProcessDataCenterOperation.java:43)</span><br></pre></td></tr></table></figure>
-
 
 ]]></content>
   </entry>
@@ -5558,6 +5558,15 @@ cmake -DCMAKE_INSTALL_PREFIX&#x3D;&#x2F;usr&#x2F;local&#x2F;mysql&#x2F; -DMYSQL_
 ]]></content>
   </entry>
   <entry>
+    <title>minix os</title>
+    <url>/hexoblog/20200505020534.html</url>
+    <content><![CDATA[<h1 id="安装及下载"><a href="#安装及下载" class="headerlink" title="安装及下载"></a>安装及下载</h1><p><a href="https://blog.csdn.net/Wanli_Xing/article/details/51992248">https://blog.csdn.net/Wanli_Xing/article/details/51992248</a></p>
+<h1 id="基本软件"><a href="#基本软件" class="headerlink" title="基本软件"></a>基本软件</h1><p><a href="https://blog.csdn.net/crazy_scott/article/details/79424933">https://blog.csdn.net/crazy_scott/article/details/79424933</a>      </p>
+<p>在线更新软件仓库元数据，输入 pkgin update<br>在线安装git版本控制器,输入 pkgin install git-base<br>在线安装SSH,输入 pkgin install openssh       重启后就好使了<br>在线安装VIM,输入 pkgin install vim<br>在线安装clang编译器， 输入 pkgin install clang<br>在线安装运行链接库，输入 pkgin install binutils</p>
+<h1 id="c语言"><a href="#c语言" class="headerlink" title="c语言"></a>c语言</h1><p><a href="https://www.runoob.com/cprogramming/c-memory-management.html">https://www.runoob.com/cprogramming/c-memory-management.html</a></p>
+<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// gcc hello.c -o main</span></span><br><span class="line"><span class="comment">// sh main </span></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">()</span></span><br><span class="line">&#123;</span><br><span class="line">   <span class="comment">/* 我的第一个 C 程序 */</span></span><br><span class="line">   <span class="built_in">printf</span>(<span class="string">&quot;Hello, World! \n&quot;</span>);</span><br><span class="line">   <span class="type">int</span> i = <span class="number">0</span>;</span><br><span class="line">   <span class="keyword">while</span> (i&lt;<span class="number">100</span>)</span><br><span class="line">   &#123;</span><br><span class="line">      i++;</span><br><span class="line">      <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, i);</span><br><span class="line">      <span class="keyword">if</span>(i%<span class="number">8</span>==<span class="number">0</span>)&#123;</span><br><span class="line">         <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">      &#125;</span><br><span class="line">   &#125;</span><br><span class="line">   <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">   </span><br><span class="line">   <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>]]></content>
+  </entry>
+  <entry>
     <title>maven编译并运行tomcat源码</title>
     <url>/hexoblog/20210423114618.html</url>
     <content><![CDATA[<h1 id="下载tomcat源码-以7-0-109为例"><a href="#下载tomcat源码-以7-0-109为例" class="headerlink" title="下载tomcat源码(以7.0.109为例)"></a>下载tomcat源码(以7.0.109为例)</h1><p><a href="https://gitee.com/apache/tomcat/tree/7.0.x/">https://gitee.com/apache/tomcat/tree/7.0.x/</a><br><a href="https://github.com/apache/tomcat/tree/7.0.x">https://github.com/apache/tomcat/tree/7.0.x</a>     </p>
@@ -5579,15 +5588,6 @@ cmake -DCMAKE_INSTALL_PREFIX&#x3D;&#x2F;usr&#x2F;local&#x2F;mysql&#x2F; -DMYSQL_
 <h2 id="webapps-x2F-examples启动报错"><a href="#webapps-x2F-examples启动报错" class="headerlink" title="webapps&#x2F;examples启动报错"></a>webapps&#x2F;examples启动报错</h2><p>移除掉源码中的examples目录, 重新编译即可</p>
 <p><a href="https://gitee.com/lixl/tomcat-maven/tree/tomcat-7.0.108-examples/">https://gitee.com/lixl/tomcat-maven/tree/tomcat-7.0.108-examples/</a>        </p>
 ]]></content>
-  </entry>
-  <entry>
-    <title>minix os</title>
-    <url>/hexoblog/20200505020534.html</url>
-    <content><![CDATA[<h1 id="安装及下载"><a href="#安装及下载" class="headerlink" title="安装及下载"></a>安装及下载</h1><p><a href="https://blog.csdn.net/Wanli_Xing/article/details/51992248">https://blog.csdn.net/Wanli_Xing/article/details/51992248</a></p>
-<h1 id="基本软件"><a href="#基本软件" class="headerlink" title="基本软件"></a>基本软件</h1><p><a href="https://blog.csdn.net/crazy_scott/article/details/79424933">https://blog.csdn.net/crazy_scott/article/details/79424933</a>      </p>
-<p>在线更新软件仓库元数据，输入 pkgin update<br>在线安装git版本控制器,输入 pkgin install git-base<br>在线安装SSH,输入 pkgin install openssh       重启后就好使了<br>在线安装VIM,输入 pkgin install vim<br>在线安装clang编译器， 输入 pkgin install clang<br>在线安装运行链接库，输入 pkgin install binutils</p>
-<h1 id="c语言"><a href="#c语言" class="headerlink" title="c语言"></a>c语言</h1><p><a href="https://www.runoob.com/cprogramming/c-memory-management.html">https://www.runoob.com/cprogramming/c-memory-management.html</a></p>
-<figure class="highlight c"><table><tr><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// gcc hello.c -o main</span></span><br><span class="line"><span class="comment">// sh main </span></span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">()</span></span><br><span class="line">&#123;</span><br><span class="line">   <span class="comment">/* 我的第一个 C 程序 */</span></span><br><span class="line">   <span class="built_in">printf</span>(<span class="string">&quot;Hello, World! \n&quot;</span>);</span><br><span class="line">   <span class="type">int</span> i = <span class="number">0</span>;</span><br><span class="line">   <span class="keyword">while</span> (i&lt;<span class="number">100</span>)</span><br><span class="line">   &#123;</span><br><span class="line">      i++;</span><br><span class="line">      <span class="built_in">printf</span>(<span class="string">&quot;%d &quot;</span>, i);</span><br><span class="line">      <span class="keyword">if</span>(i%<span class="number">8</span>==<span class="number">0</span>)&#123;</span><br><span class="line">         <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">      &#125;</span><br><span class="line">   &#125;</span><br><span class="line">   <span class="built_in">printf</span>(<span class="string">&quot;\n&quot;</span>);</span><br><span class="line">   </span><br><span class="line">   <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>]]></content>
   </entry>
   <entry>
     <title>mybatis-generetor使用</title>
