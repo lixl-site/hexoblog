@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="2026-12-04 整理日志。起因是很基础的一问：CAD 我知道，那 CAE 和 CAM 是什么？顺着往下追，牵出了 CAD 的分类（ECAD &#x2F; MCAD）、PDM 能不能管电子和制造数据、以及”PDM 集成 MES 是不是就变 PLM”这个常见误解。   内容整理自一次与 DeepSeek 的问答（含联网检索），属于概念性梳理。关键定义建议再以厂商官方文档或教材复核，AI 生成内">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CAD &#x2F; CAE &#x2F; CAM 到 PDM &#x2F; PLM 概念梳理日志">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261204132622.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="2026-12-04 整理日志。起因是很基础的一问：CAD 我知道，那 CAE 和 CAM 是什么？顺着往下追，牵出了 CAD 的分类（ECAD &#x2F; MCAD）、PDM 能不能管电子和制造数据、以及”PDM 集成 MES 是不是就变 PLM”这个常见误解。   内容整理自一次与 DeepSeek 的问答（含联网检索），属于概念性梳理。关键定义建议再以厂商官方文档或教材复核，AI 生成内">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-04T05:26:22.000Z">
+<meta property="article:modified_time" content="2026-12-04T05:29:49.575Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="CAD">
+<meta property="article:tag" content="CAE">
+<meta property="article:tag" content="CAM">
+<meta property="article:tag" content="ECAD">
+<meta property="article:tag" content="MCAD">
+<meta property="article:tag" content="PDM">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261204132622.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>CAD / CAE / CAM 到 PDM / PLM 概念梳理日志 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261204132622.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          CAD / CAE / CAM 到 PDM / PLM 概念梳理日志
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-12-04 13:26:22 / 修改时间：13:29:49" itemprop="dateCreated datePublished" datetime="2026-12-04T13:26:22+08:00">2026-12-04</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>2026-12-04 整理日志。起因是很基础的一问：CAD 我知道，那 CAE 和 CAM 是什么？顺着往下追，牵出了 CAD 的分类（ECAD &#x2F; MCAD）、PDM 能不能管电子和制造数据、以及”PDM 集成 MES 是不是就变 PLM”这个常见误解。</p>
+</blockquote>
+<blockquote>
+<p>内容整理自一次与 DeepSeek 的问答（含联网检索），属于概念性梳理。关键定义建议再以厂商官方文档或教材复核，AI 生成内容需自行甄别。</p>
+</blockquote>
+<blockquote>
+<p><strong>2026-12-04 补记</strong>：同一段对话的第二次分享链接内容与首次一致（已逐字比对），因此正文没有新增对话内容；本次补充的是原文留下未展开的两块——<strong>CAPP 在 CAD&#x2F;CAM 之间到底干什么</strong>、<strong>ECAD &#x2F; MCAD 两套 BOM 怎么合成一个</strong>。这两节来自独立查证，标注为「补充」。两个链接返回完全相同的正文这一点也说明：DeepSeek 分享链接指向的是<strong>对话快照</strong>，重新分享同一段对话会生成新 ID 但内容不变。</p>
+</blockquote>
+<blockquote>
+<p><strong>一句话总框架</strong>：CAD &#x2F; CAE &#x2F; CAPP &#x2F; CAM 是”把产品做出来”的一条链——<strong>画出来 → 验一遍 → 排好怎么做 → 造出来</strong>；PDM &#x2F; PLM 是”把数据管起来”的两层——<strong>管设计数据与流程 → 管产品全生命周期</strong>。前者是能力，后者是范围，两者不是同一维度，不要混着比。</p>
+</blockquote>
+<blockquote>
+<p><strong>姊妹篇</strong>：本篇按”缩写是什么”逐个讲清；横向对比（机械 &#x2F; 电子 &#x2F; 电气三条链路为什么长成不同形态）与纵向收敛到机械制造 PLM 的部分，见 <a href="/hexoblog/20261204132624.html" title="从跨行业系统对比到机械制造 PLM">从跨行业系统对比到机械制造 PLM</a>；这些系统在运行时架构里各站哪一层，见 <a href="/hexoblog/20261204132637.html" title="普渡模型分层与每层系统对比">普渡模型分层与每层系统对比</a>。</p>
+</blockquote>
+<h2 id="1-三个缩写：CAD-x2F-CAE-x2F-CAM"><a href="#1-三个缩写：CAD-x2F-CAE-x2F-CAM" class="headerlink" title="1. 三个缩写：CAD &#x2F; CAE &#x2F; CAM"></a>1. 三个缩写：CAD &#x2F; CAE &#x2F; CAM</h2><p>一句话分工：</p>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>回答的问题</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CAD</strong></td>
+<td>Computer-Aided Design，计算机辅助设计</td>
+<td><strong>长什么样</strong></td>
+<td>建立产品的数字化模型 &#x2F; 图纸</td>
+</tr>
+<tr>
+<td><strong>CAE</strong></td>
+<td>Computer-Aided Engineering，计算机辅助工程</td>
+<td><strong>行不行</strong></td>
+<td>用计算机做虚拟实验、模拟仿真，预测性能</td>
+</tr>
+<tr>
+<td><strong>CAM</strong></td>
+<td>Computer-Aided Manufacturing，计算机辅助制造</td>
+<td><strong>怎么造</strong></td>
+<td>把模型翻译成机床能执行的加工指令</td>
+</tr>
+</tbody></table>
+<h3 id="CAE：把”打样”搬到电脑里"><a href="#CAE：把”打样”搬到电脑里" class="headerlink" title="CAE：把”打样”搬到电脑里"></a>CAE：把”打样”搬到电脑里</h3><p>核心是<strong>仿真</strong>，不是造出实物再测。典型场景：</p>
+<ul>
+<li>虚拟”撞”一次汽车，评估碰撞安全性；</li>
+<li>模拟手机跌落后的内部应力；</li>
+<li>结构强度、热流、流体、电磁等分析。</li>
+</ul>
+<p>价值在于<strong>避免昂贵的实物打样成本</strong>——设计阶段就能发现”不行”，比做出样机再返工便宜得多。</p>
+<h3 id="CAM：设计与物理产品之间的桥"><a href="#CAM：设计与物理产品之间的桥" class="headerlink" title="CAM：设计与物理产品之间的桥"></a>CAM：设计与物理产品之间的桥</h3><p>核心是<strong>计算机数控（CNC）编程</strong>：CAM 软件根据模型规划刀具的精确运动轨迹，生成代码指挥数控机床加工。</p>
+<h3 id="串起来看"><a href="#串起来看" class="headerlink" title="串起来看"></a>串起来看</h3><ol>
+<li><strong>CAD 画蓝图</strong>：产出精确的数字模型；</li>
+<li><strong>CAE 做虚拟测试</strong>：在电脑里压测、优化，确保设计可靠；</li>
+<li><strong>CAM 下生产指令</strong>：把确认后的蓝图翻译成机床的”操作指南”。</li>
+</ol>
+<blockquote>
+<p>CAD 是<strong>基础</strong>，CAE 保障设计的<strong>质量与可靠性</strong>，CAM 把设计<strong>转化为实物</strong>。</p>
+</blockquote>
+<h2 id="2-CAD-有几种？先问”按什么标准分”"><a href="#2-CAD-有几种？先问”按什么标准分”" class="headerlink" title="2. CAD 有几种？先问”按什么标准分”"></a>2. CAD 有几种？先问”按什么标准分”</h2><p>“CAD 有几种”没有唯一答案，取决于分类维度。</p>
+<table>
+<thead>
+<tr>
+<th>分类维度</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按维度</td>
+<td>2D CAD &#x2F; 3D CAD</td>
+<td>平面图（建筑蓝图、电路原理图）vs 立体建模</td>
+</tr>
+<tr>
+<td>按建模方式</td>
+<td>参数化 CAD &#x2F; 直接建模 CAD</td>
+<td>尺寸约束驱动、改尺寸形状自动更新 vs 像捏橡皮泥一样拖拽几何，适合概念设计</td>
+</tr>
+<tr>
+<td>按应用领域</td>
+<td><strong>ECAD &#x2F; MCAD</strong></td>
+<td>电子电气 vs 机械，这是最核心的领域划分</td>
+</tr>
+</tbody></table>
+<h3 id="ECAD-vs-MCAD"><a href="#ECAD-vs-MCAD" class="headerlink" title="ECAD vs MCAD"></a>ECAD vs MCAD</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>ECAD（电子计算机辅助设计）</th>
+<th>MCAD（机械计算机辅助设计）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设计对象</td>
+<td>电路、芯片、PCB、线束</td>
+<td>机械零件、产品外壳、汽车、齿轮机构</td>
+</tr>
+<tr>
+<td>核心逻辑</td>
+<td><strong>电气连接关系</strong>（元件、导线、网络），而非单纯几何形状</td>
+<td><strong>几何结构、装配关系、物理性能</strong>（应力、热流仿真）</td>
+</tr>
+<tr>
+<td>常用软件</td>
+<td>Altium Designer、OrCAD、Eagle、KiCad</td>
+<td>SolidWorks、CATIA、Inventor、NX</td>
+</tr>
+</tbody></table>
+<h3 id="别被”Euklid”带偏"><a href="#别被”Euklid”带偏" class="headerlink" title="别被”Euklid”带偏"></a>别被”Euklid”带偏</h3><p>记忆里那个”什么 e k”的声音，大概率是 <strong>ECAD</strong>。但也确实存在一个发音相近的具体软件 <strong>Euklid</strong>：起源于 20 世纪 70 年代的 CAD&#x2F;CAM 软件，主要用于模具、工具和模型制造。作为具体软件名被单独提及的概率，比 ECAD 这个通用分类低得多。</p>
+<h2 id="3-PDM-能和-ECAD-x2F-CAM-集成吗？"><a href="#3-PDM-能和-ECAD-x2F-CAM-集成吗？" class="headerlink" title="3. PDM 能和 ECAD &#x2F; CAM 集成吗？"></a>3. PDM 能和 ECAD &#x2F; CAM 集成吗？</h2><p><strong>能，而且很普遍。</strong> 集成意味着 PDM 的管理范围从”机械结构”延伸到”电子电气”和”制造工艺”。</p>
+<table>
+<thead>
+<tr>
+<th>集成方向</th>
+<th>目的</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PDM × ECAD</td>
+<td>打通<strong>机电协同</strong></td>
+<td>PTC Onshape（CAD&#x2F;PDM 平台）与 Altium 集成，把 PCB 设计带入机械环境，实时同步变更、统一管理电气与机械的版本与历史</td>
+</tr>
+<tr>
+<td>PDM × ECAD</td>
+<td>形成<strong>单一数据源</strong></td>
+<td>Eplan（电气设计）与 PDM 集成，覆盖机械、电气、软件的单一数据源</td>
+</tr>
+<tr>
+<td>PDM × CAM</td>
+<td>连接<strong>设计与制造</strong></td>
+<td>Onshape CAM Studio 把 CAM 集成进含 PDM 能力的平台，用内置 PDM 管理 G 代码、刀具策略，实现设计到加工的无缝追溯</td>
+</tr>
+</tbody></table>
+<h3 id="集成之后还叫-PDM-吗？"><a href="#集成之后还叫-PDM-吗？" class="headerlink" title="集成之后还叫 PDM 吗？"></a>集成之后还叫 PDM 吗？</h3><p>不一定，<strong>称呼跟着功能和定位走</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>通常叫什么</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>功能性扩展</td>
+<td>仍叫 <strong>PDM</strong></td>
+<td>核心定位还是”管理研发阶段的数据和流程”，只是支持的数据类型变多（MCAD &#x2F; ECAD &#x2F; CAM 对接）</td>
+</tr>
+<tr>
+<td>转向跨部门协同</td>
+<td><strong>cPDM</strong>（协同 PDM）</td>
+<td>强调分布式环境下机械、电气、软件团队基于统一平台协作</td>
+</tr>
+<tr>
+<td>范围超出研发，延伸到制造、售后</td>
+<td><strong>PLM</strong></td>
+<td>管理产品全生命周期，并与 ERP、MES 等系统集成</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>一句话：是**做”加法”<strong>（扩展管理的数据类型）还是</strong>做”转型”**（升级为协同平台 &#x2F; 全生命周期平台），决定了它叫什么名字。</p>
+</blockquote>
+<h2 id="4-最容易搞错的一条：PDM-MES-≠-PLM"><a href="#4-最容易搞错的一条：PDM-MES-≠-PLM" class="headerlink" title="4. 最容易搞错的一条：PDM + MES ≠ PLM"></a>4. 最容易搞错的一条：PDM + MES ≠ PLM</h2><p>常见理解是：”简单 PDM 只管 CAD 数据，再接上 MES 就叫 PLM 了。”</p>
+<p>这个说法<strong>方向对了一半，因果不对</strong>。</p>
+<h3 id="误解一：PDM-只”管-CAD-数据”"><a href="#误解一：PDM-只”管-CAD-数据”" class="headerlink" title="误解一：PDM 只”管 CAD 数据”"></a>误解一：PDM 只”管 CAD 数据”</h3><p>不对。PDM 的核心是管理<strong>产品设计数据和流程</strong>：</p>
+<ul>
+<li>CAD &#x2F; ECAD 模型、图纸、文档</li>
+<li><strong>BOM</strong></li>
+<li>版本、变更、审批、配置</li>
+</ul>
+<p>CAD 数据只是其中一大类，不是全部。</p>
+<h3 id="误解二：接了-MES-就自动变-PLM"><a href="#误解二：接了-MES-就自动变-PLM" class="headerlink" title="误解二：接了 MES 就自动变 PLM"></a>误解二：接了 MES 就自动变 PLM</h3><p>MES 是<strong>制造执行系统</strong>。PDM 与 MES 集成主要打通”设计 → 制造”的数据流：</p>
+<ul>
+<li>设计 BOM 转制造 BOM</li>
+<li>工艺文件下发</li>
+<li>变更闭环</li>
+</ul>
+<p>但这只是 PLM 覆盖范围中的<strong>一段</strong>。仅仅”PDM + MES 集成”，通常仍叫 <strong>PDM 与 MES 集成</strong>，或 cPDM &#x2F; 协同设计制造平台，不一定升级为 PLM。</p>
+<h3 id="PLM-到底管什么"><a href="#PLM-到底管什么" class="headerlink" title="PLM 到底管什么"></a>PLM 到底管什么</h3><p>PLM 管产品<strong>从需求、设计、工艺、制造、销售到售后退役的全生命周期</strong>，通常覆盖：</p>
+<ul>
+<li>需求管理、项目管理</li>
+<li>设计数据与 BOM（含机械 &#x2F; 电子 &#x2F; 软件）</li>
+<li>工艺规划与制造 BOM</li>
+<li>变更与配置闭环</li>
+<li>与 ERP、MES、CRM、售后系统集成</li>
+<li>合规、质量、供应商协同</li>
+</ul>
+<blockquote>
+<p><strong>PDM 是 PLM 的基础和子集</strong>：PLM 通常包含 PDM 能力，但 <strong>PLM ≠ PDM + MES</strong>。</p>
+</blockquote>
+<p>判断是否叫 PLM，关键看它是否<strong>超出研发设计部门</strong>、覆盖工艺 &#x2F; 制造 &#x2F; 服务等多阶段，并形成跨部门、跨系统的产品数据与流程闭环——<strong>而不是只看有没有接 MES</strong>。</p>
+<h2 id="5-补充：CAPP-在-CAD-和-CAM-中间干什么"><a href="#5-补充：CAPP-在-CAD-和-CAM-中间干什么" class="headerlink" title="5. 补充：CAPP 在 CAD 和 CAM 中间干什么"></a>5. 补充：CAPP 在 CAD 和 CAM 中间干什么</h2><p>前面把 CAM 直接接在 CAE 后面，其实中间还漏了一环——<strong>CAPP（Computer Aided Process Planning，计算机辅助工艺设计 &#x2F; 工艺过程规划）</strong>。它是 CAD 与 CAM 之间的桥。</p>
+<h3 id="为什么必须有它"><a href="#为什么必须有它" class="headerlink" title="为什么必须有它"></a>为什么必须有它</h3><p>工艺设计要做的事：选毛坯、定加工方法与加工顺序、选机床&#x2F;刀具&#x2F;夹具&#x2F;量具、算切削用量与工序尺寸、画工序图、出工艺卡。这一整套过去是工艺员手工编的，问题很直接：</p>
+<ul>
+<li>重复劳动多、周期长，工艺设计费用在中小批量生产中约占零件总成本的 8%；</li>
+<li>高度依赖个人经验，换个人结果就不一样，工艺知识难以继承和标准化；</li>
+<li>结果无法被计算机复用，下游 ERP&#x2F;MES 需要的工艺路线、工时定额、材料定额只能再手工录一遍。</li>
+</ul>
+<p><strong>没有工艺设计这一环，设计信息变不成制造信息。</strong> 这也是为什么 CAD&#x2F;CAM 集成系统，实际是 CAD&#x2F;CAPP&#x2F;CAM 集成系统。</p>
+<h3 id="它在链路里的角色"><a href="#它在链路里的角色" class="headerlink" title="它在链路里的角色"></a>它在链路里的角色</h3><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>流入 CAPP</th>
+<th>CAPP 输出</th>
+<th>谁用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上游 CAD</td>
+<td>零件几何拓扑、材料、批量、公差、热处理</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>CAPP 内部</td>
+<td>—</td>
+<td>工艺路线、工序卡、工步卡、工艺简图、切削参数</td>
+<td>—</td>
+</tr>
+<tr>
+<td>下游 CAM</td>
+<td>—</td>
+<td>工艺路线与工序内容 → 刀位文件、NC 程序</td>
+<td>数控编程、加工</td>
+</tr>
+<tr>
+<td>管理系统</td>
+<td>—</td>
+<td>工艺 BOM、工时定额、材料定额、工装清单</td>
+<td>PDM &#x2F; ERP &#x2F; MES</td>
+</tr>
+</tbody></table>
+<p>一句话：<strong>CAPP 上接 CAD，下连 CAM，旁接 PDM&#x2F;ERP&#x2F;MES。</strong></p>
+<h3 id="三种实现类型（按工艺决策方式分）"><a href="#三种实现类型（按工艺决策方式分）" class="headerlink" title="三种实现类型（按工艺决策方式分）"></a>三种实现类型（按工艺决策方式分）</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>做法</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>检索式</strong></td>
+<td>预存标准工艺并编号，按零件信息检索匹配</td>
+<td>最简单，只适合标准件、成熟件</td>
+</tr>
+<tr>
+<td><strong>派生式</strong>（变异式 &#x2F; 修订式）</td>
+<td>检索相似典型件的工艺，增删编辑后派生新工艺</td>
+<td>依赖成组技术，实际落地最多</td>
+</tr>
+<tr>
+<td><strong>创成式</strong>（生成式）</td>
+<td>依工程数据库和决策规则自动生成工艺</td>
+<td>理论上最理想，但工艺知识大量是直觉和经验，难形式化，实用性受限</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>现实里的 CAPP 产品基本是”检索 + 派生为主、局部创成为辅”，纯创成式的很少见。</p>
+</blockquote>
+<h3 id="和-BOM-的关系"><a href="#和-BOM-的关系" class="headerlink" title="和 BOM 的关系"></a>和 BOM 的关系</h3><p>设计给的是 <strong>EBOM</strong>（设计结构），制造要的是 <strong>MBOM</strong>（制造结构），中间那一步就是工艺：加辅料、改装配顺序、拆分工序、补工装。所以 CAPP 是 <strong>工艺 BOM（PBOM）的主要产生环节</strong>，也是 EBOM 走向 MBOM 的中间站。</p>
+<blockquote>
+<p>注意：EBOM → PBOM → MBOM 这套划分是行业常见说法，不同厂商和项目里叫法、边界并不统一，落地时要按实际系统对号入座。（待确认：具体项目里 PBOM 归 PDM 还是归 CAPP&#x2F;MES 维护）</p>
+</blockquote>
+<h2 id="6-补充：ECAD-和-MCAD-的-BOM-怎么合成一个"><a href="#6-补充：ECAD-和-MCAD-的-BOM-怎么合成一个" class="headerlink" title="6. 补充：ECAD 和 MCAD 的 BOM 怎么合成一个"></a>6. 补充：ECAD 和 MCAD 的 BOM 怎么合成一个</h2><p>这是第 3 节留下的坑：PDM 既然能同时管机械和电子数据，那两套结构是怎么变成一棵树的？</p>
+<h3 id="先接受一个事实：一个产品本来就有多套-BOM"><a href="#先接受一个事实：一个产品本来就有多套-BOM" class="headerlink" title="先接受一个事实：一个产品本来就有多套 BOM"></a>先接受一个事实：一个产品本来就有多套 BOM</h3><table>
+<thead>
+<tr>
+<th>BOM</th>
+<th>归属</th>
+<th>反映什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>EBOM</strong>（设计 BOM）</td>
+<td>设计（以 MCAD 结构为主）</td>
+<td>设计意图</td>
+</tr>
+<tr>
+<td><strong>电子 BOM</strong>（ECAD BOM）</td>
+<td>硬件 &#x2F; 电子</td>
+<td>PCB 装配结构：元件、位号、封装</td>
+</tr>
+<tr>
+<td><strong>软件 BOM</strong></td>
+<td>软件</td>
+<td>固件版本、依赖包、许可证</td>
+</tr>
+<tr>
+<td><strong>MBOM</strong></td>
+<td>工艺 &#x2F; 制造</td>
+<td>实际怎么造，含工装、辅料</td>
+</tr>
+<tr>
+<td><strong>采购 BOM</strong></td>
+<td>采购</td>
+<td>供应策略、替代料</td>
+</tr>
+</tbody></table>
+<p>关键认知：<strong>这些不是”同一结构的不同视角”，而是各有各的逻辑、生命周期和归属团队。</strong> 它们必然长期共存，想”选一个当主结构、其余全部对齐”是很多项目踩坑的起点。</p>
+<h3 id="三种合并结构（业界主流做法）"><a href="#三种合并结构（业界主流做法）" class="headerlink" title="三种合并结构（业界主流做法）"></a>三种合并结构（业界主流做法）</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>适合场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>平铺（Flat）</strong></td>
+<td>给每个领域预留物料号段，机械件与电子件并列在同一层</td>
+<td>机电耦合弱、按领域分包管理</td>
+</tr>
+<tr>
+<td><strong>归并（Consolidated）</strong></td>
+<td>把电子元件、PCB 装配挂到对应的机械装配件下，形成一棵完整树</td>
+<td>需要单一产品结构、逐层展开</td>
+</tr>
+<tr>
+<td><strong>互连（Interconnected）</strong></td>
+<td>各领域 BOM 保持独立，用关联关系互连</td>
+<td>各领域工具链差异大，不想强行合并</td>
+</tr>
+</tbody></table>
+<p>合并后的统一结构，业界常叫 <strong>机电一体化 BOM（mechatronic BOM）</strong>，也有厂商直接归到 eBOM 名下。</p>
+<h3 id="合并的四个技术动作"><a href="#合并的四个技术动作" class="headerlink" title="合并的四个技术动作"></a>合并的四个技术动作</h3><ol>
+<li><strong>判定来源</strong>：先分清这条 BOM 来自机械（MeBOM）还是电子（EeBOM）；</li>
+<li><strong>物料归类</strong>：确定哪些 MCAD 件对 ECAD 有意义（结构件、连接器、散热件、螺钉）；</li>
+<li><strong>自动比对</strong>（parts list comparison）：按料号比对两份清单，去重、补齐采购需要的全部元件——手工对表是这块最大的错误来源；</li>
+<li><strong>属性定责</strong>：CAD 派生属性归 CAD 管；人工补充的属性（make&#x2F;buy、替代料、采购信息）在 PDM 侧保留。<strong>下次 CAD 更新会覆盖 CAD 受控字段</strong>，在 PDM 里直接改 CAD 受控值往往是临时生效。</li>
+</ol>
+<h3 id="为什么这件事会一直疼"><a href="#为什么这件事会一直疼" class="headerlink" title="为什么这件事会一直疼"></a>为什么这件事会一直疼</h3><p>同一条物料会同时存在于 MCAD、ECAD、ERP，工程一改、供应链一换料，几份就开始漂移，最后只能靠人工同步。所以**”合并”不是一次性动作，而是每次版本、每次变更都要重跑的流程**——这也是 PDM 必须内建变更与配置管理、而不能只当网盘用的根本原因。</p>
+<blockquote>
+<p>参考实现：Siemens Teamcenter 的 ECAD&#x2F;MCAD 集成（PCB 装配作为 BOM 的一部分、与设计文件和文档保持链接）、PTC Windchill 的 ECAD 集成（Cadence&#x2F;Zuken&#x2F;Altium&#x2F;Mentor，数据转中性格式后挂到产品结构）、Altium MCAD CoDesigner（ECAD↔MCAD 双向同步）、CIDEON 的 mechatronic BOM（BOM 比对去重）。</p>
+</blockquote>
+<h2 id="7-一张图把概念串起来"><a href="#7-一张图把概念串起来" class="headerlink" title="7. 一张图把概念串起来"></a>7. 一张图把概念串起来</h2><pre class="mermaid">graph LR
+    A["需求"] --> B["CAD 设计<br/>MCAD / ECAD"]
+    B --> C["CAE 仿真验证"]
+    C --> D["CAPP 工艺规划<br/>EBOM → PBOM → MBOM"]
+    D --> E["CAM 数控编程"]
+    E --> F["MES 制造执行"]
+    F --> G["销售 / 售后 / 退役"]
+
+    subgraph PDM["PDM：设计数据与流程"]
+        B
+        C
+    end
+
+    subgraph PLM["PLM：产品全生命周期"]
+        A
+        D
+        G
+    end</pre>
+
+<h2 id="8-记忆锚点"><a href="#8-记忆锚点" class="headerlink" title="8. 记忆锚点"></a>8. 记忆锚点</h2><ul>
+<li><strong>CAD &#x2F; CAE &#x2F; CAM</strong> &#x3D; 长什么样 &#x2F; 行不行 &#x2F; 怎么造——设计、验证、制造。</li>
+<li><strong>CAPP 夹在中间</strong>：把设计信息翻译成制造信息，没有它 CAM 无从下手。</li>
+<li><strong>ECAD &#x2F; MCAD</strong> &#x3D; 电与机，CAD 的两大行业分支。</li>
+<li><strong>PDM 管”设计数据与设计流程”，PLM 管”产品全生命周期业务”。</strong></li>
+<li><strong>与 MES 集成是 PLM 常见的制造闭环能力之一，但不是”集成了 MES 就叫 PLM”。</strong></li>
+<li><strong>BOM 不是只有一份</strong>：机械、电子、软件各有自己的合法结构，合并靠比对与关联，不靠”选一个当老大”。</li>
+</ul>
+<h2 id="待确认"><a href="#待确认" class="headerlink" title="待确认"></a>待确认</h2><ul>
+<li>「PDM 与 ECAD 集成」的具体实现边界（BOM 如何合并电、机两套结构）——<strong>已补充第 6 节</strong>，但落地细节（具体项目用平铺还是归并、物料号段怎么划）仍未确认。</li>
+<li>CAPP 概念——<strong>已补充第 5 节</strong>；剩下未定的是 PBOM 在具体项目里归 PDM 还是归 CAPP&#x2F;制造侧维护。</li>
+<li>软件 BOM（固件、依赖包）在 PDM&#x2F;PLM 里如何纳入产品结构，本次没涉及。</li>
+</ul>
+<h2 id="来源"><a href="#来源" class="headerlink" title="来源"></a>来源</h2><ul>
+<li>对话分享（首次）：<a target="_blank" rel="noopener" href="https://chat.deepseek.com/share/9mzab2ume6gtorbr7t">https://chat.deepseek.com/share/9mzab2ume6gtorbr7t</a>（2026-12-04 抓取）</li>
+<li>对话分享（再次，内容与首次逐字一致）：<a target="_blank" rel="noopener" href="https://chat.deepseek.com/share/hj32j1em6nztv2cn0w">https://chat.deepseek.com/share/hj32j1em6nztv2cn0w</a>（2026-12-04 抓取）</li>
+<li>对话中引用的外部资料包括：科普中国 CAE &#x2F; CAM 词条、kmsoft 的 CAD&#x2F;CAE&#x2F;CAPP&#x2F;CAM 区别说明、tuofa-cncmachining CAD 入门、radicasoftware ECAD 说明、Digital Engineering 24&#x2F;7（PTC × Altium）、Eplan 与 PDM 集成访谈、C4P 词条等。</li>
+<li>第 5 节补充资料：<ul>
+<li>清华大学计算机辅助设计教学中心《CAPP》《CAM》词条：<a target="_blank" rel="noopener" href="https://cadtc.tsinghua.edu.cn/chinese/capp.htm">https://cadtc.tsinghua.edu.cn/chinese/capp.htm</a></li>
+<li>MBA智库百科《计算机辅助工艺规划》：<a target="_blank" rel="noopener" href="https://wiki.mbalib.com/wiki/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%BE%85%E5%8A%A9%E5%B7%A5%E8%89%BA%E8%A7%84%E5%88%92">https://wiki.mbalib.com/wiki/计算机辅助工艺规划</a></li>
+</ul>
+</li>
+<li>第 6 节补充资料：<ul>
+<li>CIDEON《Mechatronic BOM: Integrating MCAD and ECAD》：<a target="_blank" rel="noopener" href="https://www.cideon.com/industries/mechatronic-bill-of-materials">https://www.cideon.com/industries/mechatronic-bill-of-materials</a></li>
+<li>xPLM《ECAD&#x2F;MCAD Collaboration》：<a target="_blank" rel="noopener" href="https://www.xplm.com/ecad-/-mcad-collaboration/">https://www.xplm.com/ecad-/-mcad-collaboration/</a></li>
+<li>OpenBOM《How to Manage a Digital BOM Across MCAD, ECAD, and Software》：<a target="_blank" rel="noopener" href="https://www.openbom.com/blog/getting-started/digital-bom-mcad-ecad-software">https://www.openbom.com/blog/getting-started/digital-bom-mcad-ecad-software</a></li>
+<li>Altium《MCAD CoDesigner》文档：<a target="_blank" rel="noopener" href="https://www.altium.com/cn/documentation/altium-codesigner">https://www.altium.com/cn/documentation/altium-codesigner</a></li>
+<li>Siemens Teamcenter《ECAD MCAD integration in Teamcenter X》：<a target="_blank" rel="noopener" href="https://blogs.sw.siemens.com/teamcenter/ecad-mcad-integration-teamcenter-x">https://blogs.sw.siemens.com/teamcenter/ecad-mcad-integration-teamcenter-x</a></li>
+</ul>
+</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/CAD/" rel="tag"># CAD</a>
+              <a href="/hexoblog/tags/CAE/" rel="tag"># CAE</a>
+              <a href="/hexoblog/tags/CAM/" rel="tag"># CAM</a>
+              <a href="/hexoblog/tags/ECAD/" rel="tag"># ECAD</a>
+              <a href="/hexoblog/tags/MCAD/" rel="tag"># MCAD</a>
+              <a href="/hexoblog/tags/PDM/" rel="tag"># PDM</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261202154634.html" rel="prev" title="PDM 业务学习：BOM 整理日志">
+      <i class="fa fa-chevron-left"></i> PDM 业务学习：BOM 整理日志
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261204132624.html" rel="next" title="从跨行业系统对比到机械制造 PLM">
+      从跨行业系统对比到机械制造 PLM <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B8%89%E4%B8%AA%E7%BC%A9%E5%86%99%EF%BC%9ACAD-x2F-CAE-x2F-CAM"><span class="nav-number">1.</span> <span class="nav-text">1. 三个缩写：CAD &#x2F; CAE &#x2F; CAM</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#CAE%EF%BC%9A%E6%8A%8A%E2%80%9D%E6%89%93%E6%A0%B7%E2%80%9D%E6%90%AC%E5%88%B0%E7%94%B5%E8%84%91%E9%87%8C"><span class="nav-number">1.1.</span> <span class="nav-text">CAE：把”打样”搬到电脑里</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#CAM%EF%BC%9A%E8%AE%BE%E8%AE%A1%E4%B8%8E%E7%89%A9%E7%90%86%E4%BA%A7%E5%93%81%E4%B9%8B%E9%97%B4%E7%9A%84%E6%A1%A5"><span class="nav-number">1.2.</span> <span class="nav-text">CAM：设计与物理产品之间的桥</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%B2%E8%B5%B7%E6%9D%A5%E7%9C%8B"><span class="nav-number">1.3.</span> <span class="nav-text">串起来看</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-CAD-%E6%9C%89%E5%87%A0%E7%A7%8D%EF%BC%9F%E5%85%88%E9%97%AE%E2%80%9D%E6%8C%89%E4%BB%80%E4%B9%88%E6%A0%87%E5%87%86%E5%88%86%E2%80%9D"><span class="nav-number">2.</span> <span class="nav-text">2. CAD 有几种？先问”按什么标准分”</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#ECAD-vs-MCAD"><span class="nav-number">2.1.</span> <span class="nav-text">ECAD vs MCAD</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%AB%E8%A2%AB%E2%80%9DEuklid%E2%80%9D%E5%B8%A6%E5%81%8F"><span class="nav-number">2.2.</span> <span class="nav-text">别被”Euklid”带偏</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-PDM-%E8%83%BD%E5%92%8C-ECAD-x2F-CAM-%E9%9B%86%E6%88%90%E5%90%97%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">3. PDM 能和 ECAD &#x2F; CAM 集成吗？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9B%86%E6%88%90%E4%B9%8B%E5%90%8E%E8%BF%98%E5%8F%AB-PDM-%E5%90%97%EF%BC%9F"><span class="nav-number">3.1.</span> <span class="nav-text">集成之后还叫 PDM 吗？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E6%9C%80%E5%AE%B9%E6%98%93%E6%90%9E%E9%94%99%E7%9A%84%E4%B8%80%E6%9D%A1%EF%BC%9APDM-MES-%E2%89%A0-PLM"><span class="nav-number">4.</span> <span class="nav-text">4. 最容易搞错的一条：PDM + MES ≠ PLM</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%AF%E8%A7%A3%E4%B8%80%EF%BC%9APDM-%E5%8F%AA%E2%80%9D%E7%AE%A1-CAD-%E6%95%B0%E6%8D%AE%E2%80%9D"><span class="nav-number">4.1.</span> <span class="nav-text">误解一：PDM 只”管 CAD 数据”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%AF%E8%A7%A3%E4%BA%8C%EF%BC%9A%E6%8E%A5%E4%BA%86-MES-%E5%B0%B1%E8%87%AA%E5%8A%A8%E5%8F%98-PLM"><span class="nav-number">4.2.</span> <span class="nav-text">误解二：接了 MES 就自动变 PLM</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#PLM-%E5%88%B0%E5%BA%95%E7%AE%A1%E4%BB%80%E4%B9%88"><span class="nav-number">4.3.</span> <span class="nav-text">PLM 到底管什么</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E8%A1%A5%E5%85%85%EF%BC%9ACAPP-%E5%9C%A8-CAD-%E5%92%8C-CAM-%E4%B8%AD%E9%97%B4%E5%B9%B2%E4%BB%80%E4%B9%88"><span class="nav-number">5.</span> <span class="nav-text">5. 补充：CAPP 在 CAD 和 CAM 中间干什么</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E6%9C%89%E5%AE%83"><span class="nav-number">5.1.</span> <span class="nav-text">为什么必须有它</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%83%E5%9C%A8%E9%93%BE%E8%B7%AF%E9%87%8C%E7%9A%84%E8%A7%92%E8%89%B2"><span class="nav-number">5.2.</span> <span class="nav-text">它在链路里的角色</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%A7%8D%E5%AE%9E%E7%8E%B0%E7%B1%BB%E5%9E%8B%EF%BC%88%E6%8C%89%E5%B7%A5%E8%89%BA%E5%86%B3%E7%AD%96%E6%96%B9%E5%BC%8F%E5%88%86%EF%BC%89"><span class="nav-number">5.3.</span> <span class="nav-text">三种实现类型（按工艺决策方式分）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%92%8C-BOM-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-number">5.4.</span> <span class="nav-text">和 BOM 的关系</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E8%A1%A5%E5%85%85%EF%BC%9AECAD-%E5%92%8C-MCAD-%E7%9A%84-BOM-%E6%80%8E%E4%B9%88%E5%90%88%E6%88%90%E4%B8%80%E4%B8%AA"><span class="nav-number">6.</span> <span class="nav-text">6. 补充：ECAD 和 MCAD 的 BOM 怎么合成一个</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%88%E6%8E%A5%E5%8F%97%E4%B8%80%E4%B8%AA%E4%BA%8B%E5%AE%9E%EF%BC%9A%E4%B8%80%E4%B8%AA%E4%BA%A7%E5%93%81%E6%9C%AC%E6%9D%A5%E5%B0%B1%E6%9C%89%E5%A4%9A%E5%A5%97-BOM"><span class="nav-number">6.1.</span> <span class="nav-text">先接受一个事实：一个产品本来就有多套 BOM</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%A7%8D%E5%90%88%E5%B9%B6%E7%BB%93%E6%9E%84%EF%BC%88%E4%B8%9A%E7%95%8C%E4%B8%BB%E6%B5%81%E5%81%9A%E6%B3%95%EF%BC%89"><span class="nav-number">6.2.</span> <span class="nav-text">三种合并结构（业界主流做法）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%88%E5%B9%B6%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%8A%80%E6%9C%AF%E5%8A%A8%E4%BD%9C"><span class="nav-number">6.3.</span> <span class="nav-text">合并的四个技术动作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%99%E4%BB%B6%E4%BA%8B%E4%BC%9A%E4%B8%80%E7%9B%B4%E7%96%BC"><span class="nav-number">6.4.</span> <span class="nav-text">为什么这件事会一直疼</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E4%B8%80%E5%BC%A0%E5%9B%BE%E6%8A%8A%E6%A6%82%E5%BF%B5%E4%B8%B2%E8%B5%B7%E6%9D%A5"><span class="nav-number">7.</span> <span class="nav-text">7. 一张图把概念串起来</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E8%AE%B0%E5%BF%86%E9%94%9A%E7%82%B9"><span class="nav-number">8.</span> <span class="nav-text">8. 记忆锚点</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BE%85%E7%A1%AE%E8%AE%A4"><span class="nav-number">9.</span> <span class="nav-text">待确认</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9D%A5%E6%BA%90"><span class="nav-number">10.</span> <span class="nav-text">来源</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">109</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : 'fe2a8c1ec0bf0b0a17b47baac47a2e02',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

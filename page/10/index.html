@@ -124,12 +124,12 @@
   </li>
         <li class="menu-item menu-item-tags">
 
-    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
 
   </li>
         <li class="menu-item menu-item-archives">
 
-    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
 
   </li>
       <li class="menu-item menu-item-search">
@@ -188,7 +188,7 @@
   
   
   <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/2019070694912.html">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190705222504.html">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/hexoblog/images/avatar.png">
@@ -202,7 +202,7 @@
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
           
-            <a href="/hexoblog/2019070694912.html" class="post-title-link" itemprop="url">SQL-基于oracle验证drop、truncate和delete</a>
+            <a href="/hexoblog/20190705222504.html" class="post-title-link" itemprop="url">python案例1</a>
         </h2>
 
         <div class="post-meta">
@@ -212,7 +212,7 @@
               </span>
               <span class="post-meta-item-text">发表于</span>
 
-              <time title="创建时间：2019-07-06 09:49:16" itemprop="dateCreated datePublished" datetime="2019-07-06T09:49:16+08:00">2019-07-06</time>
+              <time title="创建时间：2019-07-05 22:25:09" itemprop="dateCreated datePublished" datetime="2019-07-05T22:25:09+08:00">2019-07-05</time>
             </span>
               <span class="post-meta-item">
                 <span class="post-meta-item-icon">
@@ -233,36 +233,354 @@
     <div class="post-body" itemprop="articleBody">
 
       
-          <h1 id="三者差异"><a href="#三者差异" class="headerlink" title="三者差异"></a>三者差异</h1><p>都可以用来删除指定表的所有数据，但三者在删除速度、事务、误删除恢复时的不同，导致在使用上的差异。</p>
-<h2 id="delete"><a href="#delete" class="headerlink" title="delete"></a>delete</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">1、delete是DML，执行delete操作时，每次从表中删除一行，并且同时将该行的的删除操作记录在redo和undo表空间中</span><br><span class="line">以便进行回滚（rollback）和重做操作，但要注意表空间要足够大，需要手动提交（commit）操作才能生效，</span><br><span class="line">可以通过rollback撤消操作。</span><br><span class="line">2、delete可根据条件删除表中满足条件的数据，如果不指定where子句，那么删除表中所有记录。</span><br><span class="line">3、delete语句不影响表所占用的extent，高水线(high watermark)保持原位置不变。</span><br></pre></td></tr></table></figure>
+          <h2 id="需求"><a href="#需求" class="headerlink" title="需求"></a>需求</h2><p>  将linux服务器上的所有用户执行的历史命令输出到文件</p>
+<h2 id="分析"><a href="#分析" class="headerlink" title="分析"></a>分析</h2><p>将整个处理过程分为两步<br>1、linux上~&#x2F;.bash_history文件记录着用户的历史命令，读取后输出到文件即可<br>2、&#x2F;etc&#x2F;passwd记录着所有用户及其用户目录，遍历即可</p>
+<h2 id="实现"><a href="#实现" class="headerlink" title="实现"></a>实现</h2><h3 id="准备工作"><a href="#准备工作" class="headerlink" title="准备工作"></a>准备工作</h3><p>验证python环境</p>
+<p>1、输出python版本号，说明具有python环境 </p>
+<figure class="highlight cmd"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">#python -V</span><br></pre></td></tr></table></figure>
 
-<h2 id="truncate"><a href="#truncate" class="headerlink" title="truncate"></a>truncate</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">1、truncate是DDL，会隐式提交，所以，不能回滚，不会触发触发器。</span><br><span class="line">2、truncate会删除表中所有记录，并且将重新设置高水线和所有的索引，缺省情况下将空间释放到minextents个extent，</span><br><span class="line">除非使用reuse storage，。不会记录日志，所以执行速度很快，但不能通过rollback撤消操作</span><br><span class="line">（如果一不小心把一个表truncate掉，也是可以恢复的，只是不能通过rollback来恢复）。</span><br><span class="line">3、对于外键（foreignkey ）约束引用的表，不能使用 truncate table，而应使用不带 where 子句的 delete 语句。</span><br><span class="line">4、truncatetable不能用于参与了索引视图的表。</span><br></pre></td></tr></table></figure>
+<p>2、创建history.py文件<br>  print(‘helo’)</p>
+<p>3、运行该脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">#python history.py</span><br></pre></td></tr></table></figure>
+<p>输出helo说明运行正常</p>
+<h3 id="功能实现：读取单个用户历史命令并输出到文件"><a href="#功能实现：读取单个用户历史命令并输出到文件" class="headerlink" title="功能实现：读取单个用户历史命令并输出到文件"></a>功能实现：读取单个用户历史命令并输出到文件</h3><p>输出root用户历史命令到&#x2F;output&#x2F;root.log文件</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> os</span><br><span class="line">user_name = <span class="string">&#x27;root&#x27;</span></span><br><span class="line">user_home = <span class="string">&#x27;/root&#x27;</span></span><br><span class="line">bash_history_file_name = user_home+<span class="string">&#x27;/.bash_history&#x27;</span></span><br><span class="line">      <span class="comment">## judge bash_history exists ??</span></span><br><span class="line">      <span class="keyword">if</span>(os.<span class="property">path</span>.<span class="title function_ invoke__">exists</span>(bash_history_file_name)):</span><br><span class="line">          <span class="comment">## read user bash history from userHome</span></span><br><span class="line">          <span class="keyword">with</span> <span class="built_in">open</span>(bash_history_file_name, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> sourceFile:</span><br><span class="line">              history_datas = sourceFile.<span class="title function_ invoke__">read</span>()</span><br><span class="line">              <span class="comment">## wirte bash history info to log file (name with userName)</span></span><br><span class="line">              <span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;/output/&#x27;</span>+user_name+<span class="string">&#x27;.log&#x27;</span>, <span class="string">&#x27;w&#x27;</span>) <span class="keyword">as</span> outputFile:</span><br><span class="line">                  outputFile.<span class="title function_ invoke__">write</span>(history_datas)</span><br></pre></td></tr></table></figure>
+<h3 id="功能实现：读取所有用户目录"><a href="#功能实现：读取所有用户目录" class="headerlink" title="功能实现：读取所有用户目录"></a>功能实现：读取所有用户目录</h3><p>读取&#x2F;etc&#x2F;pwsswd并解析出用户名及用户路径</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;/etc/passwd&#x27;</span>, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> passwdFile:</span><br><span class="line">  allLines = passwdFile.<span class="title function_ invoke__">readlines</span>();</span><br><span class="line">  <span class="keyword">for</span> line <span class="keyword">in</span> allLines:</span><br><span class="line">      userInfo = line.<span class="title function_ invoke__">split</span>(<span class="string">&quot;:&quot;</span>)</span><br><span class="line">      user_name = userInfo[<span class="number">0</span>] <span class="comment">## get user_name</span></span><br><span class="line">      user_home = userInfo[<span class="number">5</span>] <span class="comment">## get user_home</span></span><br><span class="line">      <span class="built_in">print</span>(user_name+<span class="string">&quot; &quot;</span>+user_home);</span><br></pre></td></tr></table></figure>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>读取所有用户的历史命令，并按照不同的用户，并输出到不同日志文件</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> os</span><br><span class="line"></span><br><span class="line"><span class="comment">## read all user and bash home from passwd file</span></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;/etc/passwd&#x27;</span>, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> passwdFile:</span><br><span class="line">  allLines = passwdFile.<span class="title function_ invoke__">readlines</span>();</span><br><span class="line">  <span class="keyword">for</span> line <span class="keyword">in</span> allLines:</span><br><span class="line">      userInfo = line.<span class="title function_ invoke__">split</span>(<span class="string">&quot;:&quot;</span>)</span><br><span class="line">      user_name = userInfo[<span class="number">0</span>] <span class="comment">## get user_name</span></span><br><span class="line">      user_home = userInfo[<span class="number">5</span>] <span class="comment">## get user_home</span></span><br><span class="line">      <span class="comment">#print(user_name+&quot; &quot;+user_home);</span></span><br><span class="line"></span><br><span class="line">      bash_history_file_name = user_home+<span class="string">&#x27;/.bash_history&#x27;</span></span><br><span class="line">      <span class="comment">## judge bash_history exists ??</span></span><br><span class="line">      <span class="keyword">if</span>(os.<span class="property">path</span>.<span class="title function_ invoke__">exists</span>(bash_history_file_name)):</span><br><span class="line">          <span class="comment">## read user bash history from userHome</span></span><br><span class="line">          <span class="keyword">with</span> <span class="built_in">open</span>(bash_history_file_name, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> sourceFile:</span><br><span class="line">              history_datas = sourceFile.<span class="title function_ invoke__">read</span>()</span><br><span class="line">              <span class="comment">## wirte bash history info to log file (name with userName)</span></span><br><span class="line">              <span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;/output/&#x27;</span>+user_name+<span class="string">&#x27;.log&#x27;</span>, <span class="string">&#x27;w&#x27;</span>) <span class="keyword">as</span> outputFile:</span><br><span class="line">                  outputFile.<span class="title function_ invoke__">write</span>(history_datas)</span><br></pre></td></tr></table></figure>
+      
+    </div>
 
-<h2 id="drop"><a href="#drop" class="headerlink" title="drop"></a>drop</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">1、drop是DDL，会隐式提交，所以，不能回滚，不会触发触发器。</span><br><span class="line">2、drop语句删除表结构及所有数据，并将表所占用的空间全部释放。</span><br><span class="line">3、drop语句将删除表的结构所依赖的约束，触发器，索引，依赖于该表的存储过程/函数将保留,但是变为invalid状态。</span><br></pre></td></tr></table></figure>
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
 
-<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">1、在速度上，一般来说，drop&gt; truncate &gt; delete。</span><br><span class="line">2、在使用drop和truncate时一定要注意，虽然可以恢复，但为了减少麻烦，还是要慎重。</span><br><span class="line">3、如果想删除部分数据用delete，注意带上where子句，回滚段要足够大；</span><br><span class="line">如果想删除表，当然用drop；</span><br><span class="line">如果想保留表而将所有数据删除，如果和事务无关，用truncate即可；</span><br><span class="line">如果和事务有关，或者想触发trigger，还是用delete；</span><br><span class="line">如果是整理表内部的碎片，可以用truncate跟上reuse stroage，再重新导入/插入数据。</span><br></pre></td></tr></table></figure>
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190705162605.html">
 
-<h1 id="验证示例"><a href="#验证示例" class="headerlink" title="验证示例"></a>验证示例</h1><h2 id="准备工作"><a href="#准备工作" class="headerlink" title="准备工作"></a>准备工作</h2><p>使用scott用户，备份EMP表并启用ROW MOVEMENT</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 备份EMP表</span></span><br><span class="line"><span class="keyword">CREATE TABLE</span> EMP_BAK <span class="keyword">AS</span> <span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> EMP;</span><br></pre></td></tr></table></figure>
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
 
-<h2 id="drop-表及其表内所有数据"><a href="#drop-表及其表内所有数据" class="headerlink" title="drop 表及其表内所有数据"></a>drop 表及其表内所有数据</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 启用ROW MOVEMENT</span></span><br><span class="line"><span class="keyword">ALTER TABLE</span> EMP ENABLE <span class="type">ROW</span> MOVEMENT ;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 执行完drop语句后，该表丢失(ddl语句会隐式提交 auto commit)</span></span><br><span class="line"><span class="keyword">DROP</span> <span class="keyword">TABLE</span> EMP;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查询RECYCLEBIN,该drop语句被放在回收站了</span></span><br><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> RECYCLEBIN;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 使用FLASHBACK即可将EMP表恢复到drop前状态</span></span><br><span class="line">FLASHBACK <span class="keyword">TABLE</span> EMP <span class="keyword">TO</span> BEFORE <span class="keyword">DROP</span>;</span><br></pre></td></tr></table></figure>
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190705162605.html" class="post-title-link" itemprop="url">oracle 日期类型处理</a>
+        </h2>
 
-<h2 id="delete-删除数据-支持事务"><a href="#delete-删除数据-支持事务" class="headerlink" title="delete 删除数据(支持事务)"></a>delete 删除数据(支持事务)</h2><p>有where条件的delete语句</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 1. 查询当前SCN号</span></span><br><span class="line"><span class="keyword">select</span> timestamp_to_scn(sysdate) <span class="keyword">from</span> dual; <span class="comment">-- 1278689</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- 2. 执行delete语句并提交</span></span><br><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> EMP <span class="keyword">where</span> EMPNO <span class="operator">=</span><span class="number">7566</span>;</span><br><span class="line"><span class="keyword">COMMIT</span>;</span><br><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> EMP <span class="keyword">where</span> EMPNO <span class="operator">=</span><span class="number">7654</span>;  <span class="comment">-- 1278841</span></span><br><span class="line"><span class="keyword">COMMIT</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 3. 恢复到删除前的状态</span></span><br><span class="line">FLASHBACK <span class="keyword">TABLE</span> EMP <span class="keyword">TO</span> SCN <span class="number">1278689</span>;</span><br></pre></td></tr></table></figure>
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
 
-<p>无where条件的delete语句</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="built_in">count</span>(<span class="number">1</span>) <span class="keyword">FROM</span> EMP; <span class="comment">-- 12条 SCN 1279180</span></span><br><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> EMP;</span><br><span class="line"><span class="keyword">COMMIT</span>;                   <span class="comment">-- 0条 SCN 1279733</span></span><br><span class="line">FLASHBACK <span class="keyword">TABLE</span> EMP <span class="keyword">TO</span> SCN <span class="number">1279180</span>;</span><br></pre></td></tr></table></figure>
+              <time title="创建时间：2019-07-04 09:40:12" itemprop="dateCreated datePublished" datetime="2019-07-04T09:40:12+08:00">2019-07-04</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
 
-<h2 id="truncate-删除所有表内数据"><a href="#truncate-删除所有表内数据" class="headerlink" title="truncate 删除所有表内数据"></a>truncate 删除所有表内数据</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="built_in">count</span>(<span class="number">1</span>) <span class="keyword">FROM</span> EMP; <span class="comment">-- 12条 SCN 1279866</span></span><br><span class="line"><span class="keyword">TRUNCATE</span> <span class="keyword">TABLE</span> EMP;</span><br><span class="line"><span class="keyword">COMMIT</span>;                   <span class="comment">-- 0条 SCN 1279908</span></span><br><span class="line"></span><br><span class="line"><span class="comment">--SQL 错误: ORA-01466: unable to read data - table definition has changed</span></span><br><span class="line"><span class="comment">--01466. 00000 -  &quot;unable to read data - table definition has changed&quot;</span></span><br><span class="line"><span class="comment">--*Cause:    Query parsed after tbl (or index) change, and executed</span></span><br><span class="line"><span class="comment">--           w/old snapshot</span></span><br><span class="line"><span class="comment">--*Action:   commit (or rollback) transaction, and re-execute</span></span><br><span class="line">FLASHBACK <span class="keyword">TABLE</span> EMP <span class="keyword">TO</span> SCN <span class="number">1279866</span>;</span><br></pre></td></tr></table></figure>
+          
 
-<h2 id="oracle-flashback相关"><a href="#oracle-flashback相关" class="headerlink" title="oracle flashback相关"></a>oracle flashback相关</h2><ol>
-<li><p>删除table的数据闪回依赖RECYCLEBIN<br>使用DROP TABLE XX PURGE无法闪回;<br>RECYCLEBIN查询不到(已被清理)的无法闪回;      </p>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="建表语句"><a href="#建表语句" class="headerlink" title="建表语句"></a>建表语句</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">CREATE TABLE &quot;ORDERS&quot; </span><br><span class="line">   (	&quot;ORDER_ID&quot; NUMBER(12,0) NOT NULL ENABLE, </span><br><span class="line">	&quot;ORDER_DATE&quot; TIMESTAMP (6) NOT NULL ENABLE, </span><br><span class="line">	&quot;ORDER_MODE&quot; VARCHAR2(8 BYTE), </span><br><span class="line">	&quot;CUSTOMER_ID&quot; NUMBER(6,0) NOT NULL ENABLE, </span><br><span class="line">	&quot;ORDER_TOTAL&quot; NUMBER(8,2)</span><br><span class="line">   ) ;</span><br></pre></td></tr></table></figure>
+
+<h1 id="SQL"><a href="#SQL" class="headerlink" title="SQL"></a>SQL</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">-- SQL 错误: ORA-01843: 无效的月份</span><br><span class="line">INSERT INTO ORDERS VALUES(1, &#x27;09-mar-2007&#x27;, &#x27;online&#x27;, &#x27;&#x27;, 1000);</span><br><span class="line">-- SQL 错误: ORA-01400: 无法将 NULL 插入 (&quot;SCOTT&quot;.&quot;ORDERS&quot;.&quot;ORDER_DATE&quot;)</span><br><span class="line">INSERT INTO ORDERS VALUES(2, TO_DATE(NULL), &#x27;online&#x27;, &#x27;1&#x27;, 1000);</span><br><span class="line">-- SQL 错误: ORA-01722: 无效数字</span><br><span class="line">INSERT INTO ORDERS VALUES(3, TO_DATE(SYSDATE), &#x27;online&#x27;, &#x27; &#x27;, 1000);</span><br><span class="line">-- SQL 错误: ORA-01400: 无法将 NULL 插入 (&quot;SCOTT&quot;.&quot;ORDERS&quot;.&quot;CUSTOMER_ID&quot;)</span><br><span class="line">INSERT INTO ORDERS VALUES(3, TO_DATE(SYSDATE), &#x27;online&#x27;, &#x27;&#x27;, 1000);</span><br><span class="line">--SUCCESS varchar2默认转number</span><br><span class="line">INSERT INTO ORDERS VALUES(4, TO_DATE(SYSDATE), &#x27;online&#x27;, &#x27;1&#x27;, 1000);</span><br><span class="line"></span><br><span class="line">-- DEFAULT是默认值,非空字段可使用</span><br><span class="line">INSERT INTO ORDERS VALUES(5, TO_DATE(SYSDATE), DEFAULT, 101, DEFAULT);</span><br><span class="line"></span><br><span class="line">INSERT INTO ORDERS VALUES(6, to_date(&#x27;2019-07-02&#x27;,&#x27;yyyy-mm-dd,hh24:mi:ss&#x27;), DEFAULT, 101, DEFAULT);</span><br><span class="line">-- 存储时分秒</span><br><span class="line">INSERT INTO ORDERS VALUES(15, to_timestamp(&#x27;2005-12-25,13:25:59&#x27;,&#x27;yyyy-mm-dd,hh24:mi:ss&#x27;), DEFAULT, 101, DEFAULT);</span><br><span class="line"></span><br><span class="line">--时间戳/日期/字符串转换</span><br><span class="line">SELECT TO_DATE(&#x27;2005-12-25,13:25:59&#x27;,&#x27;yyyy-mm-dd,hh24:mi:ss&#x27;) from DUAL ;</span><br><span class="line">SELECT TO_TIMESTAMP(&#x27;2005-12-25,13:25:59&#x27;,&#x27;yyyy-mm-dd,hh24:mi:ss&#x27;) from dual ;</span><br><span class="line">SELECT to_date(&#x27;2019-07-02&#x27;,&#x27;yyyy-mm-dd,hh24:mi:ss&#x27;) from dual ;</span><br><span class="line"></span><br><span class="line">SELECT TO_CHAR(ORDER_DATE, &#x27;yyyy-mm-dd hh24:mi:ss&#x27;) from ORDERS ;</span><br><span class="line"></span><br><span class="line">-- 浮点型数值计算</span><br><span class="line">SELECT SUM(ORDER_TOTAL) FROM ORDERS; </span><br></pre></td></tr></table></figure>
+
+<h1 id="sqldeveloper配置"><a href="#sqldeveloper配置" class="headerlink" title="sqldeveloper配置"></a>sqldeveloper配置</h1><img src="/hexoblog/20190705162605/2019070495711.png" class="" title="图片文字">
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190908170858.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190908170858.html" class="post-title-link" itemprop="url">oracle-数据库审计</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-09-08 17:09:25" itemprop="dateCreated datePublished" datetime="2019-09-08T17:09:25+08:00">2019-09-08</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="作用"><a href="#作用" class="headerlink" title="作用"></a>作用</h1><p><a target="_blank" rel="noopener" href="https://docs.oracle.com/cd/B19306_01/server.102/b14200/statements_4007.htm#i2116021">https://docs.oracle.com/cd/B19306_01/server.102/b14200/statements_4007.htm#i2116021</a><br>监控特定用户在 数据库里 的 操作</p>
+<h1 id="参数"><a href="#参数" class="headerlink" title="参数"></a>参数</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">SYS@PROD&gt; show parameter audit</span><br><span class="line"></span><br><span class="line">NAME				     TYPE	 VALUE</span><br><span class="line">------------------------------------ ----------- ------------------------------</span><br><span class="line">audit_file_dest 		     string	 /u01/app/oracle/admin/PROD/adu</span><br><span class="line">						 mp</span><br><span class="line">audit_sys_operations		     boolean	 FALSE</span><br><span class="line">audit_syslog_level		     string</span><br><span class="line">audit_trail			     string	 DB</span><br></pre></td></tr></table></figure>
+<h2 id="audit-trail"><a href="#audit-trail" class="headerlink" title="audit_trail"></a>audit_trail</h2><p>参数主要选项<br>1 none 不启用 audit<br>2 db 将审计结果放在数据字典基表 sys.aud$中， (一般用于审计非 sys 用户）<br>db,extended，可以包括绑定变量， CLOB 类型大对象等审计信息。<br>3 os 将审计结果存放到操作系统的文件里， audit_file_dest 指定的位置， 一般用于审计 sys</p>
+<h1 id="种类"><a href="#种类" class="headerlink" title="种类"></a>种类</h1><p><a target="_blank" rel="noopener" href="https://blog.csdn.net/jaxberwu/article/details/6949226">https://blog.csdn.net/jaxberwu/article/details/6949226</a></p>
+<h2 id="standard-auditing-标准审计"><a href="#standard-auditing-标准审计" class="headerlink" title="standard auditing 标准审计"></a>standard auditing 标准审计</h2><p>默认状况下，oracle 审计是DISABLED，也就是说是没有被激活状态，需要我们来启动它；<br>这里有3个步骤执行标准审计：</p>
+<ul>
+<li>ENABLE AUDITING  启动auditing机制</li>
+<li>定义审计事件 （Define Auditing events）</li>
+<li>检测和记录 (Monitoring &amp; recording)</li>
+</ul>
+<p>标准审计还有3种不同的级别：<br>    - statement level audit<br>    按语句来审计，比如 audit table 会审计数据库中所有的 create table, drop table, truncate table<br>    语句，执行成功或不成功都可审计。<br>    - Privilege Audit<br>    按权限来审计，当用户使用了该权限则被审计，如执行 grant select any table to a; 当用户<br>    a 访问了用户 b 的表时（如 select * from b.t;） 会用到 select any table 权限，故会被审计。用<br>    户访问自己的表不会被审计。<br>    - Obejct-level Audit<br>    按对象审计，只审计 on 关键字指定对象的相关操作，如： aduit alter,delete,drop,insert on<br>    damon.t by scott; 这里会对 damon 用户的 t 表进行审计，但同时使用了 by 子句，所以只会对<br>    scott 用户发起的操作进行审计。</p>
+<h2 id="fine-grained-auditing-细粒度审计"><a href="#fine-grained-auditing-细粒度审计" class="headerlink" title="fine-grained auditing  细粒度审计"></a>fine-grained auditing  细粒度审计</h2><p>拓展了标准数据库审计，捕捉准确的 SQL 语句。审计访问特定行或特定列。操作可以使<br>用 dbms_fga 包。精细审计一般不包括 sys 用户，目前 EM 中只有标准数据库审计，还没有包<br>括基于值的审计和精细审计。</p>
+<h2 id="value-based-auditing-基于值的审计"><a href="#value-based-auditing-基于值的审计" class="headerlink" title="value-based auditing  基于值的审计"></a>value-based auditing  基于值的审计</h2><p>它拓展了标准数据库审计，不仅捕捉审计事件，还捕捉那些被 insert,update 和 delete 的<br>值。 由于基于值的审计是通过触发器来实现。所以可以选择哪些信息进入审计记录，比如，<br>只记录提交的信息。</p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190708152358.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190708152358.html" class="post-title-link" itemprop="url">oracle性能优化1</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-08 15:24:02" itemprop="dateCreated datePublished" datetime="2019-07-08T15:24:02+08:00">2019-07-08</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="SQL执行计划"><a href="#SQL执行计划" class="headerlink" title="SQL执行计划"></a>SQL执行计划</h1><h2 id="explain使用"><a href="#explain使用" class="headerlink" title="explain使用"></a>explain使用</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">SCOTT@PROD&gt; explain plan for SELECT * FROM EMP where ename=&#x27;scott&#x27;;</span><br><span class="line"></span><br><span class="line">Explained.</span><br><span class="line"></span><br><span class="line">SCOTT@PROD&gt; @?/rdbms/admin/utlxplp</span><br><span class="line"></span><br><span class="line">PLAN_TABLE_OUTPUT</span><br><span class="line">-----------------------------------------------------------------------------</span><br><span class="line">Plan hash value: 3956160932</span><br><span class="line"></span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">| Id  | Operation	  | Name | Rows  | Bytes | Cost (%CPU)| Time	 |</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">|   0 | SELECT STATEMENT  |	 |     1 |    38 |     3   (0)| 00:00:01 |</span><br><span class="line">|*  1 |  TABLE ACCESS FULL| EMP  |     1 |    38 |     3   (0)| 00:00:01 |</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line"></span><br><span class="line">Predicate Information (identified by operation id):</span><br><span class="line">---------------------------------------------------</span><br><span class="line"></span><br><span class="line">   1 - filter(&quot;ENAME&quot;=&#x27;scott&#x27;)</span><br><span class="line"></span><br><span class="line">13 rows selected.</span><br></pre></td></tr></table></figure>
+
+<h3 id="Operation参数说明"><a href="#Operation参数说明" class="headerlink" title="Operation参数说明"></a>Operation参数说明</h3><p>INDEX UNIQUE SCAN 唯一索引<br>TABLE ACCESS FULL 全表扫描      </p>
+<h3 id="like-模糊查询"><a href="#like-模糊查询" class="headerlink" title="like 模糊查询"></a>like 模糊查询</h3><p>%O% 不走索引(TABLE ACCESS FULL)<br>S% 索引生效(INDEX RANGE SCAN)    </p>
+<h3 id="组合索引"><a href="#组合索引" class="headerlink" title="组合索引"></a>组合索引</h3><h3 id="位图索引"><a href="#位图索引" class="headerlink" title="位图索引"></a>位图索引</h3><h3 id="范围查询"><a href="#范围查询" class="headerlink" title="范围查询"></a>范围查询</h3><h4 id="between-and"><a href="#between-and" class="headerlink" title="between and"></a>between and</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal <span class="operator">&gt;=</span> <span class="number">5000</span> <span class="keyword">AND</span> SAL<span class="operator">&lt;=</span> <span class="number">10000</span>;</span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal <span class="keyword">BETWEEN</span> <span class="number">5000</span> <span class="keyword">AND</span> <span class="number">10000</span>;</span><br></pre></td></tr></table></figure>
+
+<h4 id="in-exists"><a href="#in-exists" class="headerlink" title="in exists"></a>in exists</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 使用in筛选数据</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal <span class="keyword">in</span> (<span class="number">5000</span>, <span class="number">10000</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 使用exists筛选数据</span></span><br><span class="line"><span class="keyword">with</span> sal_values <span class="keyword">as</span> (</span><br><span class="line">    <span class="keyword">select</span> <span class="number">5000</span> <span class="keyword">as</span> sal <span class="keyword">from</span> dual</span><br><span class="line">    <span class="keyword">UNION</span></span><br><span class="line">    <span class="keyword">select</span> <span class="number">10000</span> <span class="keyword">as</span> sal <span class="keyword">from</span> dual</span><br><span class="line">)</span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp a <span class="keyword">where</span> <span class="keyword">exists</span> (<span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> sal_values b <span class="keyword">where</span> b.sal<span class="operator">=</span>a.sal );</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>14条数据,筛选值2条<ul>
+<li>in &#x3D;&gt; table access FULL</li>
+<li>exists &#x3D;&gt; SKIP SCAN</li>
+</ul>
 </li>
-<li><p>delete的数据闪回依赖UNDO<br>使用TRUNCATE TABLE XX无法闪回</p>
+</ul>
+<h4 id="any-some-all"><a href="#any-some-all" class="headerlink" title="any(some) all"></a>any(some) all</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- any表示条件满足于任意子查询结果的数据(与some作用相同)</span></span><br><span class="line"><span class="comment">-- 查询大于部门平均工资最小值的所有人员</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal <span class="operator">&gt;</span> <span class="keyword">any</span>(<span class="keyword">select</span> <span class="built_in">avg</span>(sal) <span class="keyword">from</span> emp <span class="keyword">group</span> <span class="keyword">by</span> deptno); </span><br><span class="line"></span><br><span class="line"><span class="comment">-- all表示条件满足于所有子查询结果的数据</span></span><br><span class="line"><span class="comment">-- 查询大于部门平均工资最大值的所有人员</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal<span class="operator">&gt;</span> <span class="keyword">all</span>(<span class="keyword">select</span> <span class="built_in">avg</span>(sal) <span class="keyword">from</span> emp <span class="keyword">group</span> <span class="keyword">by</span> deptno);</span><br></pre></td></tr></table></figure>
+
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/yhoralce/p/7735890.html">看懂ORACLE执行计划</a><br><a target="_blank" rel="noopener" href="https://langgufu.iteye.com/blog/2158163">Oracle 执行计划（Explain Plan） 说明</a><br><a target="_blank" rel="noopener" href="https://blog.csdn.net/wulex/article/details/79394072">各种Oracle索引类型介绍</a><br><a target="_blank" rel="noopener" href="https://docs.oracle.com/cd/E11882_01/server.112/e10822/toc.htm">Performance Tuning Guide</a></p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190706140100.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190706140100.html" class="post-title-link" itemprop="url">oracle-体系结构</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-06 14:01:05" itemprop="dateCreated datePublished" datetime="2019-07-06T14:01:05+08:00">2019-07-06</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="oracle服务"><a href="#oracle服务" class="headerlink" title="oracle服务"></a>oracle服务</h1><p>包括:oracle实例(instance)和数据库(database)</p>
+<h2 id="instance"><a href="#instance" class="headerlink" title="instance"></a>instance</h2><p>oracle实例包含服务端进程和服务端内存</p>
+<ul>
+<li>memory structures SGA 系统全局区</li>
+<li>process structures 后台进程</li>
+</ul>
+<h2 id="database"><a href="#database" class="headerlink" title="database"></a>database</h2><p>数据库即数据文件 </p>
+<ul>
+<li>physical 物理结构</li>
+<li>logical 逻辑结构</li>
+</ul>
+<h1 id="内存结构"><a href="#内存结构" class="headerlink" title="内存结构"></a>内存结构</h1><h2 id="SGA系统全局区"><a href="#SGA系统全局区" class="headerlink" title="SGA系统全局区"></a>SGA系统全局区</h2><img src="/hexoblog/20190706140100/20190725235032.png" class="" title="SGA组成">
+
+<ul>
+<li>被所有server process和background process共享的内存区域，随着实例的启动而分配，一个实例只有一个SGA，共享给所有的会话使用</li>
+<li>共有6个基本组件</li>
+</ul>
+<h3 id="shared-pool"><a href="#shared-pool" class="headerlink" title="shared pool"></a>shared pool</h3><p>作用：对sql,pl&#x2F;sql程序进行语法分析、编译、执行的内存区域，存放最近执行的SQL和数据定义</p>
+<ol>
+<li>library cache <ul>
+<li>存放shared SQL area</li>
+<li>存放shared PL&#x2F;SQL area</li>
+<li>大小取决于shared pool size</li>
+</ul>
+</li>
+<li>data dictionary cache</li>
+<li>server result cache<ul>
+<li>存放服务器端的SQL结果集及PL&#x2F;SQL函数返回值</li>
+</ul>
 </li>
 </ol>
-<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/skyay/p/7271468.html">oracle中delete、truncate、drop的区别</a><br><a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_34556414/article/details/86130943">Oracle undo表空间管理</a></p>
-
+<h3 id="database-buffer-cache"><a href="#database-buffer-cache" class="headerlink" title="database buffer cache"></a>database buffer cache</h3><p>用来缓存从数据文件中读取的数据;延迟写数据文件，减少与磁盘的交互次数</p>
+<h3 id="redo-log-buffer"><a href="#redo-log-buffer" class="headerlink" title="redo log buffer"></a>redo log buffer</h3><p>执行 DML、 DDL 操作时，产生对数据修改的变更向量(db buffer cache 中数据块变化),目的是为了数据库恢复 recover。<br>服务器进程 server process 将对应的变更向量(change vector,CV)记录到 redo log buffer 中.<br>日志条目（ redo entries） 记的不是 sql 本身，而是 sql 执行后对数据库中某个文件某个块做了什么修改（变更向量）。<br>没 commit 的 sql 也记 redo 日志。<br>执行 commit 命令后看到”commit complete”,说明日子已经从日志缓冲区（redo log buffer） 写入到联机日志文件(online redo log file)，由后台进程 LGWR 负责写。</p>
+<h3 id="large-pool（可选）"><a href="#large-pool（可选）" class="headerlink" title="large pool（可选）"></a>large pool（可选）</h3><p>为了进行大的后台进程操作而分配的内存空间，与 shared pool 管理不同，主要用于共享服务<br>器模式的 session memory(UGA)、 RMAN 备份恢复以及并行查询等操作。</p>
+<h3 id="java-pool（可选）"><a href="#java-pool（可选）" class="headerlink" title="java pool（可选）"></a>java pool（可选）</h3><p>为 java 命令以及应用而分配的内存空间，包含所有 session 指定的 JAVA 代码和数据   </p>
+<h3 id="streams-pool（可选）"><a href="#streams-pool（可选）" class="headerlink" title="streams pool（可选）"></a>streams pool（可选）</h3><p>为了 stream process 而分配的内存空间。<br>stream 技术是为了在不同数据库之间共享数据，因此， streams pool 对使用了 stream 数据库特性的系统是重要的。  </p>
+<h2 id="PGA程序全局区"><a href="#PGA程序全局区" class="headerlink" title="PGA程序全局区"></a>PGA程序全局区</h2><img src="/hexoblog/20190706140100/20190725235750.png" class="" title="PGA组成">
+<p>程序全局区(Program Global Area)简称 PGA，主要用来缓存 oracle 服务器进程和后台进程的数<br>据和控制信息，提供排序、 hash 连接。 PGA 在进程创建时被分配，进程终止时被释放。<br>PGA 是私有的，每一个 server process 和 background process 有自己的 PGA。<br>分三部分：</p>
+<h3 id="SQL-工作区（SQL-Work-Area）"><a href="#SQL-工作区（SQL-Work-Area）" class="headerlink" title="SQL 工作区（SQL Work Area） :"></a>SQL 工作区（SQL Work Area） :</h3><p>有几个子区 Sort Area、 Hash Area、 Bitmap Merge Area，<br>作用： 排序操作(order by&#x2F;group by&#x2F;distinct&#x2F;union 等)，多表 hash 连接，位图连接，创建位图等</p>
+<h3 id="会话空间（Session-Memory）"><a href="#会话空间（Session-Memory）" class="headerlink" title="会话空间（Session Memory）"></a>会话空间（Session Memory）</h3><p>作用：存放 logon 信息等会话相关的控制信息</p>
+<h3 id="私有-SQL-区域（Private-SQL-Area）"><a href="#私有-SQL-区域（Private-SQL-Area）" class="headerlink" title="私有 SQL 区域（Private SQL Area）"></a>私有 SQL 区域（Private SQL Area）</h3><p>作用：存储 server process 执行 SQL 所需要的私有数据和控制结构，如绑定变量等。 它包括固<br>定区域和运行时区域</p>
+<h2 id="UGA用户全局区"><a href="#UGA用户全局区" class="headerlink" title="UGA用户全局区"></a>UGA用户全局区</h2><h1 id="进程结构"><a href="#进程结构" class="headerlink" title="进程结构"></a>进程结构</h1><h1 id="存储"><a href="#存储" class="headerlink" title="存储"></a>存储</h1><h1 id="综述"><a href="#综述" class="headerlink" title="综述"></a>综述</h1><img src="/hexoblog/20190706140100/20190706140830.jpg" class="" title="oracle 11g体系结构图">
       
     </div>
 
@@ -281,7 +599,7 @@
   
   
   <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190727143512.html">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/2019071292629.html">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/hexoblog/images/avatar.png">
@@ -295,7 +613,7 @@
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
           
-            <a href="/hexoblog/20190727143512.html" class="post-title-link" itemprop="url">SQL-DDL与DML语句</a>
+            <a href="/hexoblog/2019071292629.html" class="post-title-link" itemprop="url">oracle-maven中如何引用ojdbc.jar</a>
         </h2>
 
         <div class="post-meta">
@@ -305,7 +623,7 @@
               </span>
               <span class="post-meta-item-text">发表于</span>
 
-              <time title="创建时间：2019-07-27 14:35:18" itemprop="dateCreated datePublished" datetime="2019-07-27T14:35:18+08:00">2019-07-27</time>
+              <time title="创建时间：2019-07-12 09:26:40" itemprop="dateCreated datePublished" datetime="2019-07-12T09:26:40+08:00">2019-07-12</time>
             </span>
               <span class="post-meta-item">
                 <span class="post-meta-item-icon">
@@ -326,18 +644,13 @@
     <div class="post-body" itemprop="articleBody">
 
       
-          <h1 id="DML"><a href="#DML" class="headerlink" title="DML"></a>DML</h1><p>数据操纵语言 Data Manipulation Language</p>
-<h2 id="insert"><a href="#insert" class="headerlink" title="insert"></a>insert</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">insert into</span> dept (deptno,dname,loc) <span class="keyword">values</span> (<span class="number">50</span>,<span class="string">&#x27;DEVELOPMENT&#x27;</span>,<span class="string">&#x27;DETROIT&#x27;</span>);</span><br></pre></td></tr></table></figure>
+          <h1 id="ojdbc-jar位置"><a href="#ojdbc-jar位置" class="headerlink" title="ojdbc.jar位置"></a>ojdbc.jar位置</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ORACLE_HOME/jdbc/lib/</span><br></pre></td></tr></table></figure>
 
-<h2 id="update"><a href="#update" class="headerlink" title="update"></a>update</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">```</span><br><span class="line"></span><br><span class="line">## <span class="keyword">delete</span></span><br><span class="line">```<span class="keyword">sql</span></span><br></pre></td></tr></table></figure>
+<h1 id="安装到本地maven仓库"><a href="#安装到本地maven仓库" class="headerlink" title="安装到本地maven仓库"></a>安装到本地maven仓库</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">mvn install:install-file -Dfile=ojdbc5.jar </span><br><span class="line">-DgroupId=com.oracle.jdbc </span><br><span class="line">-DartifactId=ojdbc5 </span><br><span class="line">-Dversion=11.2.04 -Dpackaging=jar</span><br></pre></td></tr></table></figure>
 
-<h2 id="merge"><a href="#merge" class="headerlink" title="merge"></a>merge</h2><p>从test2合并数据到test1表</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">merge</span> <span class="keyword">into</span> test1 t1</span><br><span class="line"><span class="keyword">using</span> test2 t2</span><br><span class="line"><span class="keyword">on</span> (t1.deptno <span class="operator">=</span> t2.deptno)</span><br><span class="line"><span class="keyword">when</span> matched <span class="keyword">then</span></span><br><span class="line"><span class="keyword">update</span> <span class="keyword">set</span> t1.dname<span class="operator">=</span>t2.dname,t1.loc<span class="operator">=</span>t2.loc</span><br><span class="line"><span class="keyword">when</span> <span class="keyword">not</span> matched <span class="keyword">then</span></span><br><span class="line"><span class="keyword">insert</span> (deptno,dname,loc) <span class="keyword">values</span> (t2.deptno,t2.dname,t2.loc);</span><br></pre></td></tr></table></figure>
+<h1 id="上传到远程nexus仓库"><a href="#上传到远程nexus仓库" class="headerlink" title="上传到远程nexus仓库"></a>上传到远程nexus仓库</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">mvn deploy:deploy-file -Dmaven.test.skip=true </span><br><span class="line">-DgroupId=com.oracle.jdbc </span><br><span class="line">-DartifactId=ojdbc5 </span><br><span class="line">-Dversion=11.2.04 -Dpackaging=jar </span><br><span class="line">-Dfile=ojdbc5.jar </span><br><span class="line">-Durl=http://site/nexus/content/repositories/releases/ </span><br><span class="line">-DrepositoryId=releases</span><br></pre></td></tr></table></figure>
 
-<h2 id="oracle-锁"><a href="#oracle-锁" class="headerlink" title="oracle 锁"></a>oracle 锁</h2><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> empno<span class="operator">=</span><span class="number">7890</span> <span class="keyword">for</span> <span class="keyword">update</span>;</span><br></pre></td></tr></table></figure>
-
-<h1 id="DDL"><a href="#DDL" class="headerlink" title="DDL"></a>DDL</h1><p>drop&#x2F;alter&#x2F;</p>
-
+<h1 id="项目pom-xml依赖"><a href="#项目pom-xml依赖" class="headerlink" title="项目pom.xml依赖"></a>项目pom.xml依赖</h1><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">   <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">	<span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.oracle.jdbc<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">	<span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>ojdbc5<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">	<span class="tag">&lt;<span class="name">version</span>&gt;</span>11.2.04<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">   <span class="comment">&lt;!-- project中指定远程nexus库 --&gt;</span></span><br><span class="line">   <span class="tag">&lt;<span class="name">repositories</span>&gt;</span></span><br><span class="line">	<span class="tag">&lt;<span class="name">repository</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;<span class="name">id</span>&gt;</span>remoteRepository<span class="tag">&lt;/<span class="name">id</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;<span class="name">name</span>&gt;</span>remoteRepository<span class="tag">&lt;/<span class="name">name</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;<span class="name">url</span>&gt;</span>http://site/repository/maven-public/<span class="tag">&lt;/<span class="name">url</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;<span class="name">layout</span>&gt;</span>default<span class="tag">&lt;/<span class="name">layout</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;<span class="name">releases</span>&gt;</span></span><br><span class="line">			<span class="tag">&lt;<span class="name">enabled</span>&gt;</span>true<span class="tag">&lt;/<span class="name">enabled</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;/<span class="name">releases</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;<span class="name">snapshots</span>&gt;</span></span><br><span class="line">			<span class="tag">&lt;<span class="name">enabled</span>&gt;</span>true<span class="tag">&lt;/<span class="name">enabled</span>&gt;</span></span><br><span class="line">		<span class="tag">&lt;/<span class="name">snapshots</span>&gt;</span></span><br><span class="line">	<span class="tag">&lt;/<span class="name">repository</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">repositories</span>&gt;</span></span><br></pre></td></tr></table></figure>
       
     </div>
 
@@ -356,7 +669,7 @@
   
   
   <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190707153044.html">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/2019082201531.html">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/hexoblog/images/avatar.png">
@@ -370,7 +683,7 @@
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
           
-            <a href="/hexoblog/20190707153044.html" class="post-title-link" itemprop="url">SQL-oracle内置函数</a>
+            <a href="/hexoblog/2019082201531.html" class="post-title-link" itemprop="url">oracle-java连接的问题</a>
         </h2>
 
         <div class="post-meta">
@@ -380,7 +693,7 @@
               </span>
               <span class="post-meta-item-text">发表于</span>
 
-              <time title="创建时间：2019-07-07 15:30:50" itemprop="dateCreated datePublished" datetime="2019-07-07T15:30:50+08:00">2019-07-07</time>
+              <time title="创建时间：2019-08-22 00:15:37" itemprop="dateCreated datePublished" datetime="2019-08-22T00:15:37+08:00">2019-08-22</time>
             </span>
               <span class="post-meta-item">
                 <span class="post-meta-item-icon">
@@ -401,20 +714,407 @@
     <div class="post-body" itemprop="articleBody">
 
       
-          <h1 id="表达式"><a href="#表达式" class="headerlink" title="表达式"></a>表达式</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 替换符  </span></span><br><span class="line"><span class="keyword">SELECT</span> q<span class="string">&#x27;=I&#x27;</span>m fine.<span class="operator">=</span><span class="string">&#x27; FROM dual;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">-- 连接符</span></span><br><span class="line"><span class="string">SELECT &#x27;</span>Im <span class="string">&#x27;||&#x27;</span>fine.<span class="string">&#x27; FROM dual;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">-- 空值处理</span></span><br><span class="line"><span class="string">select empno, sal, nvl(sal, 0), ename, nvl(ename, &#x27;</span>无<span class="string">&#x27;) from emp;</span></span><br></pre></td></tr></table></figure>
+          <h1 id="URL格式"><a href="#URL格式" class="headerlink" title="URL格式"></a>URL格式</h1><p>JDBC连接ORACLE的方法由三种：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">格式一：jdbc:oracle:thin:@//&lt;host&gt;:&lt;port&gt;/&lt;service_name&gt;</span><br><span class="line">格式二：jdbc:oracle:thin:@&lt;host&gt;:&lt;port&gt;:&lt;SID&gt; </span><br><span class="line">格式三：jdbc:oracle:thin:@&lt;TNSName&gt; </span><br></pre></td></tr></table></figure>
 
-<h1 id="多行函数"><a href="#多行函数" class="headerlink" title="多行函数"></a>多行函数</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 求和</span></span><br><span class="line"><span class="keyword">select</span> <span class="built_in">sum</span>(sal) <span class="keyword">from</span> emp;</span><br><span class="line"><span class="comment">-- 求平均值</span></span><br><span class="line"><span class="keyword">select</span> <span class="built_in">avg</span>(sal) <span class="keyword">from</span> emp;</span><br><span class="line"><span class="comment">-- 最大值</span></span><br><span class="line"><span class="keyword">select</span> <span class="built_in">max</span>(sal) <span class="keyword">from</span> emp;</span><br><span class="line"><span class="comment">-- 最小值</span></span><br><span class="line"><span class="keyword">select</span> <span class="built_in">min</span>(sal) <span class="keyword">from</span> emp;</span><br><span class="line"><span class="comment">-- 计数</span></span><br><span class="line"><span class="keyword">select</span> <span class="built_in">count</span>(empno) <span class="keyword">from</span> emp;</span><br></pre></td></tr></table></figure>
+<h1 id="service-name与sid"><a href="#service-name与sid" class="headerlink" title="service_name与sid"></a>service_name与sid</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查看实例名称 sid值</span></span><br><span class="line"><span class="keyword">select</span> instance_name <span class="keyword">from</span>  V$instance;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查看服务名 service_name</span></span><br><span class="line"><span class="keyword">show</span> PARAMETERS service_name;</span><br></pre></td></tr></table></figure>
 
-<h1 id="字符处理"><a href="#字符处理" class="headerlink" title="字符处理"></a>字符处理</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- lower 转小写</span></span><br><span class="line"><span class="keyword">select</span> ename, <span class="built_in">lower</span>(ename) <span class="keyword">from</span> emp;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- upper 转大写</span></span><br><span class="line"><span class="keyword">select</span> ename, <span class="built_in">upper</span>(ename) <span class="keyword">from</span> emp;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- initcap 单词首字母大写</span></span><br><span class="line"><span class="keyword">select</span> ename, initcap(ename) <span class="keyword">from</span> emp;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- concat 字符连接</span></span><br><span class="line"><span class="keyword">select</span> ename, concat(ename, <span class="string">&#x27;12&#x27;</span>) <span class="keyword">from</span> emp; <span class="comment">-- 最多两个参数</span></span><br><span class="line"><span class="comment">-- substr 截取</span></span><br><span class="line"><span class="keyword">select</span> ename, substr(ename, <span class="number">0</span>, <span class="number">1</span>) <span class="keyword">from</span> emp; <span class="comment">-- 取名称的第一个字符</span></span><br><span class="line"><span class="comment">-- length 字符串长度</span></span><br><span class="line"><span class="keyword">select</span> ename, length(ename) <span class="keyword">from</span> emp;</span><br><span class="line"><span class="comment">--  replace 替换</span></span><br><span class="line"><span class="comment">-- trim 去除首尾空格</span></span><br><span class="line"><span class="comment">-- instr 字符搜索</span></span><br><span class="line"><span class="comment">-- rpad 从右边填充字符</span></span><br><span class="line"><span class="comment">-- lpad 从左边填充字符</span></span><br></pre></td></tr></table></figure>
+<p>通常情况下service_name与sid相同(安装的时候可配置为不同名称)，即表示一个服务一个实例；<br>RAC环境下，一个服务会对应多个实例 </p>
 
-<h1 id="日期"><a href="#日期" class="headerlink" title="日期"></a>日期</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 格式化</span></span><br><span class="line"><span class="keyword">select</span> sysdate, to_char(sysdate, <span class="string">&#x27;yyyy-MM-dd hh24:mi:ss&#x27;</span>) <span class="keyword">from</span> dual;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- moths_between两个日期间隔的月数</span></span><br><span class="line"><span class="keyword">select</span> empno, ename,</span><br><span class="line">       hiredate, <span class="comment">-- 入职时间</span></span><br><span class="line">       months_between(sysdate, hiredate), <span class="comment">-- 入职多少个月</span></span><br><span class="line">       (sysdate <span class="operator">-</span> hiredate) months <span class="comment">-- 入职所少天了</span></span><br><span class="line"><span class="keyword">from</span> emp;</span><br><span class="line"><span class="comment">-- next_day 返回下一个星期一的日期</span></span><br><span class="line"><span class="keyword">select</span> next_day(sysdate, <span class="number">1</span>) <span class="keyword">from</span> dual;</span><br><span class="line"><span class="keyword">select</span> next_day(sysdate, <span class="string">&#x27;Mon&#x27;</span>) <span class="keyword">from</span> dual;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- last_day 返回该月的最后一天的日期</span></span><br><span class="line"><span class="keyword">select</span> last_day(sysdate) <span class="keyword">from</span> dual;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- add_months 返回几个月以后的日期</span></span><br><span class="line"><span class="keyword">select</span> add_months(sysdate, <span class="number">3</span>) <span class="keyword">from</span> dual;</span><br></pre></td></tr></table></figure>
+      
+    </div>
 
-<h1 id="数值"><a href="#数值" class="headerlink" title="数值"></a>数值</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- round 四舍五入</span></span><br><span class="line"><span class="keyword">select</span> round(<span class="number">17.561</span>, <span class="number">-1</span>) <span class="keyword">from</span> dual; <span class="comment">-- 20</span></span><br><span class="line"><span class="keyword">select</span> round(<span class="number">17.561</span>,<span class="number">2</span>) <span class="keyword">from</span> dual; <span class="comment">-- 17.56</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- trunc 截断</span></span><br><span class="line"><span class="keyword">select</span> trunc(<span class="number">17.561</span>, <span class="number">-1</span>) <span class="keyword">from</span> dual; <span class="comment">-- 10</span></span><br><span class="line"><span class="keyword">select</span> trunc(<span class="number">17.561</span>,<span class="number">2</span>) <span class="keyword">from</span> dual; <span class="comment">-- 17.56</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- mod 取余</span></span><br><span class="line"><span class="keyword">select</span> <span class="built_in">mod</span>(<span class="number">10</span>,<span class="number">3</span>) <span class="keyword">from</span> dual; <span class="comment">-- 1</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- 加减乘除运算</span></span><br><span class="line"><span class="operator">+</span> <span class="operator">-</span> <span class="operator">*</span> <span class="operator">/</span> ( )</span><br></pre></td></tr></table></figure>
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
 
-<h1 id="数值、字符、日期之间的类型转换"><a href="#数值、字符、日期之间的类型转换" class="headerlink" title="数值、字符、日期之间的类型转换"></a>数值、字符、日期之间的类型转换</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">## 日期转字符</span><br><span class="line"><span class="keyword">select</span> sysdate, to_char(sysdate, <span class="string">&#x27;yyyy-MM-dd hh24:mi:ss&#x27;</span>) <span class="keyword">from</span> dual;</span><br><span class="line"></span><br><span class="line">## 字符转日期类型 (都是日期类型才能做计算)</span><br><span class="line"><span class="keyword">select</span> to_date(<span class="string">&#x27;2018-06-07&#x27;</span>,<span class="string">&#x27;yyyy-MM-dd&#x27;</span>) <span class="keyword">from</span> dual;</span><br><span class="line"></span><br><span class="line"><span class="keyword">select</span> EMPNO,</span><br><span class="line">       EMPNO<span class="operator">+</span><span class="string">&#x27;213&#x27;</span>, <span class="comment">-- 隐式转换(有索引时不会执行，一般不能用)</span></span><br><span class="line">       EMPNO<span class="operator">+</span> to_number(<span class="string">&#x27;213&#x27;</span>) , <span class="comment">-- 字符转数值</span></span><br><span class="line">       EMPNO <span class="operator">||</span> <span class="string">&#x27;123&#x27;</span> <span class="comment">-- 字符串拼接</span></span><br><span class="line"><span class="keyword">from</span> EMP;</span><br></pre></td></tr></table></figure>
-<h1 id="where后的条件"><a href="#where后的条件" class="headerlink" title="where后的条件"></a>where后的条件</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="operator">=</span> <span class="operator">&gt;=</span> <span class="operator">&lt;=</span> <span class="operator">&gt;</span> <span class="operator">&lt;</span> <span class="operator">&lt;&gt;</span> <span class="operator">!=</span> </span><br><span class="line">不能用于<span class="keyword">null</span>值比较;</span><br><span class="line">使用<span class="keyword">is</span> (<span class="keyword">not</span>) <span class="keyword">null</span> 比较空值</span><br><span class="line"></span><br><span class="line"><span class="comment">-- between .. and</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal  <span class="keyword">between</span> <span class="number">500</span> <span class="keyword">and</span> <span class="number">1000</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- and</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> deptno<span class="operator">=</span><span class="number">20</span> <span class="keyword">and</span> sal<span class="operator">=</span><span class="number">800</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- or</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> deptno<span class="operator">=</span><span class="number">20</span> <span class="keyword">or</span> sal<span class="operator">=</span><span class="number">800</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- in (null值自动忽略)</span></span><br><span class="line"><span class="keyword">select</span> ename,job,sal <span class="keyword">from</span> emp <span class="keyword">where</span> job <span class="keyword">in</span> (<span class="string">&#x27;CLERK&#x27;</span>,<span class="string">&#x27;ANALYST&#x27;</span>);</span><br><span class="line"><span class="comment">-- not in (不能有null值)</span></span><br><span class="line"><span class="keyword">select</span> ename,job,sal <span class="keyword">from</span> emp <span class="keyword">where</span> job <span class="keyword">in</span> (<span class="string">&#x27;CLERK&#x27;</span>,<span class="string">&#x27;ANALYST&#x27;</span>) <span class="keyword">and</span> sal <span class="keyword">not</span> <span class="keyword">in</span> (<span class="number">1000</span>,<span class="number">3000</span>,<span class="number">5000</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">-- like</span></span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> empname <span class="keyword">like</span> <span class="string">&#x27;%sc%&#x27;</span>; <span class="comment">-- &#x27;xx%&#x27;走索引;&#x27;%xx%&#x27;不走索引</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- all</span></span><br><span class="line"><span class="keyword">all</span>的含义是将一个值与<span class="keyword">all</span>后的每一个值去比较，满足全部比较条件才为<span class="literal">true</span></span><br><span class="line"><span class="keyword">SELECT</span> promo_id <span class="keyword">FROM</span> promotions <span class="keyword">WHERE</span> promo_cost <span class="operator">&lt;</span> <span class="keyword">ALL</span> (<span class="keyword">SELECT</span> <span class="built_in">MAX</span>(promo_cost) <span class="keyword">FROM</span> promotions <span class="keyword">GROUP</span> <span class="keyword">BY</span> (promo_end_date <span class="operator">-</span> promo_begin_date) );</span><br><span class="line"></span><br><span class="line"><span class="comment">-- any(some)</span></span><br><span class="line"><span class="keyword">any</span>的含义是将一个值与<span class="keyword">any</span>后的每一个值去比较，满足任何一个比较条件即为<span class="literal">true</span></span><br></pre></td></tr></table></figure>
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190716213654.html">
 
-<h1 id="集合"><a href="#集合" class="headerlink" title="集合"></a>集合</h1><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- union求并集，公共部分只有包含一次 </span></span><br><span class="line">例：求emp表ename中含’A‘或含有‘M’ </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> ename <span class="keyword">like</span> <span class="string">&#x27;%A%&#x27;</span> </span><br><span class="line">    <span class="keyword">union</span> </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> ename <span class="keyword">like</span> <span class="string">&#x27;%M%&#x27;</span>; </span><br><span class="line"> </span><br><span class="line"><span class="comment">-- union all求集并，公共部分只有包含二次 </span></span><br><span class="line">例：求emp表ename中含’A‘或含有‘M’ </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> ename <span class="keyword">like</span> <span class="string">&#x27;%A%&#x27;</span> </span><br><span class="line">    <span class="keyword">union</span> <span class="keyword">all</span> </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> ename <span class="keyword">like</span> <span class="string">&#x27;%M%&#x27;</span>; </span><br><span class="line"> </span><br><span class="line"><span class="comment">-- intersect求交集，只有包含公共部分 </span></span><br><span class="line">例：求emp表ename中即含’A‘又含有‘M’ </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> ename <span class="keyword">like</span> <span class="string">&#x27;%A%&#x27;</span> </span><br><span class="line">    <span class="keyword">intersect</span> </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> ename <span class="keyword">like</span> <span class="string">&#x27;%M%&#x27;</span>; </span><br><span class="line"> </span><br><span class="line"><span class="comment">-- minus求差集，求集合A去除集合A和集合B的交集 </span></span><br><span class="line">例：求emp表sal从<span class="number">700</span>到<span class="number">1200</span> </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal <span class="keyword">between</span> <span class="number">700</span> <span class="keyword">and</span> <span class="number">1300</span> </span><br><span class="line">    minus </span><br><span class="line"><span class="keyword">select</span> <span class="operator">*</span> <span class="keyword">from</span> emp <span class="keyword">where</span> sal <span class="keyword">between</span> <span class="number">1200</span> <span class="keyword">and</span> <span class="number">1400</span>;</span><br></pre></td></tr></table></figure>
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190716213654.html" class="post-title-link" itemprop="url">oracle-SQL生命周期与体系结构</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-16 21:36:57" itemprop="dateCreated datePublished" datetime="2019-07-16T21:36:57+08:00">2019-07-16</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="oracle内存结构与SQL处理流程"><a href="#oracle内存结构与SQL处理流程" class="headerlink" title="oracle内存结构与SQL处理流程"></a>oracle内存结构与SQL处理流程</h1><img src="/hexoblog/20190716213654/20190716214121.png" class="" title="oracle数据库的内存结构">
+<img src="/hexoblog/20190716213654/20190716213755.png" class="" title="oracle的SQL处理流程">
+<h1 id="SQL执行过程"><a href="#SQL执行过程" class="headerlink" title="SQL执行过程"></a>SQL执行过程</h1><h2 id="第1阶段：client发起SQL"><a href="#第1阶段：client发起SQL" class="headerlink" title="第1阶段：client发起SQL"></a>第1阶段：client发起SQL</h2><ol>
+<li><p>客户端进程(jdbc&#x2F;sqlplus)发送SQL查询需求，监听器接收到需求信息发送给服务器进程。服务器进程接收信号，在内存中开辟一块内存区给本次会话（PGA）</p>
+</li>
+<li><p>将客户端信息存储在本次会话的PGA中</p>
+<img src="/hexoblog/20190716213654/20190716215021.png" class="" title="PGA实例模型"></li>
+</ol>
+<h2 id="第2阶段：PARSE解析阶段"><a href="#第2阶段：PARSE解析阶段" class="headerlink" title="第2阶段：PARSE解析阶段"></a>第2阶段：PARSE解析阶段</h2><ol>
+<li>服务器进程将PGA存储的信息调入SGA中的shared pool中进行解析</li>
+</ol>
+<ul>
+<li>语法解析：检查SQL语句是否符合语法规范(检查机制官方文档没有说明)</li>
+<li>语义解析：通过shared pool的dictionary cache检查SQL语句的对象是否存在、字段是否存在、是否有权限等.（dictionary cache找不到相关字典信息就去磁盘数据文件读取）</li>
+</ul>
+<ol start="2">
+<li>生成执行计划</li>
+</ol>
+<ul>
+<li>查询library cache的SHARE SQL AREA（共享SQL区域）是否存在已解析的相同SQL。如果存在，服务器进程直接调用解析树和执行计划到DB BUFFER CACHE执行（软解析）</li>
+<li>如果在library cache中的SHARE SQL AREA中不存在已解析的相同SQL,则进行执行计划的生成，并在library cache中分配新的内存区域存储此信息（硬解析）</li>
+</ul>
+<h2 id="第3阶段：EXEC执行阶段"><a href="#第3阶段：EXEC执行阶段" class="headerlink" title="第3阶段：EXEC执行阶段"></a>第3阶段：EXEC执行阶段</h2><ol>
+<li>不管是硬解析还是软解析，服务器进程最终会得到执行计划。并将其调入DATABASE BUFFER CACHE(数据库高速缓冲区缓存，也叫块缓冲区缓存)</li>
+<li>按照执行计划，在database buffer cache里面读取相关数据块信息</li>
+</ol>
+<ul>
+<li>如果读取了相关块数据，暂时将数据集合存储database buffer cache。 （result cache是存储复杂的数据、不经常改变的数据,默认是关闭的）  （这一步简称逻辑读）</li>
+<li>如果没有读取到，服务器进程去磁盘数据文件读取相关数据块房在database buffer cache中暂时存储下来（这一步简称物理读）</li>
+</ul>
+<h2 id="第4阶段：FETCH读取-x2F-返回数据"><a href="#第4阶段：FETCH读取-x2F-返回数据" class="headerlink" title="第4阶段：FETCH读取&#x2F;返回数据"></a>第4阶段：FETCH读取&#x2F;返回数据</h2><p>服务器进程将结果集通过监听器返回给客户端进程</p>
+<ul>
+<li>数据的返回有2个路径，1个通过SDU(SESSION DATA UNIT)返回，第二个路径是如果采用JDBC方式这则直接通过网络传输数据。(资料来源Oracle内核技术揭秘第4.2章节)</li>
+</ul>
+<h1 id="DML语句执行过程"><a href="#DML语句执行过程" class="headerlink" title="DML语句执行过程"></a>DML语句执行过程</h1><h2 id="第1阶段：client发起SQL-1"><a href="#第1阶段：client发起SQL-1" class="headerlink" title="第1阶段：client发起SQL"></a>第1阶段：client发起SQL</h2><ol>
+<li>oracle监听器接收到SQL请求,发送给服务器进程</li>
+<li>服务端进程分配PGA，存储本次会话信息</li>
+</ol>
+<h2 id="第2阶段：PARSE解析阶段-1"><a href="#第2阶段：PARSE解析阶段-1" class="headerlink" title="第2阶段：PARSE解析阶段"></a>第2阶段：PARSE解析阶段</h2><ol>
+<li>SGA中的shared pool中进行解析(解析SQL语句的语法、语义)</li>
+<li>生成SQL执行计划并存入library cache(已经存在的下次就不再进行解析)</li>
+</ol>
+<h2 id="第3阶段：EXEC执行阶段-1"><a href="#第3阶段：EXEC执行阶段-1" class="headerlink" title="第3阶段：EXEC执行阶段"></a>第3阶段：EXEC执行阶段</h2><ol>
+<li>解析SQL语句得到执行计划,并将被操作数据从磁盘调入database buffer cache</li>
+</ol>
+<ul>
+<li>database buffer cache(数据库高速缓冲区缓存，也叫块缓冲区缓存) 作用：用来缓存从数据文件中读取的数据;延迟写数据文件，减少与磁盘的交互次数</li>
+<li>相关数据块信息已经存在，则把数据集合存储在SHARE POOL中的result cache(逻辑读)</li>
+<li>相关数据块信息不存在，服务器进程(PGA)去磁盘读取相关数据块并在database buffer cache中暂时存储下来，并将缓存中的结果集存储到result cache(物理读)</li>
+</ul>
+<ol start="2">
+<li>修改database buffer cache数据后，会产生UNDO数据和REDO数据</li>
+</ol>
+<ul>
+<li>DML直接修改的是db buffer cache中的数据块</li>
+<li>UNDO是修改前数据，RODO是修改后的数据</li>
+</ul>
+<ol start="3">
+<li>客户端提交(COMMIT)以后，触发LGWR进程将redo log buffer的数据刷入磁盘的物理文件REDO LOG FILE，然后直接给客户端响应DML操作结果</li>
+</ol>
+<ul>
+<li>redo log写入磁盘的同时，将DML修改的数据存入REDO LOG BUFFER和UNDO</li>
+<li>LGWR进程将database buffer cache中的脏块(有变更与dbf文件中不一致)写入磁盘</li>
+<li>LGWR进程 触发时机:脏块过多或空间不足够写入新数据块; 淘汰策略：LRU</li>
+</ul>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190723235341.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190723235341.html" class="post-title-link" itemprop="url">oracle-RMAN备份与恢复</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-07-23 23:53:52" itemprop="dateCreated datePublished" datetime="2019-07-23T23:53:52+08:00">2019-07-23</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="使用RMAN做整库迁移"><a href="#使用RMAN做整库迁移" class="headerlink" title="使用RMAN做整库迁移"></a>使用RMAN做整库迁移</h1><h2 id="目标"><a href="#目标" class="headerlink" title="目标"></a>目标</h2><p>将生产环境产生的数据导给测试环境使用(或者在生产库挂掉时使用测试库暂时替代)        </p>
+<ul>
+<li>生产环境(192.168.18.129)</li>
+<li>测试环境(192.168.18.133)</li>
+<li>软件环境 Oracle Linux Server release 6.9&#x2F;oracle11g<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">#查看操作系统类型</span><br><span class="line">$lsb_release -a</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h2 id="操作"><a href="#操作" class="headerlink" title="操作"></a>操作</h2><h3 id="打开生产库的归档模式"><a href="#打开生产库的归档模式" class="headerlink" title="打开生产库的归档模式"></a>打开生产库的归档模式</h3><pre><code>- 此处使用热备生产库，必须要处于归档模式才行
+- 查看是否处于归档模式(已经是归档模式的话跳过此步骤)
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$sqlplus /nolog</span><br><span class="line">$conn /as sysdba</span><br><span class="line">SQL&gt;archive log list</span><br></pre></td></tr></table></figure>
+- 打开归档模式
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">SQL&gt;alter system set log_archive_dest_1=&#x27;location=/home/oracle/arch&#x27;; # 配置归档文件路径</span><br><span class="line">SQL&gt;alter system set log_archive_format=&#x27;arch_sysware_%t_%s_%r.dbf&#x27; scope=spfile; #配置归档文件名称格式</span><br><span class="line">SQL&gt;shutdown immediate #一致性关闭数据库</span><br><span class="line">SQL&gt;startup mount #重启到mount</span><br><span class="line">SQL&gt;alter database archivelog; #打开归档模式</span><br><span class="line">SQL&gt;alter database open; #打开数据库</span><br></pre></td></tr></table></figure>
+</code></pre>
+<h3 id="使用RMAN备份生产库"><a href="#使用RMAN备份生产库" class="headerlink" title="使用RMAN备份生产库"></a>使用RMAN备份生产库</h3><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">$rman target <span class="operator">/</span></span><br><span class="line">RMAN<span class="operator">&gt;</span>configure controlfile autobackup <span class="keyword">on</span>; #备份时会自动controlfile和spfile</span><br><span class="line">RMAN<span class="operator">&gt;</span> backup database;</span><br><span class="line"></span><br><span class="line">Starting backup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line"><span class="keyword">using</span> channel ORA_DISK_1</span><br><span class="line">channel ORA_DISK_1: starting <span class="keyword">full</span> datafile backup <span class="keyword">set</span></span><br><span class="line">channel ORA_DISK_1: specifying datafile(s) <span class="keyword">in</span> backup <span class="keyword">set</span></span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00004</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>users01.dbf</span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00001</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>system01.dbf</span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00002</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>sysaux01.dbf</span><br><span class="line">input datafile file number<span class="operator">=</span><span class="number">00003</span> name<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>oradata<span class="operator">/</span>sysware<span class="operator">/</span>undotbs01.dbf</span><br><span class="line">channel ORA_DISK_1: starting piece <span class="number">1</span> <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line">channel ORA_DISK_1: finished piece <span class="number">1</span> <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line">piece handle<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>fast_recovery_area<span class="operator">/</span>SYSWARE<span class="operator">/</span>backupset<span class="operator">/</span><span class="number">2019</span>_07_24<span class="operator">/</span>o1_mf_nnndf_TAG20190724T012348_gmgjo4ls_.bkp tag<span class="operator">=</span>TAG20190724T012348 comment<span class="operator">=</span><span class="keyword">NONE</span></span><br><span class="line">channel ORA_DISK_1: backup <span class="keyword">set</span> complete, elapsed <span class="type">time</span>: <span class="number">00</span>:<span class="number">00</span>:<span class="number">45</span></span><br><span class="line">Finished backup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line"></span><br><span class="line">Starting Control File <span class="keyword">and</span> SPFILE Autobackup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line">piece handle<span class="operator">=</span><span class="operator">/</span>u01<span class="operator">/</span>app<span class="operator">/</span>oracle<span class="operator">/</span>fast_recovery_area<span class="operator">/</span>SYSWARE<span class="operator">/</span>autobackup<span class="operator">/</span><span class="number">2019</span>_07_24<span class="operator">/</span>o1_mf_s_1014426897_gmgjpkto_.bkp comment<span class="operator">=</span><span class="keyword">NONE</span></span><br><span class="line">Finished Control File <span class="keyword">and</span> SPFILE Autobackup <span class="keyword">at</span> <span class="number">24</span><span class="operator">-</span>JUL<span class="number">-19</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="将备份文件发送到测试机"><a href="#将备份文件发送到测试机" class="headerlink" title="将备份文件发送到测试机"></a>将备份文件发送到测试机</h3><ul>
+<li><p>只备份controlfile和dbf文件</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$scp /u01/app/oracle/fast_recovery_area/SYSWARE/backupset/2019_07_24/o1_mf_nnndf_TAG20190724T012348_gmgjo4ls_.bkp oracle@192.168.18.133:/u01/app/oracle/fast_recovery_area/SYSWARE/backupset/2019_07_24/o1_mf_nnndf_TAG20190724T012348_gmgjo4ls_.bkp</span><br><span class="line"></span><br><span class="line">$scp /u01/app/oracle/fast_recovery_area/SYSWARE/autobackup/2019_07_24/o1_mf_s_1014426897_gmgjpkto_.bkp oracle@192.168.18.133:/u01/app/oracle/fast_recovery_area/SYSWARE/autobackup/2019_07_24/o1_mf_s_1014426897_gmgjpkto_.bkp</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>使用生产库pfile参数文件启动测试库</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">1.从生产库生成pfile文件</span><br><span class="line">SQL&gt;create pfile=&#x27;/u01/backup/pfile20190724.ora&#x27; from spfile;</span><br><span class="line">2.发送到测试机</span><br><span class="line">$ scp /u01/backup/pfile20190724.ora oracle@192.168.18.133:/u01/backup/pfile20190724.ora</span><br><span class="line">3.测试库启动</span><br><span class="line">SQL&gt;startup pfile=&#x27;/u01/backup/pfile20190724.ora&#x27; #从pfile启动 </span><br><span class="line">SQL&gt;create pfile from spfile; # 恢复从pfile启动</span><br><span class="line">SQL&gt;shutdown immediate</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="将数据恢复测试库并启动"><a href="#将数据恢复测试库并启动" class="headerlink" title="将数据恢复测试库并启动"></a>将数据恢复测试库并启动</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">RMAN&gt;startup nomount #启动到nomount阶段(便于恢复备份的控制文件)</span><br><span class="line">RMAN&gt;restore controlfile from &#x27;/u01/app/oracle/fast_recovery_area/SYSWARE/autobackup/2019_07_24/o1_mf_s_1014426897_gmgjpkto_.bkp&#x27;;</span><br><span class="line">RMAN&gt;alter database mount; </span><br><span class="line">RMAN&gt;restore database; #接着加载备份的dbf文件</span><br><span class="line">RMAN&gt;alter database open resetlogs; #打开数据库即可</span><br></pre></td></tr></table></figure>
+<p>正常启动就可以验证数据与生产库是否一致了</p>
+
+      
+    </div>
+
+    
+    
+    
+      <footer class="post-footer">
+        <div class="post-eof"></div>
+      </footer>
+  </article>
+  
+  
+  
+
+      
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20190801124210.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          
+            <a href="/hexoblog/20190801124210.html" class="post-title-link" itemprop="url">ocp-052知识点</a>
+        </h2>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2019-08-01 12:42:20" itemprop="dateCreated datePublished" datetime="2019-08-01T12:42:20+08:00">2019-08-01</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2020-02-19 17:15:20" itemprop="dateModified" datetime="2020-02-19T17:15:20+08:00">2020-02-19</time>
+              </span>
+
+          
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+          <h1 id="用户权限"><a href="#用户权限" class="headerlink" title="用户权限"></a>用户权限</h1><ul>
+<li><p>实验</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">system</span>用户</span><br><span class="line"></span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">USER</span> LIXL_TEST1 IDENTIFIED <span class="keyword">BY</span> LIXL_TEST1 PASSWORD EXPIRE;</span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">CREATE</span> SESSION <span class="keyword">TO</span> LIXL_TEST1;</span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">CREATE TABLE</span> <span class="keyword">TO</span> LIXL_TEST1 <span class="keyword">WITH</span> ADMIN OPTION;</span><br><span class="line"></span><br><span class="line">LIXL_TEST1用户</span><br><span class="line"><span class="keyword">SQL</span><span class="operator">&gt;</span> <span class="keyword">create table</span> lixl_table1(id number);</span><br><span class="line"></span><br><span class="line"><span class="keyword">Table</span> created.</span><br><span class="line"></span><br><span class="line"><span class="keyword">SQL</span><span class="operator">&gt;</span> <span class="keyword">insert into</span> lixl_table1 <span class="keyword">values</span>(<span class="number">1</span>);</span><br><span class="line"><span class="keyword">insert into</span> lixl_table1 <span class="keyword">values</span>(<span class="number">1</span>)</span><br><span class="line">            <span class="operator">*</span></span><br><span class="line">ERROR <span class="keyword">at</span> line <span class="number">1</span>:</span><br><span class="line">ORA<span class="number">-01950</span>: <span class="keyword">no</span> privileges <span class="keyword">on</span> tablespace <span class="string">&#x27;USERS&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">CREATE</span> INDEX tab1_index_id <span class="keyword">ON</span> lixl_table1(id);</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>给用户赋予表空间操作的权限</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 想要insert成功，需要这个权限</span></span><br><span class="line"><span class="keyword">grant</span> unlimited tablespace <span class="keyword">to</span>  LIXL_TEST;</span><br><span class="line">```     </span><br><span class="line"></span><br><span class="line"><span class="operator">-</span> 查看系统默认的用户表空间</span><br><span class="line">```<span class="keyword">sql</span></span><br><span class="line"><span class="keyword">SELECT</span> DEFAULT_TABLESPACE <span class="keyword">FROM</span> dba_users <span class="keyword">WHERE</span> USERNAME<span class="operator">=</span><span class="string">&#x27;LIXL_TEST&#x27;</span>;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>查看表所属表空间</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> TABLE_NAME,TABLESPACE_NAME <span class="keyword">FROM</span> DBA_TABLES <span class="keyword">WHERE</span> TABLE_NAME<span class="operator">=</span><span class="built_in">upper</span>(<span class="string">&#x27;lixl_table1&#x27;</span>);</span><br></pre></td></tr></table></figure>
+
+</li>
+<li><p>REVOKE ROLE 撤销权限</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">sqlplus <span class="operator">/</span> <span class="keyword">as</span> sysdba</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 创建用户</span></span><br><span class="line"><span class="keyword">create</span> <span class="keyword">user</span> USER_01 IDENTIFIED <span class="keyword">BY</span> USER_01;</span><br><span class="line"><span class="keyword">create</span> <span class="keyword">user</span> USER_02 IDENTIFIED <span class="keyword">BY</span> USER_02;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 创建角色</span></span><br><span class="line"><span class="keyword">create</span> role ROLE_01;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给角色授权</span></span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">CREATE</span> SESSION, <span class="keyword">CREATE TABLE</span>, <span class="keyword">CREATE</span> <span class="keyword">VIEW</span> <span class="keyword">TO</span> ROLE_01;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给用户赋角色</span></span><br><span class="line"><span class="keyword">GRANT</span> ROLE_01 <span class="keyword">TO</span> USER_01;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 删除角色</span></span><br><span class="line"><span class="keyword">DROP</span> ROLE ROLE_01;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>通过role授权(如crate table)，不能直接revoke用户的create table权限</li>
+</ul>
+</li>
+</ul>
+<h1 id="RMAN"><a href="#RMAN" class="headerlink" title="RMAN"></a>RMAN</h1><p>Recovery Manager是用于备份(backup)、还原(restore)和恢复(recover)Oracle数据库的工具。</p>
+<ul>
+<li><p>Ora-19804<br>Ora-19804: Cannot reclaim 45561856 bytes disk space from 8589934592 limit<br>启动数据库到Nomount: startup nomount<br>扩大闪回恢复区的大小:show parameter db_recovery<br>执行SQL语句:alter system set db_recovery_file_dest_size&#x3D;5g scope&#x3D;both;<br>打开数据库:alter database mount;<br>打开数据库:alter database open;<br>进入RMAN模式:rman target sys&#x2F;admin nocatalog<br>RMAN删除过期的备份文件与归档文件:delete backupset;<br>RMAN删除过期的备份文件与归档文件:delete archivelog all;<br>检查一下Flashrecovery Area的使用情况:select * from v$flash_recovery_area_usage;</p>
+</li>
+<li><p>增量备份</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">打开控制文件自动备份</span><br><span class="line">RMAN&gt; CONFIGURE CONTROLFILE AUTOBACKUP ON;</span><br><span class="line">打开备份优化</span><br><span class="line">RMAN&gt; CONFIGURE BACKUP OPTIMIZATION ON;</span><br><span class="line"></span><br><span class="line">执行0级差异增量备份操作</span><br><span class="line">RMAN&gt; BACKUP INCREMENTAL LEVEL 0 DATABASE;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>rman恢复数据库</p>
+<ul>
+<li><p>归档模式</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">startup force mount;</span><br><span class="line">restore database;</span><br><span class="line">alter database open resetlogs;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>非归档模式</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">startup force nomount;</span><br><span class="line">restore controlfile;</span><br><span class="line">alter database mount;</span><br><span class="line">restore database;</span><br><span class="line">recover database noredo;</span><br><span class="line">alter database open resetlogs;</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><p>备份文件类型</p>
+<ul>
+<li><p>backupset 备份集</p>
+</li>
+<li><p>image copy（映像文件） 备份</p>
+</li>
+<li><p>备份类型之<a target="_blank" rel="noopener" href="https://docs.oracle.com/cd/B28359_01/backup.111/b28270/rcmcncpt.htm#BRADV89487">Proxy Copies</a><br>Proxy Copies<br>During a proxy copy, RMAN turns over control of the data transfer to a media manager that supports this feature. Proxy copy can only be used with media managers that support it and cannot be used with channels of type DISK. The PROXY option of the BACKUP command specifies that a backup should be a proxy copy.<br>在Proxy Copies内，RMAN将数据传输的控制权转交给支持此功能的媒体管理器。代理副本只能与支持它的媒体管理器一起使用，不能与类型的通道一起使用DISK。该PROXY的选项该BACKUP命令指定备份应该是代理副本。</p>
+<p>For each file that you attempt to back up with the BACKUP PROXY command, RMAN queries the media manager to determine whether it can perform a proxy copy. If the media manager cannot proxy copy the file, then RMAN backs the file up as if the PROXY option had not been used. (Use the PROXY ONLY option to force RMAN to fail if a proxy copy cannot be performed.)<br>对于您尝试使用的备份的每个文件 BACKUP PROXY命令，RMAN查询媒体管理器以确定它是否可以执行代理副本。如果媒体管理器无法代理复制文件，则RMAN会将文件备份，就像PROXY未使用该选项一样。（使用PROXY ONLY 如果无法执行代理副本，则强制RMAN失败的选项。）</p>
+<p>Note that control files are never backed up with proxy copy. If the PROXY option is specified on an operation backing up a control file, then it is silently ignored for the purposes of backing up the control file.<br>请注意，控制文件永远不会使用代理副本进行备份。如果在PROXY备份控制文件的操作上指定了该选项，则会以静默方式忽略该选项以备份控制文件。</p>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="metadata"><a href="#metadata" class="headerlink" title="metadata"></a>metadata</h2><p>元数据存储在control file   </p>
+<h1 id="flashback"><a href="#flashback" class="headerlink" title="flashback"></a>flashback</h1><p>恢复误删除表</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 如误删除EMP表</span></span><br><span class="line"><span class="keyword">DROP</span> <span class="keyword">TABLE</span> EMP;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查询回收站是否存在该表记录</span></span><br><span class="line"><span class="keyword">select</span> object_name,original_name,partition_name,type,ts_name,createtime,droptime </span><br><span class="line">  <span class="keyword">from</span> recyclebin</span><br><span class="line"> <span class="keyword">where</span> original_name <span class="operator">=</span> <span class="string">&#x27;EMP&#x27;</span>;</span><br><span class="line"> </span><br><span class="line"> <span class="comment">-- 恢复</span></span><br><span class="line"> flashback <span class="keyword">table</span> EMP <span class="keyword">to</span> before <span class="keyword">drop</span>;</span><br></pre></td></tr></table></figure>
+
+<h1 id="pfile"><a href="#pfile" class="headerlink" title="pfile"></a>pfile</h1><p>使用pfile启动数据库</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查看系统使用的spfile还是pfile启动的</span></span><br><span class="line"><span class="comment">-- 如果使用的pfile就没有内容</span></span><br><span class="line"><span class="keyword">show</span> <span class="keyword">parameter</span> spfile</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 从spfile创建pfile</span></span><br><span class="line"><span class="keyword">create</span> pfile<span class="operator">=</span><span class="string">&#x27;/u01/app/pfile.txt&#x27;</span> <span class="keyword">from</span> spfile;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 指定pfile startup daatabase</span></span><br><span class="line">startup pfile<span class="operator">=</span><span class="string">&#x27;/u01/app/pfile.txt&#x27;</span>;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h1 id="AWR"><a href="#AWR" class="headerlink" title="AWR"></a>AWR</h1><p><a target="_blank" rel="noopener" href="https://blog.csdn.net/xiangsir/article/details/8648615">Oracle 11g AWR 系列一：AWR 的基本概念理解</a><br>Automatic Workload Repository (AWR)<br>收集、处理和维护用于问题诊断的性能统计信息。<br>该数据既存在于数据块中，也存在于内存中。<br>AWR 收集的数据可以通过报告和视图进行查看。</p>
+<p>AWR 处理和收集的统计信息包括：<br>1.确定数据块 segment 访问路径和使用情况的对象统计信息<br>2.基于数据库活动的时间使用情况的时间模型统计信息，可在 V$SYS_TIME_MODEL 和 V$SESS_TIME_MODEL 视图中查看<br>3.V$SYSSTAT 和 V$SESSTAT 视图中收集的一些 sytem 和 session 的统计信息<br>4.按照 elapsed time 和 CPU time 等条件在系统上筛选出的产生较高负载的 SQL 语句<br>5.ASH(ctive Session History，活动会话历史记录)统计信息——最近的 session 活动的历史记录</p>
+<h1 id="IPS"><a href="#IPS" class="headerlink" title="IPS"></a>IPS</h1><p>(Incident Packaging Service)<a target="_blank" rel="noopener" href="https://www.linuxidc.com/Linux/2015-10/124226.htm">事件打包服务</a><br>利用这个打包事件压缩的文件夹提交给oracle的支持来帮助解决分析问题。<br>创建一个事件包，将添加一个或多个相关的问题到打包文件中。其中包括trace文件，dump文件等。<br>缺省情况下，每一个问题的事件包仅仅包括第一个和最后三个事件。事件包包含所有可以用于诊断的事件。也可以指定事件发生的时间或数量范围来打包。</p>
+<h1 id="锁"><a href="#锁" class="headerlink" title="锁"></a>锁</h1><p>锁是一种保护机制， 用于管理对共享资源的并发访问。<br>oracle 数据库是多用户数据库， 可以并发操作。<br>锁避免了并发操作带来的数据不一致情况。</p>
+<ul>
+<li><p>DML、事务及锁的关系<br>DML 操作用到的两种锁：<br>受影响记录上的排它锁 exclusive<br>受影响表上的共享锁 shared</p>
+<ul>
+<li><p>排它锁： 当前会话(事务)加锁后， 其他会话不能加锁， 只能等待。<br>行级别排他锁，保护这行的数据，防止其他会话修改这些行。 </p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查询时给整行加锁</span></span><br><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> EMP <span class="keyword">FOR</span> <span class="keyword">UPDATE</span> NOWAIT;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给指定SAL列加锁</span></span><br><span class="line"><span class="keyword">SELECT</span> SAL <span class="keyword">FROM</span> EMP <span class="keyword">FOR</span> <span class="keyword">UPDATE</span>;</span><br></pre></td></tr></table></figure>
+<p>只锁定修改的行，缩小加锁范围。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 如： session1 update 一行， session2 update 此行会等待。 但可以 update 其他行。</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span><span class="number">1000</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7369</span> ;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+</li>
+<li><p>共享锁： 可以加多份。 表级别， 保护表的结构， 防止其他会话使用 DDL 语句修改表的定义。<br>如： session1 做 update 操作时， session2 不能把表删了， 不能把字段删了。</p>
+</li>
+</ul>
+</li>
+<li><p>死锁与锁等待<br>产生死锁至少存在两个锁 及多于两个线程。</p>
+<ul>
+<li>行级锁死锁示例<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 一。 session1</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span><span class="number">8000</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7788</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 二。 session2</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span>sal<span class="operator">*</span><span class="number">2</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7369</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 三。 session1</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span><span class="number">8000</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7369</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 四。 session2</span></span><br><span class="line"><span class="keyword">UPDATE</span> EMP <span class="keyword">SET</span> SAL<span class="operator">=</span>sal<span class="operator">*</span><span class="number">2</span> <span class="keyword">WHERE</span> EMPNO<span class="operator">=</span><span class="number">7788</span>;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>进行步骤三时，session1出现锁等待。<br>进行步骤四时，session2出现锁等待，同时session1出现死锁。   </p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">SCOTT@PROD&gt; UPDATE EMP SET SAL=8000 WHERE EMPNO=7369;</span><br><span class="line">UPDATE EMP SET SAL=8000 WHERE EMPNO=7369</span><br><span class="line">*</span><br><span class="line">ERROR at line 1:</span><br><span class="line">ORA-00060: deadlock detected while waiting for resource</span><br><span class="line">```   </span><br><span class="line"></span><br><span class="line">原因分析：</span><br><span class="line">步骤一 session1获取锁A，</span><br><span class="line">步骤二 session2获取锁B，</span><br><span class="line">步骤三 session1获取锁B（获取不到锁，处于锁等待状态）</span><br><span class="line">步骤四 session2获取锁A（也获取不到锁，并且发生死锁）</span><br><span class="line"></span><br><span class="line">解决：</span><br><span class="line">oracle检测到死锁时会自动释放其中一个锁，但另一个线程还处于锁等待状态。</span><br><span class="line">```sql</span><br><span class="line">-- 查看处于锁等待的会话</span><br><span class="line">SELECT SID, EVENT, blocking_session,USERNAME FROM V$SESSION WHERE blocking_session IS NOT NULL;</span><br><span class="line"></span><br><span class="line">-- 查看当前会话ID</span><br><span class="line">select userenv(&#x27;sid&#x27;) from dual;</span><br></pre></td></tr></table></figure>
+<p>发生锁等待，说明应用程序的处理事务逻辑有问题，需要调整应用中的DML了，<br>可以通过oracle日志及代码查找出现死锁的语句然后调整业务逻辑。</p>
+</li>
+</ul>
+<h1 id="OLTP与OLAP"><a href="#OLTP与OLAP" class="headerlink" title="OLTP与OLAP"></a>OLTP与OLAP</h1><p>On-Line Transaction Processing联机事务处理过程</p>
+<ul>
+<li>与事务、锁冲突、多线程等有关</li>
+</ul>
+<p>On-Line Analytical Processing 联机分析处理过程</p>
+<h1 id="系统参数"><a href="#系统参数" class="headerlink" title="系统参数"></a>系统参数</h1><ul>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/dave_sunny/article/details/9166727">AUDIT_TRAIL</a><br>用于控制数据库审计 <a target="_blank" rel="noopener" href="http://blog.itpub.net/26736162/viewspace-2140644/">审计功能</a></li>
+</ul>
+<h1 id="IOT"><a href="#IOT" class="headerlink" title="IOT"></a>IOT</h1><p>Oracle提供了多种数据表存储结构。<br>最常见的就是三种，分别为堆表（Heap Table）、索引组织表（Index Organization Table，简称为IOT）和聚簇表（Cluster Table）。<br>Heap Table是我们在Oracle中最常使用的数据表，也是Oracle的默认数据表存储结构</p>
+<ul>
+<li>Index Organized Table <a target="_blank" rel="noopener" href="https://blog.csdn.net/zhangxinrun/article/details/8103078">索引组织表</a></li>
+</ul>
+<h1 id="index"><a href="#index" class="headerlink" title="index"></a>index</h1><p>unusable rebuild </p>
+<h1 id="SGA"><a href="#SGA" class="headerlink" title="SGA"></a>SGA</h1><p>AMM时还需要手动管理的组件：redo log buffer、keep buffer pool</p>
+<h1 id="space-management"><a href="#space-management" class="headerlink" title="space management"></a>space management</h1><p>使用bitmap管理相邻空闲块<br>ASSM或MSSM管理一个表空间内的空闲块</p>
+<h1 id="fast-recovery-area-size"><a href="#fast-recovery-area-size" class="headerlink" title="fast recovery area size"></a>fast recovery area size</h1><p>db_recovery_file_dest_size &#x3D;5G<br>重新设置的时候，不足的空间会自动删除过时的归档日志</p>
+<h1 id="dbca"><a href="#dbca" class="headerlink" title="dbca"></a>dbca</h1><p>oracle服务处于nomount状态时，使用dbca删除数据库，只删除服务，不删除dbf文件</p>
+<h1 id="redo与undo"><a href="#redo与undo" class="headerlink" title="redo与undo"></a>redo与undo</h1><h1 id="external-table"><a href="#external-table" class="headerlink" title="external table"></a>external table</h1><p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/ilifeilong/p/7648193.html">https://www.cnblogs.com/ilifeilong/p/7648193.html</a></p>
+<h1 id="incremenal-checkpoint"><a href="#incremenal-checkpoint" class="headerlink" title="incremenal checkpoint"></a>incremenal checkpoint</h1><p>ckpt增量检查点<br>作用：DBWn将脏块写入dbf文件时执行<br>触发时机：3秒、LGWn触发</p>
+<h1 id="PL-x2F-SQL-package"><a href="#PL-x2F-SQL-package" class="headerlink" title="PL&#x2F;SQL package"></a>PL&#x2F;SQL package</h1><p>PL&#x2F;SQL包（package）一旦创建被存储在oracle数据库中，由两部分组成：<br>（1）.包规范（specification）一些包的定义信息，类型、记录、变量、常量、异常定义、游标和子程序；<br>（2）包体（Body）：包体是对包规范中声明的子程序的实现部分<br>置于规范的所有对象被称为公共对象。任何子程序在封装主体中没有包定义但编码被称为私有对象。</p>
+<h1 id="oracle-lock"><a href="#oracle-lock" class="headerlink" title="oracle lock"></a>oracle lock</h1><p>TM lock 表级锁<br>TX lock 行级锁或事务锁<br>select 无锁<br>select * from for update 行级排他锁<br>DML 行级排他锁<br>DDL 表级排他锁</p>
+<h1 id="INITIALLY-IMMEDIATE"><a href="#INITIALLY-IMMEDIATE" class="headerlink" title="INITIALLY IMMEDIATE"></a>INITIALLY IMMEDIATE</h1><p>一般情况下（默认情况下），执行语句是立即检查约束(immediate),不能延迟<br>特殊情况下，也可以设置为提交事务时检查约束(DEFERRED)，也称延迟约束<br>设置延迟约束deferrable initially immediate<br>如果创建时没设置，则无法在后来使约束成为延迟约束。延迟约束一般用于外键<br>not deferrable | deferrable [ initially { immediate | deferred } ]。<br>not deferrable 是不可延迟，并且约束也无法更改为可延迟状态。约束会在每一句sql statement 之后都进行 check，不符合则 roll back<br>deferrable 是可延迟状态，在 deferrable 状态时又有2个选项，创建时缺省是initially immediate，即约束会在每一句sql statement 之后都进行 check，效果等同于not deferrable，但是可以修改延迟状态。<br>initially deferred 约束会在整个事务进行commit 时check，如果不符合则roll back<br>在deferrable状态下，可以通过set constraints修改 immediate或者deferred<br>约束的状态分为<br>ENABLE VALIDATE:无法输入违法约束的行，而且表中的所有行都符合约束，约束新行也约束现有数据<br>Disable NOVALIDATE：可以输入任何数据，表中可能已经存在不合要求的的数据<br>ENABLE NOVALIDATE：表中已经存在不合要求的数据，但现在输入的所有数据必须符合要求<br>DISABLE VALIDATE：表中所有的数据都符合约束，但新行未必如此.约束上的索引也会被删除</p>
+<h1 id="opatch"><a href="#opatch" class="headerlink" title="opatch"></a>opatch</h1><p>oracle打补丁工具<br>默认安装，位置.&#x2F;$ORCLE_HOME&#x2F;OPatch&#x2F;opatch version<br>在线升级补丁</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ ./opatch apply online -connectString PROD:sys:oracle</span><br></pre></td></tr></table></figure>
+<p>查看本机补丁列表详情</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ ./opatch lsinventory -detail</span><br></pre></td></tr></table></figure>
+
+<h1 id="AUDIT-TRAIL"><a href="#AUDIT-TRAIL" class="headerlink" title="AUDIT_TRAIL"></a>AUDIT_TRAIL</h1><p>AUDIT_TRAIL启用或禁用数据库审计。当设置该参数为NONE或FALSE时，将禁止数据库审计；当设置该参数为OS时，将激活数据库审计，并将审计记录写入到OS审计跟踪文件中；当设置该参数为DB或TRUE时，将激活数据库审计，并将审计记录写入到数据字典SYS.AUD$中；当设置该参数为DB_EXTENDED时，不仅将审计记录写入到数据字典SYS.AUD$中，还会填充该数据字典的SQLBIND和SQLTEXT列。<br>取值说明:<br>none 禁用数据库审计<br>os 启用数据库审计，并将数据库审计记录定向到操作系统审计记录<br>db 启用数据库审计，并将数据库所有审计记录定向到数据库的SYS.AUD$表<br>db,extended 启用数据库审计，并将数据库所有审计记录定向到数据库的SYS.AUD$表。另外，填充SYS.AUD$表的SQLBIND 列和SQLTEXT CLOB 列。<br>xml 启用数据库审计，并将所有记录写到XML格式的操作系统文件中。<br>xml,extended 启用数据库审计，输出审计记录的所有列，包括SqlText和SqlBind的值。<br>你可以使用SQL语句AUDIT来设置审计选项，不管如何设置此参数。<br>本题开启审计并对EMP表上的所有操作进行审计 audit all on Emp </p>
+<h1 id="db-link"><a href="#db-link" class="headerlink" title="db link"></a>db link</h1><p>默认private只有当前用户访问，public所有用户可访问</p>
+<h1 id="expdp"><a href="#expdp" class="headerlink" title="expdp"></a>expdp</h1><p>可以导出view&#x2F;sequence&#x2F;package</p>
+<h1 id="trace-files"><a href="#trace-files" class="headerlink" title="trace files"></a>trace files</h1><p>Trace file：跟踪文件一般由各个后台进程生成，一般在遇到错误时生成。这些文件与警报日志一起放在跟踪目录中<br>跟踪文件是包含用于调查问题的诊断数据的管理文件。此外，跟踪文件还可以为应用程序或实例的调优提供指导，每个服务器和后台进程都可以周期性地写入相关的跟踪文件。关于流程环境、状态、活动和错误的文件信息。<br>SQL跟踪工具还创建跟踪文件，这些文件提供关于单个SQL语句的性能信息。要启用对客户机标识符、服务、模块、操作、会话、实例或数据库的跟踪，必须在DBMS_MONITOR包中执行适当的过程，或者使用Oracle Enterprise Manager。<br>转储是一种特殊类型的跟踪文件。虽然跟踪往往是诊断数据的连续输出，但转储通常是响应事件(例如事件)的诊断数据的一次性输出。当发生事件时，数据库将一个或多个转储写入为该事件创建的事件目录。事件转储还包含文件名中的事件号</p>
+<h1 id="materialized-view"><a href="#materialized-view" class="headerlink" title="materialized view"></a>materialized view</h1><p>物化视图，需要空间(create table权限)</p>
+<h1 id="oracle-grid"><a href="#oracle-grid" class="headerlink" title="oracle grid"></a>oracle grid</h1><p>要先创建os dba group和os user account</p>
+<h1 id="SRVCTL"><a href="#SRVCTL" class="headerlink" title="SRVCTL"></a>SRVCTL</h1><p>可以用来添加和删除数据库，关闭数据库实例<br><a target="_blank" rel="noopener" href="https://blog.csdn.net/w892824196/article/details/79295593">https://blog.csdn.net/w892824196/article/details/79295593</a></p>
+<h1 id="Optimizer-Statistics"><a href="#Optimizer-Statistics" class="headerlink" title="Optimizer Statistics"></a>Optimizer Statistics</h1><p><a target="_blank" rel="noopener" href="https://docs.oracle.com/cd/E25178_01/server.1111/e16638/stats.htm">https://docs.oracle.com/cd/E25178_01/server.1111/e16638/stats.htm</a><br><a target="_blank" rel="noopener" href="https://yq.aliyun.com/articles/283792">https://yq.aliyun.com/articles/283792</a><br>oracle优化器对一个sql语句检测所有可能的执行计划并选择一个成本值最小的,这里的成本代表了一个特定执行计划的资源使用情况.为了让优化器能准确的判断一个执行计划的成本它必须要关于sql语句要访问的所有对象(表或索引)的信息同时还要有运行sql语句的系统信息.</p>
+<h1 id=""><a href="#" class="headerlink" title=""></a></h1>
       
     </div>
 
@@ -432,7 +1132,7 @@
 
   
   <nav class="pagination">
-    <a class="extend prev" rel="prev" href="/hexoblog/page/9/"><i class="fa fa-angle-left" aria-label="上一页"></i></a><a class="page-number" href="/hexoblog/">1</a><span class="space">&hellip;</span><a class="page-number" href="/hexoblog/page/9/">9</a><span class="page-number current">10</span>
+    <a class="extend prev" rel="prev" href="/hexoblog/page/9/"><i class="fa fa-angle-left" aria-label="上一页"></i></a><a class="page-number" href="/hexoblog/">1</a><span class="space">&hellip;</span><a class="page-number" href="/hexoblog/page/9/">9</a><span class="page-number current">10</span><a class="page-number" href="/hexoblog/page/11/">11</a><a class="extend next" rel="next" href="/hexoblog/page/11/"><i class="fa fa-angle-right" aria-label="下一页"></i></a>
   </nav>
 
 
@@ -500,14 +1200,14 @@
       <div class="site-state-item site-state-posts">
           <a href="/hexoblog/./archives/">
         
-          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-count">109</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
       <div class="site-state-item site-state-tags">
             <a href="/hexoblog/tags/">
           
-        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-count">107</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>

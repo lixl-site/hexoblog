@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="一句话：先定峰值入口 QPS，按漏斗模型逐层换算实例数，最后整体预留 1.5~2 倍冗余。  0. 前置说明（避免误用数字） 下面都是线上常规业务参考值（不是压测裸跑、不是 hello-world）。 QPS 受这些因素影响巨大：是否加解密、日志、限流、插件、SQL 好坏、缓存命中率、磁盘是 SSD 还是机械盘。 裸压测数值会高很多，不能直接当业务值；业务 QPS 通常要在压测值上打 5~10">
+<meta property="og:type" content="article">
+<meta property="og:title" content="中间件容量规划参考：规格 &#x2F; QPS &#x2F; 实例数估算公式">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261117100622.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="一句话：先定峰值入口 QPS，按漏斗模型逐层换算实例数，最后整体预留 1.5~2 倍冗余。  0. 前置说明（避免误用数字） 下面都是线上常规业务参考值（不是压测裸跑、不是 hello-world）。 QPS 受这些因素影响巨大：是否加解密、日志、限流、插件、SQL 好坏、缓存命中率、磁盘是 SSD 还是机械盘。 裸压测数值会高很多，不能直接当业务值；业务 QPS 通常要在压测值上打 5~10">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-17T02:06:22.000Z">
+<meta property="article:modified_time" content="2026-11-20T17:57:53.657Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="容量规划">
+<meta property="article:tag" content="QPS">
+<meta property="article:tag" content="MySQL">
+<meta property="article:tag" content="Redis">
+<meta property="article:tag" content="Tomcat">
+<meta property="article:tag" content="SpringCloudGateway">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261117100622.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>中间件容量规划参考：规格 / QPS / 实例数估算公式 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261117100622.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          中间件容量规划参考：规格 / QPS / 实例数估算公式
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-11-17 10:06:22" itemprop="dateCreated datePublished" datetime="2026-11-17T10:06:22+08:00">2026-11-17</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2026-11-21 01:57:53" itemprop="dateModified" datetime="2026-11-21T01:57:53+08:00">2026-11-21</time>
+              </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>一句话：<strong>先定峰值入口 QPS，按漏斗模型逐层换算实例数，最后整体预留 1.5~2 倍冗余。</strong></p>
+</blockquote>
+<h2 id="0-前置说明（避免误用数字）"><a href="#0-前置说明（避免误用数字）" class="headerlink" title="0. 前置说明（避免误用数字）"></a>0. 前置说明（避免误用数字）</h2><ul>
+<li>下面都是<strong>线上常规业务</strong>参考值（不是压测裸跑、不是 hello-world）。</li>
+<li>QPS 受这些因素影响巨大：是否加解密、日志、限流、插件、SQL 好坏、缓存命中率、磁盘是 SSD 还是机械盘。</li>
+<li><strong>裸压测数值会高很多，不能直接当业务值</strong>；业务 QPS 通常要在压测值上打 5~10 倍折扣。</li>
+<li>本文 “Gateway” 默认指 <strong>Spring Cloud Gateway（SCG，Java 网关）</strong>，不是 APISIX &#x2F; Traefik。</li>
+<li>所有系数都是<strong>业务经验值</strong>，不是理论公式。</li>
+</ul>
+<hr>
+<h2 id="一、各组件推荐规格与-QPS-基线"><a href="#一、各组件推荐规格与-QPS-基线" class="headerlink" title="一、各组件推荐规格与 QPS 基线"></a>一、各组件推荐规格与 QPS 基线</h2><h3 id="1-1-MySQL（InnoDB，SSD，主从，读写混合）"><a href="#1-1-MySQL（InnoDB，SSD，主从，读写混合）" class="headerlink" title="1.1 MySQL（InnoDB，SSD，主从，读写混合）"></a>1.1 MySQL（InnoDB，SSD，主从，读写混合）</h3><p>推荐配比：<strong>CPU : 内存 ≈ 1 : 4</strong>（数据库经典配比）</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>规格</th>
+<th>正常业务 QPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开发 &#x2F; 小流量</td>
+<td>2C4G</td>
+<td>500 ~ 2000</td>
+</tr>
+<tr>
+<td>中小生产（最常用）</td>
+<td>4C16G</td>
+<td>2000 ~ 6000（读多写少、索引好可到 8k+）</td>
+</tr>
+<tr>
+<td>中高流量</td>
+<td>8C32G</td>
+<td>6000 ~ 15000</td>
+</tr>
+</tbody></table>
+<ul>
+<li>裸 sysbench 只读压测能冲到 3w ~ 10w+，但业务带事务、慢 SQL、锁、binlog 会大幅下降。</li>
+<li><strong>瓶颈优先是磁盘 IO、锁、慢 SQL，不是 CPU</strong>。</li>
+</ul>
+<h3 id="1-2-Redis（单实例，默认-RDB，AOF-按需开）"><a href="#1-2-Redis（单实例，默认-RDB，AOF-按需开）" class="headerlink" title="1.2 Redis（单实例，默认 RDB，AOF 按需开）"></a>1.2 Redis（单实例，默认 RDB，AOF 按需开）</h3><p>单线程模型，<strong>吃单核性能</strong>；内存取决于缓存数据量。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>规格</th>
+<th>QPS（简单 get&#x2F;set）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>小实例</td>
+<td>2C4G</td>
+<td>1w ~ 3w</td>
+</tr>
+<tr>
+<td>常规生产</td>
+<td>4C8G &#x2F; 4C16G</td>
+<td>3w ~ 8w</td>
+</tr>
+</tbody></table>
+<ul>
+<li>复杂命令（<code>keys</code>、<code>hgetall</code>、大 hash、lua 脚本）直接掉到几千。</li>
+<li>一般不把 Redis 给很大 CPU，<strong>内存优先，CPU 够用就行</strong>；大流量靠集群分片水平扩容。</li>
+</ul>
+<h3 id="1-3-Tomcat（Java-后端-x2F-Spring-Boot-业务接口，非静态页面）"><a href="#1-3-Tomcat（Java-后端-x2F-Spring-Boot-业务接口，非静态页面）" class="headerlink" title="1.3 Tomcat（Java 后端 &#x2F; Spring Boot 业务接口，非静态页面）"></a>1.3 Tomcat（Java 后端 &#x2F; Spring Boot 业务接口，非静态页面）</h3><p>JVM 堆内存一般给机器内存的一半，线程池 200 ~ 500。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>规格</th>
+<th>正常业务 QPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开发</td>
+<td>2C4G</td>
+<td>300 ~ 800</td>
+</tr>
+<tr>
+<td>中小生产（最常用）</td>
+<td>4C8G</td>
+<td>800 ~ 2000（普通 CRUD 接口）</td>
+</tr>
+<tr>
+<td>较高流量</td>
+<td>8C16G</td>
+<td>2000 ~ 4000（逻辑简单、无慢 DB）</td>
+</tr>
+</tbody></table>
+<ul>
+<li>业务逻辑重、等待 DB&#x2F;Redis，QPS 会暴跌；<strong>Tomcat 本身瓶颈大多是下游，不是它自己</strong>。</li>
+</ul>
+<h3 id="1-4-Spring-Cloud-Gateway（SCG）"><a href="#1-4-Spring-Cloud-Gateway（SCG）" class="headerlink" title="1.4 Spring Cloud Gateway（SCG）"></a>1.4 Spring Cloud Gateway（SCG）</h3><p>Reactor WebFlux，但属于 Java 体系，有 GC 开销；带鉴权、日志、转发、过滤器后掉得明显。</p>
+<table>
+<thead>
+<tr>
+<th>规格</th>
+<th>QPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2C4G</td>
+<td>300 ~ 800</td>
+</tr>
+<tr>
+<td>4C8G（线上主流）</td>
+<td>800 ~ 2000</td>
+</tr>
+<tr>
+<td>8C16G</td>
+<td>2000 ~ 4000</td>
+</tr>
+</tbody></table>
+<ul>
+<li>裸转发、无过滤器可到 4k+；加 JWT、日志、限流、熔断后<strong>直接砍半</strong>。</li>
+<li>高流量网关优先选 Nginx &#x2F; APISIX，<strong>不要用 SCG 硬扛大流量</strong>。</li>
+</ul>
+<h3 id="1-5-Nginx（反向代理-x2F-负载均衡-x2F-静态资源）"><a href="#1-5-Nginx（反向代理-x2F-负载均衡-x2F-静态资源）" class="headerlink" title="1.5 Nginx（反向代理 &#x2F; 负载均衡 &#x2F; 静态资源）"></a>1.5 Nginx（反向代理 &#x2F; 负载均衡 &#x2F; 静态资源）</h3><p>事件驱动，非常省资源，CPU 优先。</p>
+<table>
+<thead>
+<tr>
+<th>规格</th>
+<th>QPS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2C4G</td>
+<td>5000 ~ 15000（静态、简单转发）</td>
+</tr>
+<tr>
+<td>4C8G（线上最常用）</td>
+<td>1w ~ 3w（HTTP 反代转发后端）</td>
+</tr>
+<tr>
+<td>8C16G</td>
+<td>3w ~ 6w</td>
+</tr>
+</tbody></table>
+<ul>
+<li>静态资源、无 SSL、无日志压测可到十几万；<strong>开启 HTTPS、SSL 握手会明显降 QPS</strong>。</li>
+</ul>
+<h3 id="1-6-汇总表"><a href="#1-6-汇总表" class="headerlink" title="1.6 汇总表"></a>1.6 汇总表</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>常用生产规格</th>
+<th>业务 QPS 参考</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MySQL</td>
+<td>4C16G</td>
+<td>2000 ~ 6000</td>
+<td>SSD，读写混合，主从</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>4C16G</td>
+<td>3w ~ 8w</td>
+<td>简单 get&#x2F;set；复杂命令下降</td>
+</tr>
+<tr>
+<td>Tomcat</td>
+<td>4C8G</td>
+<td>800 ~ 2000</td>
+<td>Spring Boot CRUD 接口</td>
+</tr>
+<tr>
+<td>Spring Cloud Gateway</td>
+<td>4C8G</td>
+<td>800 ~ 2000</td>
+<td>Java 网关，带过滤器</td>
+</tr>
+<tr>
+<td>Nginx</td>
+<td>4C8G</td>
+<td>1w ~ 3w</td>
+<td>反向代理、负载均衡</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二、容量估算公式"><a href="#二、容量估算公式" class="headerlink" title="二、容量估算公式"></a>二、容量估算公式</h2><h3 id="2-1-符号说明"><a href="#2-1-符号说明" class="headerlink" title="2.1 符号说明"></a>2.1 符号说明</h3><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+<th>经验值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Q_&#123;in&#125;</code></td>
+<td>入口 Nginx &#x2F; Gateway 的 QPS（外部请求）</td>
+<td>取<strong>峰值</strong></td>
+</tr>
+<tr>
+<td><code>r_&#123;cache&#125;</code></td>
+<td>缓存命中率（Redis）</td>
+<td>读场景 0.7 ~ 0.95</td>
+</tr>
+<tr>
+<td><code>k_&#123;dup&#125;</code></td>
+<td>重复请求系数（重试、轮询、前端轮询）</td>
+<td>1.1 ~ 1.3</td>
+</tr>
+<tr>
+<td><code>k_&#123;read&#125;</code></td>
+<td>读占比</td>
+<td>读多写少 0.7 ~ 0.9；写重 0.3 ~ 0.5</td>
+</tr>
+<tr>
+<td><code>k_&#123;write&#125;</code></td>
+<td>写占比</td>
+<td><code>1 - k_&#123;read&#125;</code></td>
+</tr>
+<tr>
+<td><code>k_&#123;call&#125;</code></td>
+<td>服务调用膨胀系数（微服务链路放大）</td>
+<td>1 ~ 3（简单 CRUD 取 1.2，链路长取 2 ~ 3）</td>
+</tr>
+<tr>
+<td><code>R_&#123;*&#125;</code></td>
+<td>单实例可承载 QPS（取上面表的上限）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>$N$</td>
+<td>实例数</td>
+<td>向上取整</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>原则：<strong>按峰值 QPS 算，不要按日均算；峰值一般是日均值的 3~5 倍。</strong></p>
+</blockquote>
+<p>流量是<strong>漏斗模型</strong>：入口流量经过网关、负载均衡、缓存，落到数据库的流量会衰减很多。</p>
+<h3 id="2-2-Gateway（SCG）实例数"><a href="#2-2-Gateway（SCG）实例数" class="headerlink" title="2.2 Gateway（SCG）实例数"></a>2.2 Gateway（SCG）实例数</h3><p>网关有重试、健康检查，流量不衰减，只是转发：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">N_&#123;gateway&#125; = \left\lceil \frac&#123;Q_&#123;in&#125; \times k_&#123;dup&#125;&#125;&#123;R_&#123;gateway&#125;&#125; \right\rceil</span><br></pre></td></tr></table></figure>
+
+<p>示例：入口峰值 2000 QPS，SCG 单实例上限 1500，<code>k_&#123;dup&#125;=1.2</code></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">N_&#123;gateway&#125; = \lceil 2000 \times 1.2 / 1500 \rceil = \lceil 2400/1500 \rceil = 2</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>网关<strong>至少 2 台</strong>做高可用，不能单节点。</p>
+</blockquote>
+<h3 id="2-3-Tomcat（业务服务）实例数"><a href="#2-3-Tomcat（业务服务）实例数" class="headerlink" title="2.3 Tomcat（业务服务）实例数"></a>2.3 Tomcat（业务服务）实例数</h3><p>同一个请求可能多次调用下游服务，引入 <code>k_&#123;call&#125;</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;tomcat&#125; = Q_&#123;in&#125; \times k_&#123;dup&#125; \times k_&#123;call&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">N_&#123;tomcat&#125; = \left\lceil \frac&#123;Q_&#123;tomcat&#125;&#125;&#123;R_&#123;tomcat&#125;&#125; \right\rceil</span><br></pre></td></tr></table></figure>
+
+<p>示例：入口 2000，<code>k_&#123;dup&#125;=1.2</code>，<code>k_&#123;call&#125;=1.5</code>，单台 Tomcat 上限 1200</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;tomcat&#125; = 2000 \times 1.2 \times 1.5 = 3600 \quad\Rightarrow\quad N_&#123;tomcat&#125; = \lceil 3600/1200 \rceil = 3</span><br></pre></td></tr></table></figure>
+
+<p><strong>线程池校验</strong>（面试常问）：</p>
+<ul>
+<li><code>server.tomcat.threads.max</code> 一般设 200 ~ 500</li>
+<li>单线程单次请求平均耗时 $t$ (ms)：<code>QPS \approx \dfrac&#123;线程数 \times 1000&#125;&#123;t&#125;</code></li>
+<li>例：线程 200、接口平均耗时 100ms → <code>200 \times 1000 / 100 = 2000</code> QPS（理论上限）</li>
+</ul>
+<h3 id="2-4-Redis-容量与分片估算"><a href="#2-4-Redis-容量与分片估算" class="headerlink" title="2.4 Redis 容量与分片估算"></a>2.4 Redis 容量与分片估算</h3><p>Redis 扛读为主，写请求才落库：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;redis\text&#123;-&#125;read&#125; = Q_&#123;tomcat&#125; \times k_&#123;read&#125; \times r_&#123;cache&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;redis\text&#123;-&#125;write&#125; = Q_&#123;tomcat&#125; \times k_&#123;write&#125; \quad (\text&#123;更新缓存&#125;)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">总 Redis QPS = Q_&#123;redis\text&#123;-&#125;read&#125; + Q_&#123;redis\text&#123;-&#125;write&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">N_&#123;redis\text&#123;-&#125;shard&#125; = \left\lceil \frac&#123;总RedisQPS&#125;&#123;R_&#123;redis\text&#123;-&#125;single&#125;&#125; \right\rceil</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>单分片上限（简单 KV）：4C 机器按 <strong>4w QPS</strong> 估算</li>
+<li>内存：缓存 key 数量 × 单 key 平均大小，预留 1.5 倍，还要给 RDB&#x2F;AOF 留空间</li>
+</ul>
+<p>示例：<code>Q_&#123;tomcat&#125;=3600</code>，读占比 0.8，命中率 0.9</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;redis\text&#123;-&#125;read&#125; = 3600 \times 0.8 \times 0.9 = 2592,\quad Q_&#123;redis\text&#123;-&#125;write&#125; = 3600 \times 0.2 = 720</span><br></pre></td></tr></table></figure>
+
+<p>合计 3312 QPS → 单分片 4w，<strong>1 片足够</strong>；内存看数据量。</p>
+<blockquote>
+<p>⚠️ 坑：大 key、lua、hgetall 会大幅降低单分片上限，此时不能按 4w 算。</p>
+</blockquote>
+<h3 id="2-5-MySQL-读写-QPS-与实例数（重点）"><a href="#2-5-MySQL-读写-QPS-与实例数（重点）" class="headerlink" title="2.5 MySQL 读写 QPS 与实例数（重点）"></a>2.5 MySQL 读写 QPS 与实例数（重点）</h3><p>只有<strong>缓存没命中的读 + 所有写请求</strong>才会打到 MySQL：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;mysql\text&#123;-&#125;read&#125; = Q_&#123;tomcat&#125; \times k_&#123;read&#125; \times (1 - r_&#123;cache&#125;)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;mysql\text&#123;-&#125;write&#125; = Q_&#123;tomcat&#125; \times k_&#123;write&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;mysql\text&#123;-&#125;total&#125; = Q_&#123;mysql\text&#123;-&#125;read&#125; + Q_&#123;mysql\text&#123;-&#125;write&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>主库</strong>：只扛写 + 少量强一致性读</li>
+<li><strong>从库</strong>：扛大部分普通读</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">N_&#123;mysql\text&#123;-&#125;write&#125; = \left\lceil \frac&#123;Q_&#123;mysql\text&#123;-&#125;write&#125;&#125;&#123;R_&#123;mysql\text&#123;-&#125;write&#125;&#125; \right\rceil, \qquad</span><br><span class="line">N_&#123;mysql\text&#123;-&#125;read&#125;^\text&#123;slave&#125; = \left\lceil \frac&#123;Q_&#123;mysql\text&#123;-&#125;read&#125;&#125;&#123;R_&#123;mysql\text&#123;-&#125;read&#125;&#125; \right\rceil</span><br></pre></td></tr></table></figure>
+
+<p>参考：4C16G SSD MySQL 写 QPS 上限一般 1000 ~ 2000；单从库读可到 3000 ~ 6000。</p>
+<p>示例：<code>Q_&#123;tomcat&#125;=3600</code>，<code>k_&#123;read&#125;=0.8</code>，<code>r_&#123;cache&#125;=0.9</code></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Q_&#123;mysql\text&#123;-&#125;read&#125; = 3600 \times 0.8 \times 0.1 = 288,\quad Q_&#123;mysql\text&#123;-&#125;write&#125; = 3600 \times 0.2 = 720</span><br></pre></td></tr></table></figure>
+
+<p>→ 主库 1 台 4C16G 足够（扛 720 写），从库 1 台足够（扛 288 读）。</p>
+<p><strong>MySQL 连接数估算</strong>（面试常问）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">连接数需求 = N_&#123;tomcat&#125; \times 单实例连接池大小</span><br></pre></td></tr></table></figure>
+
+<p>例：3 台 Tomcat，每台连接池 max&#x3D;30 → 3 × 30 &#x3D; 90。</p>
+<blockquote>
+<p>MySQL 默认 <code>max_connections</code> 151，生产要调到 500 ~ 2000；但不要盲目开大，连接太多会拖垮 MySQL。</p>
+</blockquote>
+<h3 id="2-6-Nginx-入口层"><a href="#2-6-Nginx-入口层" class="headerlink" title="2.6 Nginx 入口层"></a>2.6 Nginx 入口层</h3><p>Nginx 一般是最外层，位于 Gateway 之前（或直接替代 Gateway）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">N_&#123;nginx&#125; = \left\lceil \frac&#123;Q_&#123;in&#125; \times k_&#123;dup&#125;&#125;&#123;R_&#123;nginx&#125;&#125; \right\rceil</span><br></pre></td></tr></table></figure>
+
+<p>Nginx 性能很高，一般 2 台 4C8G 就能扛几万 QPS，<strong>主要瓶颈是 SSL 解密</strong>。</p>
+<hr>
+<h2 id="三、一整套串联示例（可直接背）"><a href="#三、一整套串联示例（可直接背）" class="headerlink" title="三、一整套串联示例（可直接背）"></a>三、一整套串联示例（可直接背）</h2><p>业务：电商商品查询，峰值入口 <code>Q_&#123;in&#125; = 3000</code></p>
+<ul>
+<li><code>k_&#123;dup&#125; = 1.2</code>（重试）</li>
+<li><code>k_&#123;call&#125; = 1.3</code>（微服务一次请求调 1.3 次后端）</li>
+<li>读占比 0.85，缓存命中率 0.9</li>
+<li>单实例上限：SCG &#x3D; 1500，Tomcat &#x3D; 1200，Redis 分片 &#x3D; 4w，MySQL 写上限 1500，从库读上限 5000</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>计算</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gateway</td>
+<td><code>3000 \times 1.2 / 1500 = 2.4</code></td>
+<td>3 台</td>
+</tr>
+<tr>
+<td>Tomcat</td>
+<td><code>3000 \times 1.2 \times 1.3 = 4680</code>；$4680&#x2F;1200 &#x3D; 3.9$</td>
+<td>4 台</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>读 <code>= 4680 \times 0.85 \times 0.9 = 3580</code>；写 <code>= 4680 \times 0.15 = 702</code></td>
+<td>合计 4282 QPS → 1 分片足够</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>读 <code>= 4680 \times 0.85 \times 0.1 = 397</code>；写 <code>= 4680 \times 0.15 = 702</code></td>
+<td>主库 1 台、从库 1 台</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>最后整体再乘 <strong>1.5 冗余系数</strong>做容量预留，防止突发流量。</p>
+</blockquote>
+<hr>
+<h2 id="四、面试精简背诵版"><a href="#四、面试精简背诵版" class="headerlink" title="四、面试精简背诵版"></a>四、面试精简背诵版</h2><ol>
+<li>先确定<strong>峰值入口 QPS</strong>，不是日均。</li>
+<li><strong>网关</strong>：入口流量 × 重试系数 ÷ 单网关 QPS，向上取整，至少 2 台。</li>
+<li><strong>业务 Tomcat</strong>：网关流量 × 调用膨胀系数；用单实例承载 QPS 算数量，同时校验线程池。</li>
+<li><strong>Redis</strong>：读流量 × 缓存命中率，写流量是更新缓存；按分片水平扩容。</li>
+<li><strong>MySQL</strong>：只有缓存未命中读 + 全部写请求打库；写走主库，读走从库。</li>
+<li>所有结果<strong>预留 1.5~2 倍冗余</strong>。</li>
+<li><strong>MySQL 连接数</strong> &#x3D; 服务实例数 × 单实例连接池大小。</li>
+</ol>
+<h3 id="一句话规格版"><a href="#一句话规格版" class="headerlink" title="一句话规格版"></a>一句话规格版</h3><ul>
+<li>Nginx：4C8G，1w ~ 3w，适合做入口负载均衡</li>
+<li>SCG：4C8G，800 ~ 2000，Java 网关，性能弱于 Nginx</li>
+<li>Tomcat：4C8G，800 ~ 2000，Java 业务容器，瓶颈常在 DB</li>
+<li>Redis：4C16G，3w ~ 8w，单线程，简单 kv 很快</li>
+<li>MySQL：4C16G，2k ~ 6k，受索引、IO、事务影响最大</li>
+</ul>
+<hr>
+<h2 id="五、配套风险校验清单（容量规划不能只算-QPS）"><a href="#五、配套风险校验清单（容量规划不能只算-QPS）" class="headerlink" title="五、配套风险校验清单（容量规划不能只算 QPS）"></a>五、配套风险校验清单（容量规划不能只算 QPS）</h2><ul>
+<li><strong>MySQL</strong>：磁盘 IOPS、binlog、事务、锁、慢 SQL</li>
+<li><strong>Redis</strong>：内存、持久化、大 key、热 key</li>
+<li><strong>Tomcat</strong>：GC、堆内存、下游超时堆积</li>
+<li><strong>Gateway</strong>：过滤器、JWT、限流熔断的 CPU 开销</li>
+<li><strong>Nginx</strong>：SSL 握手、连接数、文件描述符</li>
+</ul>
+<p>补充踩坑点：</p>
+<ol>
+<li>不要拿 wrk 裸压 hello-world 的数值做容量规划，<strong>业务 QPS 要打 5~10 倍折扣</strong>。</li>
+<li>MySQL 优先 SSD，机械盘 QPS 直接砍到几百。</li>
+<li>SCG 不适合十万级入口流量，高并发网关换 Nginx &#x2F; APISIX。</li>
+<li>Redis 瓶颈大多是<strong>单核 CPU</strong>，不是内存，大流量做分片集群。</li>
+</ol>
+<hr>
+<h2 id="六、个人整理备注"><a href="#六、个人整理备注" class="headerlink" title="六、个人整理备注"></a>六、个人整理备注</h2><ul>
+<li>这套公式适合<strong>面试口述</strong>和<strong>方案初稿估算</strong>，真实容量要结合压测（带业务逻辑的全链路压测）修正。</li>
+<li>结构上可以理解为三道漏斗：<code>入口 → 网关/Tomcat → 缓存 → 数据库</code>，每层只承担上一层漏下来的量。</li>
+<li>记得两处容易漏的校验：<strong>Tomcat 线程池反推 QPS</strong> 与 <strong>MySQL 连接数 &#x3D; 实例数 × 连接池大小</strong>。</li>
+</ul>
+<blockquote>
+<p>原始来源：豆包对话《MySQL&#x2F;Tomcat&#x2F;Redis&#x2F;Gateway&#x2F;Nginx 容量规划公式》（2026-11-17）</p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/%E5%AE%B9%E9%87%8F%E8%A7%84%E5%88%92/" rel="tag"># 容量规划</a>
+              <a href="/hexoblog/tags/QPS/" rel="tag"># QPS</a>
+              <a href="/hexoblog/tags/MySQL/" rel="tag"># MySQL</a>
+              <a href="/hexoblog/tags/Redis/" rel="tag"># Redis</a>
+              <a href="/hexoblog/tags/Tomcat/" rel="tag"># Tomcat</a>
+              <a href="/hexoblog/tags/SpringCloudGateway/" rel="tag"># SpringCloudGateway</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261116210230.html" rel="prev" title="Docker 主机内存/磁盘巡检脚本使用文档">
+      <i class="fa fa-chevron-left"></i> Docker 主机内存/磁盘巡检脚本使用文档
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261117153008.html" rel="next" title="如何审核 AI 写的代码？——从写代码到上线的全流程质量保障">
+      如何审核 AI 写的代码？——从写代码到上线的全流程质量保障 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#0-%E5%89%8D%E7%BD%AE%E8%AF%B4%E6%98%8E%EF%BC%88%E9%81%BF%E5%85%8D%E8%AF%AF%E7%94%A8%E6%95%B0%E5%AD%97%EF%BC%89"><span class="nav-number">1.</span> <span class="nav-text">0. 前置说明（避免误用数字）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%90%84%E7%BB%84%E4%BB%B6%E6%8E%A8%E8%8D%90%E8%A7%84%E6%A0%BC%E4%B8%8E-QPS-%E5%9F%BA%E7%BA%BF"><span class="nav-number">2.</span> <span class="nav-text">一、各组件推荐规格与 QPS 基线</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-MySQL%EF%BC%88InnoDB%EF%BC%8CSSD%EF%BC%8C%E4%B8%BB%E4%BB%8E%EF%BC%8C%E8%AF%BB%E5%86%99%E6%B7%B7%E5%90%88%EF%BC%89"><span class="nav-number">2.1.</span> <span class="nav-text">1.1 MySQL（InnoDB，SSD，主从，读写混合）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-Redis%EF%BC%88%E5%8D%95%E5%AE%9E%E4%BE%8B%EF%BC%8C%E9%BB%98%E8%AE%A4-RDB%EF%BC%8CAOF-%E6%8C%89%E9%9C%80%E5%BC%80%EF%BC%89"><span class="nav-number">2.2.</span> <span class="nav-text">1.2 Redis（单实例，默认 RDB，AOF 按需开）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-Tomcat%EF%BC%88Java-%E5%90%8E%E7%AB%AF-x2F-Spring-Boot-%E4%B8%9A%E5%8A%A1%E6%8E%A5%E5%8F%A3%EF%BC%8C%E9%9D%9E%E9%9D%99%E6%80%81%E9%A1%B5%E9%9D%A2%EF%BC%89"><span class="nav-number">2.3.</span> <span class="nav-text">1.3 Tomcat（Java 后端 &#x2F; Spring Boot 业务接口，非静态页面）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-Spring-Cloud-Gateway%EF%BC%88SCG%EF%BC%89"><span class="nav-number">2.4.</span> <span class="nav-text">1.4 Spring Cloud Gateway（SCG）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-Nginx%EF%BC%88%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86-x2F-%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1-x2F-%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%EF%BC%89"><span class="nav-number">2.5.</span> <span class="nav-text">1.5 Nginx（反向代理 &#x2F; 负载均衡 &#x2F; 静态资源）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E6%B1%87%E6%80%BB%E8%A1%A8"><span class="nav-number">2.6.</span> <span class="nav-text">1.6 汇总表</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%AE%B9%E9%87%8F%E4%BC%B0%E7%AE%97%E5%85%AC%E5%BC%8F"><span class="nav-number">3.</span> <span class="nav-text">二、容量估算公式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E7%AC%A6%E5%8F%B7%E8%AF%B4%E6%98%8E"><span class="nav-number">3.1.</span> <span class="nav-text">2.1 符号说明</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-Gateway%EF%BC%88SCG%EF%BC%89%E5%AE%9E%E4%BE%8B%E6%95%B0"><span class="nav-number">3.2.</span> <span class="nav-text">2.2 Gateway（SCG）实例数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-Tomcat%EF%BC%88%E4%B8%9A%E5%8A%A1%E6%9C%8D%E5%8A%A1%EF%BC%89%E5%AE%9E%E4%BE%8B%E6%95%B0"><span class="nav-number">3.3.</span> <span class="nav-text">2.3 Tomcat（业务服务）实例数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-Redis-%E5%AE%B9%E9%87%8F%E4%B8%8E%E5%88%86%E7%89%87%E4%BC%B0%E7%AE%97"><span class="nav-number">3.4.</span> <span class="nav-text">2.4 Redis 容量与分片估算</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-MySQL-%E8%AF%BB%E5%86%99-QPS-%E4%B8%8E%E5%AE%9E%E4%BE%8B%E6%95%B0%EF%BC%88%E9%87%8D%E7%82%B9%EF%BC%89"><span class="nav-number">3.5.</span> <span class="nav-text">2.5 MySQL 读写 QPS 与实例数（重点）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-Nginx-%E5%85%A5%E5%8F%A3%E5%B1%82"><span class="nav-number">3.6.</span> <span class="nav-text">2.6 Nginx 入口层</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E4%B8%80%E6%95%B4%E5%A5%97%E4%B8%B2%E8%81%94%E7%A4%BA%E4%BE%8B%EF%BC%88%E5%8F%AF%E7%9B%B4%E6%8E%A5%E8%83%8C%EF%BC%89"><span class="nav-number">4.</span> <span class="nav-text">三、一整套串联示例（可直接背）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E9%9D%A2%E8%AF%95%E7%B2%BE%E7%AE%80%E8%83%8C%E8%AF%B5%E7%89%88"><span class="nav-number">5.</span> <span class="nav-text">四、面试精简背诵版</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E8%A7%84%E6%A0%BC%E7%89%88"><span class="nav-number">5.1.</span> <span class="nav-text">一句话规格版</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E9%85%8D%E5%A5%97%E9%A3%8E%E9%99%A9%E6%A0%A1%E9%AA%8C%E6%B8%85%E5%8D%95%EF%BC%88%E5%AE%B9%E9%87%8F%E8%A7%84%E5%88%92%E4%B8%8D%E8%83%BD%E5%8F%AA%E7%AE%97-QPS%EF%BC%89"><span class="nav-number">6.</span> <span class="nav-text">五、配套风险校验清单（容量规划不能只算 QPS）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E4%B8%AA%E4%BA%BA%E6%95%B4%E7%90%86%E5%A4%87%E6%B3%A8"><span class="nav-number">7.</span> <span class="nav-text">六、个人整理备注</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">109</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : 'f0a1875f445296fa26019da6d9c64c97',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="一句话：在 Windows 宿主机上用 vmware-management 管 5 台 CentOS 7 虚拟机，用 xiaomi-router-skill 在小米路由器上按 MAC 绑定固定 IP，拼出一套「宿主机 + 内网服务虚机 + 路由器 DHCP」的轻量实验室。 灵感来源：D:\projects-overview.md（2026-11-21 整理成笔记）。  1. 背景与目标想在家里跑">
+<meta property="og:type" content="article">
+<meta property="og:title" content="内网实验室搭建日志（VMware + 小米路由）">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261121010242.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="一句话：在 Windows 宿主机上用 vmware-management 管 5 台 CentOS 7 虚拟机，用 xiaomi-router-skill 在小米路由器上按 MAC 绑定固定 IP，拼出一套「宿主机 + 内网服务虚机 + 路由器 DHCP」的轻量实验室。 灵感来源：D:\projects-overview.md（2026-11-21 整理成笔记）。  1. 背景与目标想在家里跑">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-20T17:02:42.000Z">
+<meta property="article:modified_time" content="2026-11-20T17:57:53.669Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="运维">
+<meta property="article:tag" content="内网">
+<meta property="article:tag" content="虚拟机">
+<meta property="article:tag" content="VMware">
+<meta property="article:tag" content="路由器">
+<meta property="article:tag" content="DHCP">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261121010242.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>内网实验室搭建日志（VMware + 小米路由） | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261121010242.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          内网实验室搭建日志（VMware + 小米路由）
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-11-21 01:02:42 / 修改时间：01:57:53" itemprop="dateCreated datePublished" datetime="2026-11-21T01:02:42+08:00">2026-11-21</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>一句话：在 Windows 宿主机上用 <strong>vmware-management</strong> 管 5 台 CentOS 7 虚拟机，用 <strong>xiaomi-router-skill</strong> 在小米路由器上按 MAC 绑定固定 IP，拼出一套「宿主机 + 内网服务虚机 + 路由器 DHCP」的轻量实验室。</p>
+<p>灵感来源：<code>D:\projects-overview.md</code>（2026-11-21 整理成笔记）。</p>
+</blockquote>
+<h2 id="1-背景与目标"><a href="#1-背景与目标" class="headerlink" title="1. 背景与目标"></a>1. 背景与目标</h2><p>想在家里跑一套不依赖云、随时能推到重来的内网服务：DNS 过滤、Maven&#x2F;npm 私服、Docker 镜像仓库、LLM 网关、静态博客。</p>
+<p>要求：</p>
+<ul>
+<li>全部跑在本机 VMware Workstation 上，不额外买服务器；</li>
+<li>虚拟机可<strong>批量克隆、批量启停、快照回滚</strong>，坏了直接重建；</li>
+<li>IP 固定但不写死在客机里，统一由路由器按 MAC 下发；</li>
+<li>不引入新依赖，Windows 自带的 PowerShell 5.1 就能跑。</li>
+</ul>
+<p>最终拆成两个仓库，一个管虚机、一个管路由器，职责不重叠。</p>
+<h2 id="2-整体架构"><a href="#2-整体架构" class="headerlink" title="2. 整体架构"></a>2. 整体架构</h2><pre class="mermaid">graph TD
+    DEV[本机 Windows 宿主机 D:\vmwares] --> VMW[VMware Workstation + vmrun.exe]
+    VMW --> DNS[dns 192.168.31.200 AdGuard Home]
+    VMW --> NX[nexus 192.168.31.201 Nexus 3.12.1]
+    VMW --> REG[docker-registry 192.168.31.202 registry:2 + UI]
+    VMW --> OA[oneapi 192.168.31.203 New API 网关]
+    VMW --> BLOG[blog 192.168.31.204 nginx 静态博客]
+    R[小米路由器 192.168.31.1 DHCP] -->|按 MAC 绑定固定 IP| DNS
+    R --> NX
+    R --> REG
+    R --> OA
+    R --> BLOG
+    DEV -.xiaomi-router-skill 配置绑定.-> R
+    DEV -.vmware-management 启停/克隆.-> VMW</pre>
+
+<p>网络约定：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网段</td>
+<td><code>192.168.31.0/24</code></td>
+</tr>
+<tr>
+<td>网关 &#x2F; DHCP</td>
+<td><code>192.168.31.1</code>（小米路由器）</td>
+</tr>
+<tr>
+<td>内网域名</td>
+<td><code>lixl.com</code>，由 DNS 虚机解析</td>
+</tr>
+<tr>
+<td>虚机 IP 方式</td>
+<td><strong>一律 DHCP</strong>，客机内不配静态 IP</td>
+</tr>
+<tr>
+<td>固定 IP 来源</td>
+<td>路由器按 MAC 绑定下发</td>
+</tr>
+<tr>
+<td>虚拟化</td>
+<td>VMware Workstation，路径 <code>D:\vmwares</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>关键设计：<strong>虚机不关心自己是谁，IP 由路由器决定</strong>。克隆后 MAC 变了，改一条绑定即可，不用进客机改网卡配置。</p>
+</blockquote>
+<h2 id="3-虚拟机台账"><a href="#3-虚拟机台账" class="headerlink" title="3. 虚拟机台账"></a>3. 虚拟机台账</h2><p>5 台统一 1 vCPU &#x2F; 2 GB RAM，从 <code>centos7-template</code> 的 <code>template-clean</code> 快照链接克隆：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>IP</th>
+<th>域名</th>
+<th>端口</th>
+<th>作用</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>dns</td>
+<td>192.168.31.200</td>
+<td>dns.lixl.com</td>
+<td>80, 53</td>
+<td>AdGuard Home 内网 DNS</td>
+<td>1C2G</td>
+</tr>
+<tr>
+<td>nexus</td>
+<td>192.168.31.201</td>
+<td>nexus.lixl.com</td>
+<td>80</td>
+<td>Nexus 3.12.1 Maven&#x2F;npm 私服</td>
+<td>1C2G + 100G 数据盘</td>
+</tr>
+<tr>
+<td>docker-registry</td>
+<td>192.168.31.202</td>
+<td>registry.lixl.com</td>
+<td>80, 81</td>
+<td>内网 Docker 镜像仓库 + Web UI</td>
+<td>1C2G + 100G 数据盘</td>
+</tr>
+<tr>
+<td>oneapi</td>
+<td>192.168.31.203</td>
+<td>oneapi.lixl.com</td>
+<td>80</td>
+<td>New API &#x2F; One API LLM 网关</td>
+<td>1C2G</td>
+</tr>
+<tr>
+<td>blog</td>
+<td>192.168.31.204</td>
+<td>blog.lixl.com</td>
+<td>80</td>
+<td>nginx 静态博客</td>
+<td>1C2G</td>
+</tr>
+</tbody></table>
+<h2 id="4-vmware-management：虚机全生命周期"><a href="#4-vmware-management：虚机全生命周期" class="headerlink" title="4. vmware-management：虚机全生命周期"></a>4. vmware-management：虚机全生命周期</h2><p>仓库：<code>git@gitee.com:lixlelead/vmware-management.git</code>（PowerShell 5.1，仅依赖 <code>vmrun.exe</code>）</p>
+<h3 id="4-1-设计要点"><a href="#4-1-设计要点" class="headerlink" title="4.1 设计要点"></a>4.1 设计要点</h3><ul>
+<li><strong>模板化克隆</strong>：从 <code>template-clean</code> 快照链接克隆，克隆时重建重复 MAC 并设 <code>uuid.action = &quot;create&quot;</code>，避免多台虚机 MAC 冲突。</li>
+<li><strong>台账驱动</strong>：<code>inventory/vms.csv</code> 是唯一数据源。改 IP、规格、用途只改台账，脚本不动。</li>
+<li><strong>批量运维</strong>：<code>New-Lab.ps1</code> 按台账批量建 <code>target</code>；<code>Start-VM.ps1</code> &#x2F; <code>Stop-VM.ps1</code> 支持单台、按组、全部。</li>
+<li><strong>快照管理</strong>：创建 &#x2F; 列出 &#x2F; 回滚（<code>New-Snapshot.ps1</code>、<code>Show-Snapshots.ps1</code>、<code>Restore-Snapshot.ps1</code>）。</li>
+<li><strong>健康检查</strong>：电源状态 + ping + 端口 + HTTP + 客机内存&#x2F;磁盘，支持 <code>-Json</code> 和退出码，能接监控。</li>
+<li><strong>开机自启</strong>：注册 <code>VMwareLab-Autostart</code> 计划任务，延迟 60 秒后台拉起 5 台 target，无需用户登录。</li>
+<li><strong>关机保护</strong>：组策略关机脚本先软关客机，超时再强制断电，避免直接断电损坏 Nexus &#x2F; registry 数据。</li>
+</ul>
+<h3 id="4-2-目录结构"><a href="#4-2-目录结构" class="headerlink" title="4.2 目录结构"></a>4.2 目录结构</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">vmware-management/</span><br><span class="line">├─ README.md</span><br><span class="line">├─ AGENTS.md                   # 仓库约定（含自动提交规则）</span><br><span class="line">├─ config/</span><br><span class="line">│  ├─ settings.example.psd1    # 配置模板</span><br><span class="line">│  └─ settings.psd1            # 本地实际配置（gitignore）</span><br><span class="line">├─ inventory/</span><br><span class="line">│  └─ vms.csv                  # 虚拟机台账</span><br><span class="line">├─ docs/                       # 各服务部署/运维文档</span><br><span class="line">└─ scripts/</span><br><span class="line">   ├─ Common.ps1               # 公共函数</span><br><span class="line">   ├─ New-VMFromTemplate.ps1   # 从模板克隆</span><br><span class="line">   ├─ New-Lab.ps1              # 按台账批量创建</span><br><span class="line">   ├─ Get-VMStatus.ps1         # 查看状态</span><br><span class="line">   ├─ Test-VMHealth.ps1        # 健康检查</span><br><span class="line">   ├─ Start-VM.ps1 / Stop-VM.ps1</span><br><span class="line">   ├─ Start-Autostart.ps1 / Register-AutostartTask.ps1</span><br><span class="line">   ├─ Stop-AllOnShutdown.ps1 / Register-ShutdownScript.ps1</span><br><span class="line">   ├─ Set-VMResources.ps1</span><br><span class="line">   ├─ New-Snapshot.ps1 / Show-Snapshots.ps1 / Restore-Snapshot.ps1</span><br><span class="line">   └─ guest/prepare-template.sh</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-3-快速开始"><a href="#4-3-快速开始" class="headerlink" title="4.3 快速开始"></a>4.3 快速开始</h3><figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 准备配置</span></span><br><span class="line"><span class="built_in">Copy-Item</span> .\config\settings.example.psd1 .\config\settings.psd1</span><br><span class="line">notepad .\config\settings.psd1     <span class="comment"># 填 vmrun 路径、VmRoot、模板 .vmx</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 检查环境</span></span><br><span class="line">.\scripts\<span class="built_in">Get-VMStatus</span>.ps1</span><br><span class="line">.\scripts\<span class="built_in">Test-VMHealth</span>.ps1 <span class="literal">-Target</span> <span class="literal">-Http</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 链接克隆全部 target（先看计划）</span></span><br><span class="line">.\scripts\<span class="built_in">New-Lab</span>.ps1 <span class="literal">-Linked</span> <span class="literal">-SnapshotName</span> template<span class="literal">-clean</span> <span class="literal">-WhatIf</span></span><br><span class="line">.\scripts\<span class="built_in">New-Lab</span>.ps1 <span class="literal">-Linked</span> <span class="literal">-SnapshotName</span> template<span class="literal">-clean</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 日常操作</span></span><br><span class="line">.\scripts\<span class="built_in">Start-VM</span>.ps1 <span class="literal">-Target</span></span><br><span class="line">.\scripts\<span class="built_in">Stop-VM</span>.ps1 <span class="literal">-All</span></span><br><span class="line">.\scripts\<span class="built_in">New-Snapshot</span>.ps1 <span class="literal">-All</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 注册自动化（管理员 PowerShell）</span></span><br><span class="line">.\scripts\<span class="built_in">Register-AutostartTask</span>.ps1</span><br><span class="line">.\scripts\<span class="built_in">Register-ShutdownScript</span>.ps1</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-4-踩坑记录"><a href="#4-4-踩坑记录" class="headerlink" title="4.4 踩坑记录"></a>4.4 踩坑记录</h3><ol>
+<li><strong>必须用脚本启停</strong>，不要从 Workstation 界面点启动：界面启动的实例 <code>vmrun</code> 可能看不到，关机钩子管不到它。</li>
+<li><strong><code>vmrun list</code> 按会话隔离</strong>：SYSTEM 会话启动的虚机在桌面会话里不可见，判断状态别信 <code>vmrun list</code>，用 ping &#x2F; HTTP。</li>
+<li><strong>模板目录和 <code>template-clean</code> 快照链不能删也不能移</strong>，链接克隆依赖它们，一动全部虚机失效。</li>
+<li><strong>模板机必须关机才能克隆</strong>。</li>
+<li>密码、<code>config/settings.psd1</code>、<code>logs/</code> 都不入库。</li>
+<li>重大变更前先打快照，命名 <code>auto-yyyyMMdd-HHmmss</code>，出问题直接回滚。</li>
+</ol>
+<h2 id="5-xiaomi-router-skill：路由器侧固定-IP"><a href="#5-xiaomi-router-skill：路由器侧固定-IP" class="headerlink" title="5. xiaomi-router-skill：路由器侧固定 IP"></a>5. xiaomi-router-skill：路由器侧固定 IP</h2><p>仓库：<code>git@gitee.com:lixlelead/xiaomi-router-skill.git</code>（Python 3.10+，依赖 <code>requests</code>）</p>
+<h3 id="5-1-设计要点"><a href="#5-1-设计要点" class="headerlink" title="5.1 设计要点"></a>5.1 设计要点</h3><ul>
+<li><strong>走局域网本地 API</strong>，不碰小米云，所有请求都在内网完成。</li>
+<li><strong>双算法登录</strong>：按固件 <code>newEncryptMode</code> 自动选 SHA1 &#x2F; SHA256，失败自动切换重试。</li>
+<li><strong>新旧固件兼容</strong>：同时适配 <code>/api/...</code> 和 <code>/cgi-bin/luci/api/...</code> 两类路径、两种 <code>device_list</code> 格式。</li>
+<li><strong>安全绑定</strong>：<code>bind</code> 前校验 MAC 格式、IP 合法性、是否在 LAN 网段、是否与路由器&#x2F;其它设备冲突，成功后回读确认。</li>
+<li><strong>凭据不落盘</strong>：密码只从 <code>--password</code>、<code>MIWIFI_PASSWORD</code> 环境变量或交互输入读，不写磁盘、不打印明文&#x2F;哈希。</li>
+<li><strong>危险操作保护</strong>：<code>unbind-all</code> 必须带 <code>--yes</code>；<code>raw</code> 调用改动类接口默认拒绝。</li>
+<li><strong>防爆破</strong>：限制登录尝试次数，避免触发路由器临时封禁。</li>
+</ul>
+<h3 id="5-2-结构与命令"><a href="#5-2-结构与命令" class="headerlink" title="5.2 结构与命令"></a>5.2 结构与命令</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">xiaomi-router-skill/</span><br><span class="line">├─ SKILL.md                    # 说明与使用流程</span><br><span class="line">├─ scripts/</span><br><span class="line">│  └─ miwifi.py                # 主脚本</span><br><span class="line">└─ references/</span><br><span class="line">   └─ api.md                   # 接口、认证算法与错误码</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>check</code></td>
+<td>连通性、型号&#x2F;固件、加密模式、登录检查</td>
+</tr>
+<tr>
+<td><code>devices [--json] [--all]</code></td>
+<td>列出接入设备</td>
+</tr>
+<tr>
+<td><code>bindings [--json]</code></td>
+<td>列出静态 IP 绑定</td>
+</tr>
+<tr>
+<td><code>bind --mac &lt;mac&gt; --ip &lt;ip&gt; [--replace] [--subnet CIDR] [--allow-any-ip]</code></td>
+<td>新增&#x2F;替换绑定</td>
+</tr>
+<tr>
+<td><code>unbind --mac &lt;mac&gt;</code></td>
+<td>删除单个绑定</td>
+</tr>
+<tr>
+<td><code>unbind-all --yes</code></td>
+<td>清空所有绑定</td>
+</tr>
+<tr>
+<td><code>status [--json]</code></td>
+<td>路由器运行状态</td>
+</tr>
+<tr>
+<td><code>probe [--json]</code></td>
+<td>探测固件可用只读接口</td>
+</tr>
+<tr>
+<td><code>raw --path api/... [--method GET|POST] [--data k=v] [--param k=v] [--yes]</code></td>
+<td>直接调接口（排错用）</td>
+</tr>
+</tbody></table>
+<p>通用参数：<code>--host</code>、<code>--password</code>、<code>--token</code>、<code>--timeout</code>、<code>--json</code>、<code>--verbose</code>。</p>
+<h3 id="5-3-快速开始"><a href="#5-3-快速开始" class="headerlink" title="5.3 快速开始"></a>5.3 快速开始</h3><figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 环境检查（型号、固件、登录）</span></span><br><span class="line">python .\scripts\miwifi.py check <span class="literal">--host</span> <span class="number">192.168</span>.<span class="number">31.1</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看接入设备与已有绑定</span></span><br><span class="line">python .\scripts\miwifi.py devices <span class="literal">--host</span> <span class="number">192.168</span>.<span class="number">31.1</span></span><br><span class="line">python .\scripts\miwifi.py bindings <span class="literal">--host</span> <span class="number">192.168</span>.<span class="number">31.1</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 绑定固定 IP（建议绑到 DHCP 池之外）</span></span><br><span class="line"><span class="variable">$env:MIWIFI_PASSWORD</span> = <span class="built_in">Read-Host</span> <span class="string">&quot;路由器管理密码&quot;</span></span><br><span class="line">python .\scripts\miwifi.py bind <span class="literal">--host</span> <span class="number">192.168</span>.<span class="number">31.1</span> <span class="literal">--mac</span> AA:BB:CC:DD:EE:FF <span class="literal">--ip</span> <span class="number">192.168</span>.<span class="number">31.200</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="5-4-常见问题"><a href="#5-4-常见问题" class="headerlink" title="5.4 常见问题"></a>5.4 常见问题</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 &#x2F; 处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连接超时</td>
+<td>确认与路由器同网段；<code>--host</code> 用管理 IP，别用域名</td>
+</tr>
+<tr>
+<td>登录失败 &#x2F; <code>invalid-auth</code></td>
+<td>确认密码；脚本会自动切 SHA1&#x2F;SHA256</td>
+</tr>
+<tr>
+<td><code>Invalid nonce (1582)</code></td>
+<td>会话未释放，等几秒重试</td>
+</tr>
+<tr>
+<td><code>mac_bind</code> 返回 1523</td>
+<td>新固件要求 <code>data=[&#123;&quot;ip&quot;,&quot;mac&quot;,&quot;name&quot;&#125;]</code>，脚本已优先用新格式</td>
+</tr>
+<tr>
+<td>绑定成功但设备 IP 没变</td>
+<td>设备需重连 Wi-Fi 或续租 DHCP</td>
+</tr>
+<tr>
+<td>中文乱码</td>
+<td>先 <code>chcp 65001</code> 切 UTF-8 控制台</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>已在 Xiaomi AX3000T（RD03v2，固件 2.0.28）实测通过：登录、设备列表、绑定&#x2F;解绑、绑定列表。</p>
+</blockquote>
+<h2 id="6-两个项目怎么配合"><a href="#6-两个项目怎么配合" class="headerlink" title="6. 两个项目怎么配合"></a>6. 两个项目怎么配合</h2><p>虚机克隆会产生新 MAC，而固定 IP 由路由器按 MAC 下发，所以标准流程是「克隆 → 绑 MAC → 验健康」：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 克隆/创建虚机，记录新 MAC（inventory/vms.csv）</span></span><br><span class="line">.\scripts\<span class="built_in">New-Lab</span>.ps1 <span class="literal">-Linked</span> <span class="literal">-SnapshotName</span> template<span class="literal">-clean</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 把新 MAC 绑定到预期 IP</span></span><br><span class="line"><span class="variable">$env:MIWIFI_PASSWORD</span> = <span class="built_in">Read-Host</span> <span class="string">&quot;路由器管理密码&quot;</span></span><br><span class="line">python D:\docs\xiaomi<span class="literal">-router-skill</span>\scripts\miwifi.py bind <span class="literal">--host</span> <span class="number">192.168</span>.<span class="number">31.1</span> `</span><br><span class="line">    <span class="literal">--mac</span> &lt;MAC&gt; <span class="literal">--ip</span> &lt;IP&gt; <span class="literal">--subnet</span> <span class="number">192.168</span>.<span class="number">31.0</span>/<span class="number">24</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 健康检查</span></span><br><span class="line">.\scripts\<span class="built_in">Test-VMHealth</span>.ps1 <span class="literal">-Target</span> <span class="literal">-Http</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="7-当前状态与待办"><a href="#7-当前状态与待办" class="headerlink" title="7. 当前状态与待办"></a>7. 当前状态与待办</h2><p>已完成：</p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 5 台 target 虚机创建完成并运行</li>
+<li><input checked="" disabled="" type="checkbox"> 开机自启、关机钩子已注册</li>
+<li><input checked="" disabled="" type="checkbox"> 旧 3 台克隆与 <code>centos7_app2</code> 已清理（2026-11-20）</li>
+<li><input checked="" disabled="" type="checkbox"> <code>.200</code> ~ <code>.204</code> 的 MAC 绑定全部完成</li>
+<li><input checked="" disabled="" type="checkbox"> 路由器脚本在 AX3000T 实测通过，新固件 <code>mac_bind</code> 参数格式与 <code>lanmask</code> 网段推断已支持</li>
+</ul>
+<p>待办：</p>
+<ul>
+<li><input disabled="" type="checkbox"> <code>.75</code> 上的 Nexus 数据导入 <code>.201</code></li>
+<li><input disabled="" type="checkbox"> 系统盘重建为 20 GB（当前实际 500 GB）</li>
+<li><input disabled="" type="checkbox"> 路由器 DHCP DNS 切到 <code>192.168.31.200</code></li>
+<li><input disabled="" type="checkbox"> 修改 AdGuard &#x2F; New API 初始密码</li>
+<li><input disabled="" type="checkbox"> xiaomi-router-skill 补更多固件型号兼容性验证</li>
+</ul>
+<blockquote>
+<p>过渡期现状：路由器下发的 DNS 还是旧地址，5 台客机暂固定 DNS <code>.200</code>；等路由器 DHCP DNS 切到 <code>.200</code> 后再改回自动获取。</p>
+</blockquote>
+<h2 id="8-仓库信息"><a href="#8-仓库信息" class="headerlink" title="8. 仓库信息"></a>8. 仓库信息</h2><table>
+<thead>
+<tr>
+<th>项</th>
+<th>vmware-management</th>
+<th>xiaomi-router-skill</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语言</td>
+<td>PowerShell 5.1</td>
+<td>Python 3.10+</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td><code>vmrun.exe</code>（VMware Workstation）</td>
+<td><code>requests</code></td>
+</tr>
+<tr>
+<td>托管</td>
+<td>Gitee &#x2F; <code>lixlelead</code></td>
+<td>Gitee &#x2F; <code>lixlelead</code></td>
+</tr>
+<tr>
+<td>提交规范</td>
+<td><code>feat/fix/docs/chore/refactor</code> + 中文说明</td>
+<td>Conventional Commits</td>
+</tr>
+<tr>
+<td>许可证</td>
+<td>—</td>
+<td>MIT</td>
+</tr>
+</tbody></table>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">git clone git@gitee.com:lixlelead/vmware<span class="literal">-management</span>.git</span><br><span class="line">git clone git@gitee.com:lixlelead/xiaomi<span class="literal">-router-skill</span>.git</span><br></pre></td></tr></table></figure>
+
+<h2 id="相关文章"><a href="#相关文章" class="headerlink" title="相关文章"></a>相关文章</h2><ul>
+<li><a href="/hexoblog/20261120220115.html" title="net.ipv4.ip_forward&#x3D;0 导致 docker 容器无法与外部通信">net.ipv4.ip_forward&#x3D;0 导致 docker 容器无法与外部通信</a></li>
+<li><a href="/hexoblog/20261116184931.html" title="Spring Boot 应用 Docker 部署规范（含日志）">Spring Boot 应用 Docker 部署规范（含日志）</a></li>
+<li><a href="/hexoblog/20261116192315.html" title="Docker + Nginx 部署前端项目规范">Docker + Nginx 部署前端项目规范</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/%E8%BF%90%E7%BB%B4/" rel="tag"># 运维</a>
+              <a href="/hexoblog/tags/%E5%86%85%E7%BD%91/" rel="tag"># 内网</a>
+              <a href="/hexoblog/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" rel="tag"># 虚拟机</a>
+              <a href="/hexoblog/tags/VMware/" rel="tag"># VMware</a>
+              <a href="/hexoblog/tags/%E8%B7%AF%E7%94%B1%E5%99%A8/" rel="tag"># 路由器</a>
+              <a href="/hexoblog/tags/DHCP/" rel="tag"># DHCP</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261120220115.html" rel="prev" title="net.ipv4.ip_forward=0 导致 docker 容器无法与外部通信">
+      <i class="fa fa-chevron-left"></i> net.ipv4.ip_forward=0 导致 docker 容器无法与外部通信
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261121015557.html" rel="next" title="在家搭一套内网实验室，到底值不值">
+      在家搭一套内网实验室，到底值不值 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%83%8C%E6%99%AF%E4%B8%8E%E7%9B%AE%E6%A0%87"><span class="nav-number">1.</span> <span class="nav-text">1. 背景与目标</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84"><span class="nav-number">2.</span> <span class="nav-text">2. 整体架构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E8%99%9A%E6%8B%9F%E6%9C%BA%E5%8F%B0%E8%B4%A6"><span class="nav-number">3.</span> <span class="nav-text">3. 虚拟机台账</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-vmware-management%EF%BC%9A%E8%99%9A%E6%9C%BA%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-number">4.</span> <span class="nav-text">4. vmware-management：虚机全生命周期</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E8%AE%BE%E8%AE%A1%E8%A6%81%E7%82%B9"><span class="nav-number">4.1.</span> <span class="nav-text">4.1 设计要点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84"><span class="nav-number">4.2.</span> <span class="nav-text">4.2 目录结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="nav-number">4.3.</span> <span class="nav-text">4.3 快速开始</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95"><span class="nav-number">4.4.</span> <span class="nav-text">4.4 踩坑记录</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-xiaomi-router-skill%EF%BC%9A%E8%B7%AF%E7%94%B1%E5%99%A8%E4%BE%A7%E5%9B%BA%E5%AE%9A-IP"><span class="nav-number">5.</span> <span class="nav-text">5. xiaomi-router-skill：路由器侧固定 IP</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E8%AE%BE%E8%AE%A1%E8%A6%81%E7%82%B9"><span class="nav-number">5.1.</span> <span class="nav-text">5.1 设计要点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E7%BB%93%E6%9E%84%E4%B8%8E%E5%91%BD%E4%BB%A4"><span class="nav-number">5.2.</span> <span class="nav-text">5.2 结构与命令</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="nav-number">5.3.</span> <span class="nav-text">5.3 快速开始</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">5.4.</span> <span class="nav-text">5.4 常见问题</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E4%B8%A4%E4%B8%AA%E9%A1%B9%E7%9B%AE%E6%80%8E%E4%B9%88%E9%85%8D%E5%90%88"><span class="nav-number">6.</span> <span class="nav-text">6. 两个项目怎么配合</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E5%BD%93%E5%89%8D%E7%8A%B6%E6%80%81%E4%B8%8E%E5%BE%85%E5%8A%9E"><span class="nav-number">7.</span> <span class="nav-text">7. 当前状态与待办</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E4%BB%93%E5%BA%93%E4%BF%A1%E6%81%AF"><span class="nav-number">8.</span> <span class="nav-text">8. 仓库信息</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9B%B8%E5%85%B3%E6%96%87%E7%AB%A0"><span class="nav-number">9.</span> <span class="nav-text">相关文章</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">109</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : 'e267f53299156b0884606fbd0e95d708',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

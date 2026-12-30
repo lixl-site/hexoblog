@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="2026-12-04 整理。这篇解决一个具体问题：看到一个工厂&#x2F;企业的系统清单，怎么判断每个系统该放在哪一层、和谁对接、边界在哪。 顺带把最容易混淆的几组系统（MES vs ERP、SCADA vs DCS、PLM vs MES）拆开对比。 与本系列另两篇的关系：CAD &#x2F; CAE &#x2F; CAM 到 PDM &#x2F; PLM 概念梳理日志 讲缩写是什么，从跨行业系">
+<meta property="og:type" content="article">
+<meta property="og:title" content="普渡模型分层与每层系统对比">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261204132637.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="2026-12-04 整理。这篇解决一个具体问题：看到一个工厂&#x2F;企业的系统清单，怎么判断每个系统该放在哪一层、和谁对接、边界在哪。 顺带把最容易混淆的几组系统（MES vs ERP、SCADA vs DCS、PLM vs MES）拆开对比。 与本系列另两篇的关系：CAD &#x2F; CAE &#x2F; CAM 到 PDM &#x2F; PLM 概念梳理日志 讲缩写是什么，从跨行业系">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-04T05:26:37.000Z">
+<meta property="article:modified_time" content="2026-12-04T05:29:50.573Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="普渡模型">
+<meta property="article:tag" content="Purdue">
+<meta property="article:tag" content="ISA-95">
+<meta property="article:tag" content="IEC62443">
+<meta property="article:tag" content="OT">
+<meta property="article:tag" content="IT">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261204132637.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>普渡模型分层与每层系统对比 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261204132637.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          普渡模型分层与每层系统对比
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-12-04 13:26:37 / 修改时间：13:29:50" itemprop="dateCreated datePublished" datetime="2026-12-04T13:26:37+08:00">2026-12-04</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>2026-12-04 整理。这篇解决一个具体问题：<strong>看到一个工厂&#x2F;企业的系统清单，怎么判断每个系统该放在哪一层、和谁对接、边界在哪。</strong> 顺带把最容易混淆的几组系统（MES vs ERP、SCADA vs DCS、PLM vs MES）拆开对比。</p>
+<p>与本系列另两篇的关系：<a href="/hexoblog/20261204132622.html" title="CAD &#x2F; CAE &#x2F; CAM 到 PDM &#x2F; PLM 概念梳理日志">CAD &#x2F; CAE &#x2F; CAM 到 PDM &#x2F; PLM 概念梳理日志</a> 讲缩写是什么，<a href="/hexoblog/20261204132624.html" title="从跨行业系统对比到机械制造 PLM">从跨行业系统对比到机械制造 PLM</a> 讲行业间为什么不一样；本篇讲<strong>纵向分层</strong>——这些系统在运行时架构里各站哪一级。</p>
+</blockquote>
+<blockquote>
+<p><strong>一句话总结</strong>：普渡模型按”<strong>离物理过程有多远</strong>“把人、设备、系统排成 0~5 层，中间用 DMZ 隔开 IT 与 OT。它描述的是<strong>功能职责</strong>，不是软件品类，更不是安全区——同一套系统在不同标准里层号会差一级，真正稳定的是”它回答什么问题、时间尺度多长、归谁管”。</p>
+</blockquote>
+<h2 id="1-为什么需要分层"><a href="#1-为什么需要分层" class="headerlink" title="1. 为什么需要分层"></a>1. 为什么需要分层</h2><p>分层不是画图好看，它同时解决三件事：</p>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>不分层会怎样</th>
+<th>分层后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>确定性与性能</strong></td>
+<td>报表查询、杀毒扫描的流量冲进控制网，挤占实时通信</td>
+<td>控制网只承载控制流量，扫描周期稳定</td>
+</tr>
+<tr>
+<td><strong>安全边界</strong></td>
+<td>IT 域一台中毒的电脑可以直达 PLC</td>
+<td>所有跨域流量在 DMZ 落地，逐跳受控</td>
+</tr>
+<tr>
+<td><strong>责任划分</strong></td>
+<td>出事互相甩锅，”这是网络问题还是工艺问题”</td>
+<td>每层有明确归属：设备 &#x2F; 自动化 &#x2F; 生产 &#x2F; IT</td>
+</tr>
+</tbody></table>
+<p>一句话：<strong>分层是用”距离”换”确定性”和”可追责”。</strong></p>
+<h2 id="2-先把三个模型分清"><a href="#2-先把三个模型分清" class="headerlink" title="2. 先把三个模型分清"></a>2. 先把三个模型分清</h2><p>经常被混着说的三样东西，其实各管一段：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>出身</th>
+<th>主要关心</th>
+<th>层级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Purdue 模型 &#x2F; PERA</strong></td>
+<td>1990 年代，普渡大学 Theodore J. Williams 与 Industry-Purdue University Consortium</td>
+<td>工业控制与企业业务之间的关系（功能参考模型）</td>
+<td>0–5（常见再加 3.5 DMZ）</td>
+</tr>
+<tr>
+<td><strong>ISA-95 &#x2F; IEC 62264</strong></td>
+<td>1990 年代中期起，基于普渡参考模型形式化</td>
+<td><strong>企业系统与制造执行的接口</strong>，尤其是 <strong>L3–L4 之间</strong></td>
+<td>0–4</td>
+</tr>
+<tr>
+<td><strong>IEC 62443（原 ISA-99）</strong></td>
+<td>工控信息安全标准族</td>
+<td><strong>分区（zone）与管道（conduit）</strong>、安全等级 SL</td>
+<td>不按层，按风险</td>
+</tr>
+</tbody></table>
+<p>三个关键澄清：</p>
+<ol>
+<li><strong>ISA-95 只有 0–4</strong>，它最核心的贡献是把 L3（制造运营）与 L4（业务计划）的边界说清楚；普渡模型多出来的 L5 是”企业&#x2F;集团”。</li>
+<li><strong>L3.5 的 DMZ 不在原始模型里</strong>，是 IT&#x2F;OT 融合之后形成的实践惯例，NIST SP 800-82 Rev.3 采纳了这种画法。看到把 L3 直接标成 DMZ 的图，基本可以判定画错了——DMZ 没有生产运营功能，只做中介。</li>
+<li><strong>层级 ≠ 安全区</strong>。普渡层级按”功能”分，IEC 62443 的分区按”风险与安全需求”分，两者经常交叉。正确顺序是：先用普渡模型把资产归层，再按风险划区、按区定义管道。</li>
+</ol>
+<blockquote>
+<p>还有一个必须知道的事实：<strong>同一系统在不同资料里层号不一样</strong>。OPC 10030 把 PLC&#x2F;DCS 放在 L2、SCADA 归到 L3；Rockwell 的 CPwE 把控制器放 L1、HMI 放 L2；维基版普渡图把 DCS&#x2F;HMI&#x2F;SCADA 都画在 L2。所以争论”SCADA 到底第几层”没有意义——<strong>看它干什么活，而不是看它被标了几号。</strong></p>
+</blockquote>
+<h2 id="3-全景：0–5-层-DMZ"><a href="#3-全景：0–5-层-DMZ" class="headerlink" title="3. 全景：0–5 层 + DMZ"></a>3. 全景：0–5 层 + DMZ</h2><pre class="mermaid">graph TB
+    L5["L5 企业层<br/>集团 ERP / BI / 邮件 / 身份认证"]
+    L4["L4 业务计划与物流<br/>ERP / PLM / SCM / CRM / SRM"]
+    D["L3.5 工业 DMZ<br/>历史库副本 / 跳板机 / OPC UA 网关 / 补丁分发"]
+    L3["L3 制造运营<br/>MES / APS / WMS / LIMS / CMMS / Historian"]
+    L2["L2 监控层<br/>SCADA / HMI / DCS 操作站 / 报警服务器"]
+    L1["L1 基本控制<br/>PLC / DCS 控制器 / SIS / RTU / 运动控制"]
+    L0["L0 现场设备<br/>传感器 / 执行器 / 阀门 / 变频器 / 仪表"]
+    ENG["工程设计域<br/>CAD / CAE / CAPP / CAM<br/>（不属于运行时分层）"]
+
+    L5 --> L4 --> D --> L3 --> L2 --> L1 --> L0
+    ENG -.-> L3
+    ENG -.-> L4</pre>
+
+<h3 id="一张表打尽六层"><a href="#一张表打尽六层" class="headerlink" title="一张表打尽六层"></a>一张表打尽六层</h3><table>
+<thead>
+<tr>
+<th>层</th>
+<th>干什么</th>
+<th>时间尺度</th>
+<th>典型系统</th>
+<th>数据形态</th>
+<th>常见协议</th>
+<th>归属</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>L0</strong></td>
+<td>物理过程本身</td>
+<td>毫秒级</td>
+<td>传感器、变送器、执行器、阀门、变频器、电机、机器人本体</td>
+<td>模拟量 &#x2F; 开关量</td>
+<td>4–20mA、HART、IO-Link</td>
+<td>设备 &#x2F; 电气</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>直接控制物理过程</td>
+<td>1–100 ms</td>
+<td>PLC、DCS 控制器、RTU、SIS、运动控制器、CNC 控制器</td>
+<td>实时 I&#x2F;O、扫描周期</td>
+<td>Profinet、EtherNet&#x2F;IP、Modbus、EtherCAT、Profibus</td>
+<td>自动化 &#x2F; 仪表</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>监视与操作</td>
+<td>0.1–1 s</td>
+<td>SCADA、HMI、DCS 操作站、报警服务器、工程师站</td>
+<td>时序、报警事件</td>
+<td>OPC DA&#x2F;UA、Modbus TCP、私有协议</td>
+<td>中控 &#x2F; 生产</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>制造运营管理</td>
+<td>秒 – 班次</td>
+<td>MES&#x2F;MOM、APS、WMS、LIMS、CMMS&#x2F;EAM、QMS、EMS、Historian</td>
+<td>工单 &#x2F; 批次 &#x2F; 物料事务 + 聚合时序</td>
+<td>OPC UA、MQTT、SQL、REST、B2MML</td>
+<td>制造 IT &#x2F; 生产管理</td>
+</tr>
+<tr>
+<td><strong>L3.5</strong></td>
+<td>IT 与 OT 的中介</td>
+<td>—</td>
+<td>历史库副本、跳板机、补丁&#x2F;杀毒分发、OPC UA 网关、代理、单向网关</td>
+<td>转发副本</td>
+<td>OPC UA、HTTPS、MQTT</td>
+<td>IT 安全 + OT</td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>业务计划与物流</td>
+<td>天 – 周</td>
+<td>ERP、PLM、SCM、CRM&#x2F;SRM、财务</td>
+<td>主数据、事务</td>
+<td>REST&#x2F;SOAP、IDoc&#x2F;BAPI、EDI</td>
+<td>IT</td>
+</tr>
+<tr>
+<td><strong>L5</strong></td>
+<td>企业 &#x2F; 集团</td>
+<td>月 – 季</td>
+<td>集团 ERP、合并报表、BI &#x2F; 数仓 &#x2F; 数据湖、邮件、IAM</td>
+<td>汇总指标</td>
+<td>API、批量导入</td>
+<td>IT &#x2F; 集团</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>这张表的”时间尺度”一列是最好用的判据：<strong>看到”毫秒”就是 L0&#x2F;L1，”秒”是 L2&#x2F;L3，”天”以上归 L4&#x2F;L5。</strong> 一个系统声称自己覆盖全层，基本可以断定它在某一层做得很薄。</p>
+</blockquote>
+<h2 id="4-逐层系统对比"><a href="#4-逐层系统对比" class="headerlink" title="4. 逐层系统对比"></a>4. 逐层系统对比</h2><h3 id="4-1-L0-现场设备：不是”软件”，但决定上层一切"><a href="#4-1-L0-现场设备：不是”软件”，但决定上层一切" class="headerlink" title="4.1 L0 现场设备：不是”软件”，但决定上层一切"></a>4.1 L0 现场设备：不是”软件”，但决定上层一切</h3><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>例子</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检测类</td>
+<td>温度&#x2F;压力&#x2F;流量&#x2F;液位变送器、光电开关、编码器、称重</td>
+<td>量程、精度、响应时间、防爆等级</td>
+</tr>
+<tr>
+<td>执行类</td>
+<td>调节阀、电磁阀、变频器、伺服、气缸</td>
+<td>行程、力矩、定位精度</td>
+</tr>
+<tr>
+<td>识别类</td>
+<td>RFID、条码、机器视觉</td>
+<td>识别率、节拍</td>
+</tr>
+<tr>
+<td>通信类</td>
+<td>IO-Link 主站、远程 I&#x2F;O、边缘网关</td>
+<td>是否具备诊断与参数化能力</td>
+</tr>
+</tbody></table>
+<p>L0 的安全特征是<strong>大量现场协议本身无法认证</strong>（传感器信号可以被重放、篡改、伪造），所以真正的防线在 L1&#x2F;L2 的隔离与额外校验，而不是指望现场设备自己防。</p>
+<h3 id="4-2-L1-基本控制：PLC-vs-DCS-vs-SIS-vs-运动控制"><a href="#4-2-L1-基本控制：PLC-vs-DCS-vs-SIS-vs-运动控制" class="headerlink" title="4.2 L1 基本控制：PLC vs DCS vs SIS vs 运动控制"></a>4.2 L1 基本控制：PLC vs DCS vs SIS vs 运动控制</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th><strong>PLC</strong></th>
+<th><strong>DCS</strong></th>
+<th><strong>SIS</strong></th>
+<th><strong>运动控制 &#x2F; CNC</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定位</td>
+<td>离散逻辑、单机或产线控制</td>
+<td>连续过程控制，回路调节 + 全局数据库</td>
+<td>安全联锁，独立于基本控制</td>
+<td>高精度位置与轨迹控制</td>
+</tr>
+<tr>
+<td>典型行业</td>
+<td>离散制造、包装、物流、汽车</td>
+<td>化工、石化、电力、制药、冶金</td>
+<td>化工、油气、冶金</td>
+<td>机床、机器人、电子装配</td>
+</tr>
+<tr>
+<td>组态方式</td>
+<td>梯形图、ST、FBD</td>
+<td>功能块、回路组态、批量（ISA-88）</td>
+<td>认证功能块、联锁逻辑、因果图</td>
+<td>G 代码 + 伺服参数</td>
+</tr>
+<tr>
+<td>冗余</td>
+<td>可选</td>
+<td>通常标配（控制器&#x2F;网络&#x2F;电源）</td>
+<td>标配，且<strong>必须与 BPCS 物理隔离</strong></td>
+<td>视工艺要求</td>
+</tr>
+<tr>
+<td>关键指标</td>
+<td>扫描周期、I&#x2F;O 点数</td>
+<td>回路数、可用性</td>
+<td><strong>SIL 等级</strong>（SIL2&#x2F;3）</td>
+<td>插补周期、定位精度</td>
+</tr>
+<tr>
+<td>常见厂商</td>
+<td>西门子 S7、罗克韦尔 ControlLogix、三菱 MELSEC</td>
+<td>艾默生 DeltaV、霍尼韦尔 Experion、横河 CENTUM</td>
+<td>HIMA、Triconex、DeltaV SIS</td>
+<td>西门子 SINUMERIK、发那科、倍福</td>
+</tr>
+</tbody></table>
+<p>三个容易说错的点：</p>
+<ul>
+<li><strong>DCS ≠ 大号 PLC</strong>。差别不只在规模，而在”控制器 + 网络 + 操作站 + 组态数据库”是否一体化，以及是否以回路和全局数据库为中心。</li>
+<li>**SIS 不是”多一层保护”**，而是一套独立的安全功能实现，共用 BPCS 就失去了意义。</li>
+<li><strong>CNC 控制器</strong>在分层里常被漏掉：它既是 L1 的执行设备，又通过程序与 L2&#x2F;L3 交换工艺参数。</li>
+</ul>
+<h3 id="4-3-L2-监控层：SCADA-vs-HMI-vs-DCS-操作站"><a href="#4-3-L2-监控层：SCADA-vs-HMI-vs-DCS-操作站" class="headerlink" title="4.3 L2 监控层：SCADA vs HMI vs DCS 操作站"></a>4.3 L2 监控层：SCADA vs HMI vs DCS 操作站</h3><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>SCADA</strong></th>
+<th><strong>HMI</strong></th>
+<th><strong>DCS 操作站</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>覆盖范围</td>
+<td>跨设备、跨站点、广域</td>
+<td>单机 &#x2F; 单线本地</td>
+<td>单个 DCS 系统内</td>
+</tr>
+<tr>
+<td>核心能力</td>
+<td>数据采集 + 远程控制 + 报警 + 趋势</td>
+<td>画面显示与操作</td>
+<td>回路画面、趋势、报警、批量操作</td>
+</tr>
+<tr>
+<td>部署形态</td>
+<td>服务器 + 客户端（可多站）</td>
+<td>触摸屏 &#x2F; 面板机</td>
+<td>与 DCS 一体，随系统交付</td>
+</tr>
+<tr>
+<td>典型产品</td>
+<td>Ignition、WinCC、AVEVA System Platform、iFIX</td>
+<td>西门子 Comfort Panel、威纶通、步科</td>
+<td>DeltaV &#x2F; Experion &#x2F; CENTUM 操作站</td>
+</tr>
+<tr>
+<td>选型判据</td>
+<td>设备分散、协议异构</td>
+<td>单机配套、成本敏感</td>
+<td>过程连续、强调一体化与全局数据库</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>记住一句：<strong>HMI 是”窗口”，不是系统类别。</strong> SCADA 和 DCS 都会带 HMI；把 HMI 单独当成一层系统去招标，通常会买到一块屏而不是一套能力。</p>
+</blockquote>
+<h3 id="4-4-L3-制造运营：这里系统最多，也最容易买重"><a href="#4-4-L3-制造运营：这里系统最多，也最容易买重" class="headerlink" title="4.4 L3 制造运营：这里系统最多，也最容易买重"></a>4.4 L3 制造运营：这里系统最多，也最容易买重</h3><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>管什么</th>
+<th>核心对象</th>
+<th>上下游关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>MES &#x2F; MOM</strong></td>
+<td>工单执行、工序流转、在制品、追溯、绩效</td>
+<td>工单、工序、批次、SN&#x2F;条码</td>
+<td>上接 ERP 工单，下采 L2 数据</td>
+</tr>
+<tr>
+<td><strong>APS</strong></td>
+<td>有限产能排产、插单模拟、交期承诺</td>
+<td>排产计划、资源与约束</td>
+<td>从 ERP 取订单，向 MES 下发工单序列</td>
+</tr>
+<tr>
+<td><strong>WMS</strong></td>
+<td>库位、批次、先进先出、拣配、盘点</td>
+<td>库存、库位、托盘</td>
+<td>与 ERP 对账，与 AGV&#x2F;立库&#x2F;叉车对接</td>
+</tr>
+<tr>
+<td><strong>LIMS</strong></td>
+<td>取样、检验、结果判定、留样</td>
+<td>样品、检验项、规格限</td>
+<td>向 MES&#x2F;QMS 提供放行判定</td>
+</tr>
+<tr>
+<td><strong>CMMS &#x2F; EAM</strong></td>
+<td>设备台账、点检、维修工单、备件</td>
+<td>设备、维修工单</td>
+<td>采集 L1&#x2F;L2 运行数据做预测性维护</td>
+</tr>
+<tr>
+<td><strong>QMS</strong></td>
+<td>不合格品、CAPA、SPC、审核</td>
+<td>缺陷、检验批、8D</td>
+<td>与 MES&#x2F;LIMS 联动</td>
+</tr>
+<tr>
+<td><strong>EMS</strong></td>
+<td>能耗采集、分项计量、能效分析</td>
+<td>计量点、能耗指标</td>
+<td>从 L1&#x2F;L2 取数，向 L4 报成本</td>
+</tr>
+<tr>
+<td><strong>Historian</strong></td>
+<td>高频时序归档、趋势、批次追溯</td>
+<td>Tag、时间序列</td>
+<td>从 L1&#x2F;L2 采集，向 L3&#x2F;L4 供数</td>
+</tr>
+</tbody></table>
+<p>选型上最容易出的两个问题：</p>
+<ol>
+<li><strong>MES 与 APS 边界不清</strong>：MES 排的是”工序先后”，APS 排的是”有限产能下的最优顺序”。没有 APS 时 MES 也能排，但一遇到插单和多资源约束就会崩。</li>
+<li><strong>WMS 与 ERP 库存双账</strong>：ERP 管账面库存，WMS 管实物与库位，两边对不上时以谁为准必须提前定，否则月结永远对不平。</li>
+</ol>
+<h3 id="4-5-L3-5-工业-DMZ：五种手段，解决五种不同问题"><a href="#4-5-L3-5-工业-DMZ：五种手段，解决五种不同问题" class="headerlink" title="4.5 L3.5 工业 DMZ：五种手段，解决五种不同问题"></a>4.5 L3.5 工业 DMZ：五种手段，解决五种不同问题</h3><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>作用</th>
+<th>通过性</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>工业防火墙</strong></td>
+<td>按五元组 + 工业协议深度过滤</td>
+<td>双向受控</td>
+<td>分区边界（L2&#x2F;L3、L3&#x2F;DMZ）</td>
+</tr>
+<tr>
+<td><strong>单向网关 &#x2F; 数据二极管</strong></td>
+<td>物理单向，只出不进</td>
+<td>单向</td>
+<td>高安全等级场景下的数据外送</td>
+</tr>
+<tr>
+<td><strong>OPC UA 网关 &#x2F; 代理</strong></td>
+<td>协议转换 + 会话终结，OT 侧不暴露</td>
+<td>应用层受控</td>
+<td>IT 侧只读 OT 数据</td>
+</tr>
+<tr>
+<td><strong>跳板机 &#x2F; 堡垒机</strong></td>
+<td>人员运维的唯一入口，全程审计录制</td>
+<td>人工、限时、可审计</td>
+<td>远程维护、厂商支持</td>
+</tr>
+<tr>
+<td><strong>历史库副本</strong></td>
+<td>数据落地 DMZ，IT 只读副本</td>
+<td>只读</td>
+<td>报表、分析、AI 训练取数</td>
+</tr>
+</tbody></table>
+<p>DMZ 的设计原则只有一条：<strong>所有跨域流量在此终结，不允许”穿墙而过”。</strong> 因此一个合规的 DMZ 里跑的都是”中介服务”，不应该跑生产业务逻辑。</p>
+<h3 id="4-6-L4-业务计划：ERP-vs-PLM-vs-SCM-vs-CRM-x2F-SRM"><a href="#4-6-L4-业务计划：ERP-vs-PLM-vs-SCM-vs-CRM-x2F-SRM" class="headerlink" title="4.6 L4 业务计划：ERP vs PLM vs SCM vs CRM&#x2F;SRM"></a>4.6 L4 业务计划：ERP vs PLM vs SCM vs CRM&#x2F;SRM</h3><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>管什么</th>
+<th>主数据归属</th>
+<th>与制造的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ERP</strong></td>
+<td>订单、采购、库存、生产计划、财务成本</td>
+<td>物料主数据、供应商、客户、价格</td>
+<td>向 MES 下工单，回收产出与成本</td>
+</tr>
+<tr>
+<td><strong>PLM</strong></td>
+<td>需求、设计数据、EBOM、变更、配置</td>
+<td>产品结构、图文档、设计物料</td>
+<td>向 ERP&#x2F;MES 提供 EBOM&#x2F;MBOM 与变更通知</td>
+</tr>
+<tr>
+<td><strong>SCM</strong></td>
+<td>需求预测、供应计划、物流与履约</td>
+<td>供应网络、产能模型</td>
+<td>影响排产与采购策略</td>
+</tr>
+<tr>
+<td><strong>CRM &#x2F; SRM</strong></td>
+<td>客户关系 &#x2F; 供应商关系与寻源</td>
+<td>客户、供应商、合同</td>
+<td>订单来源与供应保障</td>
+</tr>
+</tbody></table>
+<h3 id="4-7-L5-企业层：不是”更大的-ERP”"><a href="#4-7-L5-企业层：不是”更大的-ERP”" class="headerlink" title="4.7 L5 企业层：不是”更大的 ERP”"></a>4.7 L5 企业层：不是”更大的 ERP”</h3><table>
+<thead>
+<tr>
+<th>组成</th>
+<th>职责</th>
+<th>与下层的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>集团 ERP &#x2F; 合并报表</td>
+<td>多法人核算、集团主数据、合并</td>
+<td>收各厂数据，下发集团级策略</td>
+</tr>
+<tr>
+<td>BI &#x2F; 数仓 &#x2F; 数据湖</td>
+<td>指标口径统一、跨厂对比、模型训练</td>
+<td>只读取 DMZ 副本，不回写 OT</td>
+</tr>
+<tr>
+<td>IAM &#x2F; 邮件 &#x2F; 协同</td>
+<td>身份、认证、办公协同</td>
+<td>与 OT 域身份<strong>分离</strong>是常见要求</td>
+</tr>
+</tbody></table>
+<h2 id="5-四组最容易搞混的边界"><a href="#5-四组最容易搞混的边界" class="headerlink" title="5. 四组最容易搞混的边界"></a>5. 四组最容易搞混的边界</h2><h3 id="5-1-MES-vs-ERP（ISA-95-的立身之本）"><a href="#5-1-MES-vs-ERP（ISA-95-的立身之本）" class="headerlink" title="5.1 MES vs ERP（ISA-95 的立身之本）"></a>5.1 MES vs ERP（ISA-95 的立身之本）</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>ERP</th>
+<th>MES</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>回答的问题</td>
+<td><strong>要做什么</strong>：接什么单、买什么料、成本多少</td>
+<td><strong>正在怎么做</strong>：这单做到哪道工序、良率多少、哪批料</td>
+</tr>
+<tr>
+<td>时间尺度</td>
+<td>天 &#x2F; 周 &#x2F; 月</td>
+<td>秒 &#x2F; 分钟 &#x2F; 班次</td>
+</tr>
+<tr>
+<td>主对象</td>
+<td>销售订单、采购订单、库存、财务凭证</td>
+<td>工单、工序、批次、设备、SN</td>
+</tr>
+<tr>
+<td>典型争议</td>
+<td>库存归谁：<strong>ERP 管账面</strong>，MES&#x2F;WMS 管线边与实物</td>
+<td>工单归谁：<strong>ERP 下达</strong>，MES 拆分派工与报工</td>
+</tr>
+</tbody></table>
+<p>判据：<strong>跨过”班次”这条线的事归 ERP，班次之内发生的事归 MES。</strong></p>
+<h3 id="5-2-PLM-x2F-PDM-vs-MES"><a href="#5-2-PLM-x2F-PDM-vs-MES" class="headerlink" title="5.2 PLM &#x2F; PDM vs MES"></a>5.2 PLM &#x2F; PDM vs MES</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>PLM &#x2F; PDM</th>
+<th>MES</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>关心</td>
+<td>这个产品<strong>应该</strong>是什么样</td>
+<td>这一批<strong>实际</strong>做成了什么样</td>
+</tr>
+<tr>
+<td>核心产出</td>
+<td>EBOM、工艺路线（经 CAPP 出 PBOM）、变更</td>
+<td>MBOM 消费、作业指导书执行、实际工时与缺陷</td>
+</tr>
+<tr>
+<td>数据方向</td>
+<td>向下发布（设计 → 制造）</td>
+<td>向上反馈（实际 → 设计改进）</td>
+</tr>
+</tbody></table>
+<p>两者之间的桥是”工艺”：设计给 EBOM，工艺转成 PBOM&#x2F;MBOM，MES 按 MBOM 执行。变更必须走同一条路回来——这也是 PLM 的变更单最终要能追到 MES 批次的原因。</p>
+<h3 id="5-3-SCADA-vs-DCS-vs-HMI"><a href="#5-3-SCADA-vs-DCS-vs-HMI" class="headerlink" title="5.3 SCADA vs DCS vs HMI"></a>5.3 SCADA vs DCS vs HMI</h3><ul>
+<li><strong>SCADA</strong>：强调”采集 + 监视 + 远程控制”，设备分散、协议异构，通常不强调回路调节。</li>
+<li><strong>DCS</strong>：强调”一体化过程控制”，控制器、网络、操作站、组态数据库成套交付，以回路与全局数据库为中心。</li>
+<li><strong>HMI</strong>：只是人机界面，SCADA 和 DCS 都带，不构成独立系统类别。</li>
+</ul>
+<h3 id="5-4-Historian-vs-通用时序数据库"><a href="#5-4-Historian-vs-通用时序数据库" class="headerlink" title="5.4 Historian vs 通用时序数据库"></a>5.4 Historian vs 通用时序数据库</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>过程历史库（Historian）</th>
+<th>通用时序库（InfluxDB &#x2F; TimescaleDB 等）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>面向</td>
+<td>过程数据，Tag 有工程语义（单位、量程、采集周期）</td>
+<td>IT 指标、监控数据</td>
+</tr>
+<tr>
+<td>压缩</td>
+<td>专用压缩（旋转门等），压缩率高且保形</td>
+<td>通用压缩，需自行取舍精度</td>
+</tr>
+<tr>
+<td>集成</td>
+<td>与 SCADA&#x2F;DCS 深度集成，开箱采集</td>
+<td>需自建采集与语义层</td>
+</tr>
+<tr>
+<td>选型判据</td>
+<td>需要长期保形归档与工艺追溯 → Historian</td>
+<td>只需短期指标看板 → 通用时序库</td>
+</tr>
+</tbody></table>
+<h2 id="6-工程设计域：普渡模型的盲区"><a href="#6-工程设计域：普渡模型的盲区" class="headerlink" title="6. 工程设计域：普渡模型的盲区"></a>6. 工程设计域：普渡模型的盲区</h2><p>这一点必须单独说，否则会一直纠结”PLM 到底几层”。</p>
+<p><strong>普渡模型描述的是”运行时”（run-time），而 CAD &#x2F; CAE &#x2F; CAPP &#x2F; CAM 属于”构建期”（build-time）。</strong> 两者不在同一条轴上，硬套层级就会拧巴。</p>
+<p>实践中常见的映射（属于惯例，不是标准）：</p>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>常见位置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PLM</td>
+<td><strong>L4</strong></td>
+<td>与 ERP 同侧，管产品结构与变更</td>
+</tr>
+<tr>
+<td>CAD &#x2F; CAE</td>
+<td><strong>独立工程网段</strong>或 L3 工程师站</td>
+<td>数据量大、图形流量重，不宜与控制网混跑</td>
+</tr>
+<tr>
+<td>CAPP</td>
+<td>L3 与 L4 之间</td>
+<td>输出工艺路线 &#x2F; PBOM，横跨两侧</td>
+</tr>
+<tr>
+<td>CAM</td>
+<td>工程网段 → 通过 DMZ 下发 NC 程序到 L1&#x2F;L2</td>
+<td>程序下发是典型的跨域动作</td>
+</tr>
+</tbody></table>
+<p>三个交互点决定了它的位置：</p>
+<ol>
+<li>设计发布：EBOM → ERP（物料与成本）、→ MES（结构与版本）；</li>
+<li>工艺发布：工艺路线、PBOM&#x2F;MBOM、作业指导书 → MES；</li>
+<li>制造反馈：实际工时、缺陷、设备能力 → 回流 PLM&#x2F;CAPP 改进设计。</li>
+</ol>
+<blockquote>
+<p>所以”PLM 属于 L4”这句话对，但只在”数据管理”这个意义上对；PLM 里的 CAD 设计活动本身发生在工程域，不在生产网络里。</p>
+</blockquote>
+<h2 id="7-分层的三个真实用途"><a href="#7-分层的三个真实用途" class="headerlink" title="7. 分层的三个真实用途"></a>7. 分层的三个真实用途</h2><ol>
+<li><strong>安全分区</strong>：先用普渡模型把资产归层，再按 IEC 62443 划区定义管道——<strong>层是功能，区是风险</strong>，别把两者画等号。</li>
+<li><strong>数据流设计</strong>：只允许相邻层通信，跨层必须经 DMZ 落地。这条规则能挡掉 80% 的”IT 直连 PLC”事故。</li>
+<li><strong>责任与预算划分</strong>：L0–L2 归设备&#x2F;自动化，L3 归制造 IT，L4–L5 归集团 IT。买谁的、谁运维、谁背 SLA，按层切最不容易扯皮。</li>
+</ol>
+<h2 id="8-五个常见误用"><a href="#8-五个常见误用" class="headerlink" title="8. 五个常见误用"></a>8. 五个常见误用</h2><table>
+<thead>
+<tr>
+<th>误用</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把层级当安全区</td>
+<td>安全评估做在错误边界上</td>
+<td>层归功能，区按风险划</td>
+</tr>
+<tr>
+<td>跨层直连（L4 → L2）</td>
+<td>一台中毒 PC 可直达控制器</td>
+<td>所有跨域流量在 DMZ 终结</td>
+</tr>
+<tr>
+<td>把 DMZ 当”空气墙”</td>
+<td>以为隔离了就万事大吉</td>
+<td>DMZ 是<strong>受控通路</strong>，不是物理断开</td>
+</tr>
+<tr>
+<td>认为上云后分层失效</td>
+<td>云端直连 OT</td>
+<td>云端视作 L5 之外，仍需走廊与代理</td>
+</tr>
+<tr>
+<td>死抠层号</td>
+<td>无休止争论”SCADA 第几层”</td>
+<td>看职责与时间尺度，不看数字</td>
+</tr>
+</tbody></table>
+<h2 id="记忆锚点"><a href="#记忆锚点" class="headerlink" title="记忆锚点"></a>记忆锚点</h2><ul>
+<li><strong>层号看距离</strong>：离物理过程越近，层号越小，时间尺度越短。</li>
+<li><strong>三个模型各管一段</strong>：普渡管功能分层，ISA-95 管 L3–L4 接口，IEC 62443 管分区与管道。</li>
+<li><strong>DMZ 只做中介</strong>：所有跨域流量在此终结，不穿墙。</li>
+<li><strong>MES 管班次内，ERP 管班次外。</strong></li>
+<li><strong>PLM 管”应该是什么样”，MES 管”实际做成了什么样”。</strong></li>
+<li><strong>层 ≠ 区</strong>：层级按功能，分区按风险。</li>
+</ul>
+<h2 id="待确认"><a href="#待确认" class="headerlink" title="待确认"></a>待确认</h2><ul>
+<li>本笔记的厂商举例为常见代表，<strong>非市场排名</strong>，具体项目选型需按行业、规模与既有生态评估。</li>
+<li>各标准对 SCADA &#x2F; PLC 的层号归属存在分歧（见第 2 节），落实到图纸时应统一采用一套口径并注明来源。</li>
+<li>云 &#x2F; 边缘计算 &#x2F; IIoT 平台如何映射到 0–5 层，业界做法尚未收敛，暂未展开。</li>
+</ul>
+<h2 id="来源"><a href="#来源" class="headerlink" title="来源"></a>来源</h2><ul>
+<li>ISA《ISA-95 Standard: Enterprise-Control System Integration》：<a target="_blank" rel="noopener" href="https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard">https://www.isa.org/standards-and-publications/isa-standards/isa-95-standard</a></li>
+<li>NIST SP 800-82 Rev.3《Guide to Operational Technology (OT) Security》（采纳普渡模型作为分段参考）</li>
+<li>SANS《The Purdue Model - Introduction to ICS Security Part 2》：<a target="_blank" rel="noopener" href="https://www.sans.org/blog/introduction-to-ics-security-part-2">https://www.sans.org/blog/introduction-to-ics-security-part-2</a></li>
+<li>Tripwire《Revisiting the Relevance of the Industrial DMZ (iDMZ)》：<a target="_blank" rel="noopener" href="https://www.tripwire.com/state-of-security/revisiting-the-relevance-of-the-industrial-dmz-idmz">https://www.tripwire.com/state-of-security/revisiting-the-relevance-of-the-industrial-dmz-idmz</a></li>
+<li>Firevault《The Purdue Model: Everything You Need to Know》：<a target="_blank" rel="noopener" href="https://fire-vault.com/the-purdue-model-everything-you-need-to-know">https://fire-vault.com/the-purdue-model-everything-you-need-to-know</a></li>
+<li>TDL《ISA-95 Levels Explained: the 5-Level Model, MES and ERP》：<a target="_blank" rel="noopener" href="https://www.tdl-ia.com/insights/isa-95-levels-mom-activities-erp-mes-integration.html">https://www.tdl-ia.com/insights/isa-95-levels-mom-activities-erp-mes-integration.html</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/%E6%99%AE%E6%B8%A1%E6%A8%A1%E5%9E%8B/" rel="tag"># 普渡模型</a>
+              <a href="/hexoblog/tags/Purdue/" rel="tag"># Purdue</a>
+              <a href="/hexoblog/tags/ISA-95/" rel="tag"># ISA-95</a>
+              <a href="/hexoblog/tags/IEC62443/" rel="tag"># IEC62443</a>
+              <a href="/hexoblog/tags/OT/" rel="tag"># OT</a>
+              <a href="/hexoblog/tags/IT/" rel="tag"># IT</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261204132624.html" rel="prev" title="从跨行业系统对比到机械制造 PLM">
+      <i class="fa fa-chevron-left"></i> 从跨行业系统对比到机械制造 PLM
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261204161126.html" rel="next" title="2017年国民经济行业分类注释（GB/T 4754—2017）">
+      2017年国民经济行业分类注释（GB/T 4754—2017） <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E5%88%86%E5%B1%82"><span class="nav-number">1.</span> <span class="nav-text">1. 为什么需要分层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%85%88%E6%8A%8A%E4%B8%89%E4%B8%AA%E6%A8%A1%E5%9E%8B%E5%88%86%E6%B8%85"><span class="nav-number">2.</span> <span class="nav-text">2. 先把三个模型分清</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%85%A8%E6%99%AF%EF%BC%9A0%E2%80%935-%E5%B1%82-DMZ"><span class="nav-number">3.</span> <span class="nav-text">3. 全景：0–5 层 + DMZ</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E5%BC%A0%E8%A1%A8%E6%89%93%E5%B0%BD%E5%85%AD%E5%B1%82"><span class="nav-number">3.1.</span> <span class="nav-text">一张表打尽六层</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E9%80%90%E5%B1%82%E7%B3%BB%E7%BB%9F%E5%AF%B9%E6%AF%94"><span class="nav-number">4.</span> <span class="nav-text">4. 逐层系统对比</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-L0-%E7%8E%B0%E5%9C%BA%E8%AE%BE%E5%A4%87%EF%BC%9A%E4%B8%8D%E6%98%AF%E2%80%9D%E8%BD%AF%E4%BB%B6%E2%80%9D%EF%BC%8C%E4%BD%86%E5%86%B3%E5%AE%9A%E4%B8%8A%E5%B1%82%E4%B8%80%E5%88%87"><span class="nav-number">4.1.</span> <span class="nav-text">4.1 L0 现场设备：不是”软件”，但决定上层一切</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-L1-%E5%9F%BA%E6%9C%AC%E6%8E%A7%E5%88%B6%EF%BC%9APLC-vs-DCS-vs-SIS-vs-%E8%BF%90%E5%8A%A8%E6%8E%A7%E5%88%B6"><span class="nav-number">4.2.</span> <span class="nav-text">4.2 L1 基本控制：PLC vs DCS vs SIS vs 运动控制</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-L2-%E7%9B%91%E6%8E%A7%E5%B1%82%EF%BC%9ASCADA-vs-HMI-vs-DCS-%E6%93%8D%E4%BD%9C%E7%AB%99"><span class="nav-number">4.3.</span> <span class="nav-text">4.3 L2 监控层：SCADA vs HMI vs DCS 操作站</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-L3-%E5%88%B6%E9%80%A0%E8%BF%90%E8%90%A5%EF%BC%9A%E8%BF%99%E9%87%8C%E7%B3%BB%E7%BB%9F%E6%9C%80%E5%A4%9A%EF%BC%8C%E4%B9%9F%E6%9C%80%E5%AE%B9%E6%98%93%E4%B9%B0%E9%87%8D"><span class="nav-number">4.4.</span> <span class="nav-text">4.4 L3 制造运营：这里系统最多，也最容易买重</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-L3-5-%E5%B7%A5%E4%B8%9A-DMZ%EF%BC%9A%E4%BA%94%E7%A7%8D%E6%89%8B%E6%AE%B5%EF%BC%8C%E8%A7%A3%E5%86%B3%E4%BA%94%E7%A7%8D%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="nav-number">4.5.</span> <span class="nav-text">4.5 L3.5 工业 DMZ：五种手段，解决五种不同问题</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-L4-%E4%B8%9A%E5%8A%A1%E8%AE%A1%E5%88%92%EF%BC%9AERP-vs-PLM-vs-SCM-vs-CRM-x2F-SRM"><span class="nav-number">4.6.</span> <span class="nav-text">4.6 L4 业务计划：ERP vs PLM vs SCM vs CRM&#x2F;SRM</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-L5-%E4%BC%81%E4%B8%9A%E5%B1%82%EF%BC%9A%E4%B8%8D%E6%98%AF%E2%80%9D%E6%9B%B4%E5%A4%A7%E7%9A%84-ERP%E2%80%9D"><span class="nav-number">4.7.</span> <span class="nav-text">4.7 L5 企业层：不是”更大的 ERP”</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%9B%9B%E7%BB%84%E6%9C%80%E5%AE%B9%E6%98%93%E6%90%9E%E6%B7%B7%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="nav-number">5.</span> <span class="nav-text">5. 四组最容易搞混的边界</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-MES-vs-ERP%EF%BC%88ISA-95-%E7%9A%84%E7%AB%8B%E8%BA%AB%E4%B9%8B%E6%9C%AC%EF%BC%89"><span class="nav-number">5.1.</span> <span class="nav-text">5.1 MES vs ERP（ISA-95 的立身之本）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-PLM-x2F-PDM-vs-MES"><span class="nav-number">5.2.</span> <span class="nav-text">5.2 PLM &#x2F; PDM vs MES</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-SCADA-vs-DCS-vs-HMI"><span class="nav-number">5.3.</span> <span class="nav-text">5.3 SCADA vs DCS vs HMI</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-Historian-vs-%E9%80%9A%E7%94%A8%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="nav-number">5.4.</span> <span class="nav-text">5.4 Historian vs 通用时序数据库</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E5%B7%A5%E7%A8%8B%E8%AE%BE%E8%AE%A1%E5%9F%9F%EF%BC%9A%E6%99%AE%E6%B8%A1%E6%A8%A1%E5%9E%8B%E7%9A%84%E7%9B%B2%E5%8C%BA"><span class="nav-number">6.</span> <span class="nav-text">6. 工程设计域：普渡模型的盲区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E5%88%86%E5%B1%82%E7%9A%84%E4%B8%89%E4%B8%AA%E7%9C%9F%E5%AE%9E%E7%94%A8%E9%80%94"><span class="nav-number">7.</span> <span class="nav-text">7. 分层的三个真实用途</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E4%BA%94%E4%B8%AA%E5%B8%B8%E8%A7%81%E8%AF%AF%E7%94%A8"><span class="nav-number">8.</span> <span class="nav-text">8. 五个常见误用</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%AE%B0%E5%BF%86%E9%94%9A%E7%82%B9"><span class="nav-number">9.</span> <span class="nav-text">记忆锚点</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BE%85%E7%A1%AE%E8%AE%A4"><span class="nav-number">10.</span> <span class="nav-text">待确认</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9D%A5%E6%BA%90"><span class="nav-number">11.</span> <span class="nav-text">来源</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">109</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : '39dc24b86e509ce5a0a83fdbf7a87469',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

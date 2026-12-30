@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 5.4.2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/hexoblog/images/favicon-32x32.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/hexoblog/images/favicon-16x16.ico">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+
+<link rel="stylesheet" href="/hexoblog/css/main.css">
+
+
+<link rel="stylesheet" href="/hexoblog/lib/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"lixl.gitee.io","root":"/hexoblog/","scheme":"Gemini","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":true,"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="2026-11-21 随手记。起因是整理 D:\projects-overview.md，顺手把这两个月折腾的东西串了一遍，索性写点感受。  起因一开始只是想要个能随便折腾的地方。 云服务器到期前那几天，我在算账：一台 2C4G 的机器，一年几百块，跑 AdGuard、Nexus、镜像仓库、一个 LLM 网关，内存根本不够分。加配置，价格翻倍；不加，几个服务挤在一起互相拖。更难受的是，机器不在自">
+<meta property="og:type" content="article">
+<meta property="og:title" content="在家搭一套内网实验室，到底值不值">
+<meta property="og:url" content="https://lixl.gitee.io/hexoblog/20261121015557.html">
+<meta property="og:site_name" content="学无止境">
+<meta property="og:description" content="2026-11-21 随手记。起因是整理 D:\projects-overview.md，顺手把这两个月折腾的东西串了一遍，索性写点感受。  起因一开始只是想要个能随便折腾的地方。 云服务器到期前那几天，我在算账：一台 2C4G 的机器，一年几百块，跑 AdGuard、Nexus、镜像仓库、一个 LLM 网关，内存根本不够分。加配置，价格翻倍；不加，几个服务挤在一起互相拖。更难受的是，机器不在自">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-20T17:55:57.000Z">
+<meta property="article:modified_time" content="2026-11-20T17:57:53.604Z">
+<meta property="article:author" content="全部文章">
+<meta property="article:tag" content="运维">
+<meta property="article:tag" content="内网">
+<meta property="article:tag" content="虚拟机">
+<meta property="article:tag" content="随笔">
+<meta property="article:tag" content="复盘">
+<meta property="article:tag" content="实验室">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://lixl.gitee.io/hexoblog/20261121015557.html">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>在家搭一套内网实验室，到底值不值 | 学无止境</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/hexoblog/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">学无止境</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">STAY HUNGRY STAY FOOLISH</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/hexoblog/" rel="section"><i class="fa fa-fw fa-home"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/hexoblog/about/" rel="section"><i class="fa fa-fw fa-user"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+  <a href="https://github.com/lixl-site" class="github-corner" title="Follow me on GitHub" aria-label="Follow me on GitHub" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lixl.gitee.io/hexoblog/20261121015557.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/hexoblog/images/avatar.png">
+      <meta itemprop="name" content="全部文章">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="学无止境">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          在家搭一套内网实验室，到底值不值
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+              
+
+              <time title="创建时间：2026-11-21 01:55:57 / 修改时间：01:57:53" itemprop="dateCreated datePublished" datetime="2026-11-21T01:55:57+08:00">2026-11-21</time>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+        <blockquote>
+<p>2026-11-21 随手记。起因是整理 <code>D:\projects-overview.md</code>，顺手把这两个月折腾的东西串了一遍，索性写点感受。</p>
+</blockquote>
+<h2 id="起因"><a href="#起因" class="headerlink" title="起因"></a>起因</h2><p>一开始只是想要个能随便折腾的地方。</p>
+<p>云服务器到期前那几天，我在算账：一台 2C4G 的机器，一年几百块，跑 AdGuard、Nexus、镜像仓库、一个 LLM 网关，内存根本不够分。加配置，价格翻倍；不加，几个服务挤在一起互相拖。更难受的是，机器不在自己手里——想重装系统要提工单，想换 IP 要等审核，想试试「把内核参数改坏会怎样」这种事，在云上我是不敢的。</p>
+<p>后来想明白了：我需要的不是一台更好的服务器，而是一个<strong>允许我犯错的环境</strong>。</p>
+<h2 id="为什么是虚拟机"><a href="#为什么是虚拟机" class="headerlink" title="为什么是虚拟机"></a>为什么是虚拟机</h2><p>也考虑过树莓派和小主机。树莓派便宜、安静，但 4GB 内存跑 Nexus 加 registry 就顶天了，ARM 镜像还经常踩坑；小主机性能好，可我已经有台 Windows 台式机常开，再添一台纯属浪费。</p>
+<p>VMware Workstation 是现成的。链接克隆几秒钟出一台，快照一打，改坏了回滚。5 台 CentOS 7，每台 1C2G，加起来还没一台云主机贵，而且想删就删。</p>
+<p>唯一的代价是：宿主机得一直开着。不过它本来就一直开着。</p>
+<h2 id="搭了什么"><a href="#搭了什么" class="headerlink" title="搭了什么"></a>搭了什么</h2><p>现在这套东西大概是这样：</p>
+<ul>
+<li>5 台虚拟机，分别跑 DNS（AdGuard Home）、Nexus 私服、Docker 镜像仓库、New API 网关、nginx 博客；</li>
+<li>一个 PowerShell 仓库管它们的克隆、启停、快照、健康检查和开关机自启；</li>
+<li>一个 Python 仓库管路由器，把每台虚机的 MAC 绑到固定 IP；</li>
+<li>域名 <code>lixl.com</code> 全走内网解析，不出公网。</li>
+</ul>
+<p>细节在 <a href="/hexoblog/20261121010242.html" title="内网实验室搭建日志（VMware + 小米路由）">内网实验室搭建日志（VMware + 小米路由）</a> 里，这里不重复。</p>
+<h2 id="三个反直觉的收获"><a href="#三个反直觉的收获" class="headerlink" title="三个反直觉的收获"></a>三个反直觉的收获</h2><p><strong>第一，把 IP 的控制权交出去，反而更省心。</strong></p>
+<p>最初我是想在每台虚机里配静态 IP 的。后来改成「客机一律 DHCP，固定 IP 由路由器按 MAC 下发」，看起来多绕了一层，实际好处是：克隆出来的新虚机不用进系统改网卡，只要在路由器上加一条绑定。虚机彻底变成「无状态」的，坏了就删，重建一台，绑同一个 IP，服务照旧。</p>
+<p>代价是每次克隆都得记着去更新绑定，忘了就拿到一个随机 IP。所以后来干脆写了个脚本，<code>bind</code> 之前先校验 MAC、网段、冲突，绑完自动回读确认。</p>
+<p><strong>第二，运维的起点是一张表，不是一堆脚本。</strong></p>
+<p><code>inventory/vms.csv</code> 这个设计我挺喜欢。IP、规格、用途全在表里，脚本只读表。想加一台机器，改表；想改用途，改表。脚本一行不用动。</p>
+<p>以前我写运维脚本，总忍不住把「这台机器 IP 是 200」硬编码进去，一开始很爽，加到第五台就开始骂自己。台账这个东西，本质上是把「知识的唯一来源」从人脑和代码里挪出来，挪到一张能 diff 的表上。</p>
+<p><strong>第三，文档不是写给别人的，是写给三个月后的自己。</strong></p>
+<p>这次整理 <code>projects-overview.md</code> 的时候，我发现有些坑当时觉得「这么简单不可能忘」，结果真忘了。比如 <code>vmrun list</code> 按会话隔离这件事——SYSTEM 会话启动的虚机，桌面会话里就是看不见，我当时排查了快一个小时，现在要不是文档里写着，下次还得再花一小时。</p>
+<p>所以现在改完配置就顺手记一笔，哪怕写得粗糙。粗糙的记录也比漂亮的回忆靠谱。</p>
+<h2 id="账本"><a href="#账本" class="headerlink" title="账本"></a>账本</h2><p>诚实一点算笔账：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬件</td>
+<td>0（用现有台式机）</td>
+</tr>
+<tr>
+<td>软件</td>
+<td>0（VMware Workstation 已有授权）</td>
+</tr>
+<tr>
+<td>电费</td>
+<td>可以忽略，本来也常开</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>前后几个晚上，大部分花在排错和写脚本上</td>
+</tr>
+<tr>
+<td>心智负担</td>
+<td>有，机器多了要想着谁在跑、谁该打快照</td>
+</tr>
+</tbody></table>
+<p>最后一项才是真正的成本。5 台机器听起来不多，但每台都有自己的服务、日志、数据盘、密码。所以我才坚持「台账 + 健康检查 + 开机自启」这一套——不是为了炫技，是为了让「忘了它」这件事不至于变成事故。</p>
+<h2 id="还没解决的"><a href="#还没解决的" class="headerlink" title="还没解决的"></a>还没解决的</h2><p>不装完美。现在至少还有几件事挂着：</p>
+<ul>
+<li>Nexus 的数据还没从旧机器导过来；</li>
+<li>系统盘实际 500G，想重建成 20G，一直没动手；</li>
+<li>路由器的 DHCP DNS 还指着旧地址，5 台客机只能手动写死 <code>.200</code>；</li>
+<li>AdGuard 和 New API 的初始密码还没改。</li>
+</ul>
+<p>这些都在待办里躺着。不急，但也不会自己消失。</p>
+<h2 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h2><p>有人问过，家里搞这些有什么用，又不能变现。</p>
+<p>我的答案挺朴素的：它让我在真正遇到问题时，不至于第一次见。</p>
+<p>Nexus 的 blob 存储怎么迁、registry 的 GC 怎么跑、DNS 挂了全屋断网怎么兜底——这些知识在书上看十遍，不如自己弄坏一次。云上我不敢弄坏，这里我敢。</p>
+<p>一套能随便推倒重来的环境，本身就是一种奢侈品。</p>
+<h2 id="相关文章"><a href="#相关文章" class="headerlink" title="相关文章"></a>相关文章</h2><ul>
+<li><a href="/hexoblog/20261121010242.html" title="内网实验室搭建日志（VMware + 小米路由）">内网实验室搭建日志（VMware + 小米路由）</a>
+</li>
+<li><a href="/hexoblog/20261120220115.html" title="net.ipv4.ip_forward&#x3D;0 导致 docker 容器无法与外部通信">net.ipv4.ip_forward&#x3D;0 导致 docker 容器无法与外部通信</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/hexoblog/tags/%E8%BF%90%E7%BB%B4/" rel="tag"># 运维</a>
+              <a href="/hexoblog/tags/%E5%86%85%E7%BD%91/" rel="tag"># 内网</a>
+              <a href="/hexoblog/tags/%E8%99%9A%E6%8B%9F%E6%9C%BA/" rel="tag"># 虚拟机</a>
+              <a href="/hexoblog/tags/%E9%9A%8F%E7%AC%94/" rel="tag"># 随笔</a>
+              <a href="/hexoblog/tags/%E5%A4%8D%E7%9B%98/" rel="tag"># 复盘</a>
+              <a href="/hexoblog/tags/%E5%AE%9E%E9%AA%8C%E5%AE%A4/" rel="tag"># 实验室</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261121010242.html" rel="prev" title="内网实验室搭建日志（VMware + 小米路由）">
+      <i class="fa fa-chevron-left"></i> 内网实验室搭建日志（VMware + 小米路由）
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261202154634.html" rel="next" title="PDM 业务学习：BOM 整理日志">
+      PDM 业务学习：BOM 整理日志 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+    <div class="comments" id="gitalk-container"></div>
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%B5%B7%E5%9B%A0"><span class="nav-number">1.</span> <span class="nav-text">起因</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E8%99%9A%E6%8B%9F%E6%9C%BA"><span class="nav-number">2.</span> <span class="nav-text">为什么是虚拟机</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%90%AD%E4%BA%86%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">搭了什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E4%B8%AA%E5%8F%8D%E7%9B%B4%E8%A7%89%E7%9A%84%E6%94%B6%E8%8E%B7"><span class="nav-number">4.</span> <span class="nav-text">三个反直觉的收获</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%B4%A6%E6%9C%AC"><span class="nav-number">5.</span> <span class="nav-text">账本</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%BF%98%E6%B2%A1%E8%A7%A3%E5%86%B3%E7%9A%84"><span class="nav-number">6.</span> <span class="nav-text">还没解决的</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%80%E5%90%8E"><span class="nav-number">7.</span> <span class="nav-text">最后</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9B%B8%E5%85%B3%E6%96%87%E7%AB%A0"><span class="nav-number">8.</span> <span class="nav-text">相关文章</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="全部文章"
+      src="/hexoblog/images/avatar.png">
+  <p class="site-author-name" itemprop="name">全部文章</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/hexoblog/./archives/">
+        
+          <span class="site-state-item-count">109</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/hexoblog/tags/">
+          
+        <span class="site-state-item-count">107</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://gitee.com/lixl" title="GitHub → https:&#x2F;&#x2F;gitee.com&#x2F;lixl" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+      </span>
+  </div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">lixl-site</span>
+</div>
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/hexoblog/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/fancyapps/fancybox@3/dist/jquery.fancybox.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.min.js"></script>
+  <script src="/hexoblog/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/hexoblog/js/utils.js"></script>
+
+<script src="/hexoblog/js/motion.js"></script>
+
+
+<script src="/hexoblog/js/schemes/pisces.js"></script>
+
+
+<script src="/hexoblog/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/hexoblog/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+<script>
+document.querySelectorAll('.pdfobject-container').forEach(element => {
+  let url = element.dataset.target;
+  let pdfOpenParams = {
+    navpanes : 0,
+    toolbar  : 0,
+    statusbar: 0,
+    pagemode : 'thumbs',
+    view     : 'FitH'
+  };
+  let pdfOpenFragment = '#' + Object.entries(pdfOpenParams).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+  let fullURL = `/hexoblog/lib/pdf/web/viewer.html?file=${encodeURIComponent(url)}${pdfOpenFragment}`;
+
+  if (NexT.utils.supportsPDFs()) {
+    element.innerHTML = `<embed class="pdfobject" src="${url + pdfOpenFragment}" type="application/pdf" style="height: ${element.dataset.height};">`;
+  } else {
+    element.innerHTML = `<iframe src="${fullURL}" style="height: ${element.dataset.height};" frameborder="0"></iframe>`;
+  }
+});
+</script>
+
+
+<script>
+if (document.querySelectorAll('pre.mermaid').length) {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/mermaid@8/dist/mermaid.min.js', () => {
+    mermaid.initialize({
+      theme    : 'forest',
+      logLevel : 3,
+      flowchart: { curve     : 'linear' },
+      gantt    : { axisFormat: '%m/%d/%Y' },
+      sequence : { actorMargin: 50 }
+    });
+  }, window.mermaid);
+}
+</script>
+
+
+  
+
+  
+
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.css">
+
+<script>
+NexT.utils.loadComments(document.querySelector('#gitalk-container'), () => {
+  NexT.utils.getScript('//cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js', () => {
+    var gitalk = new Gitalk({
+      clientID    : 'b6cea732dbf2ca167181',
+      clientSecret: 'b1da71c5f8e153cd0b45867373233d89cba7955a',
+      repo        : 'blogtalk',
+      owner       : 'lixl-site',
+      admin       : ['lixl-site'],
+      id          : '479e1ddf182c4f8e666819a3cdd0fa2e',
+        language: 'zh-CN',
+      distractionFreeMode: true
+    });
+    gitalk.render('gitalk-container');
+  }, window.Gitalk);
+});
+</script>
+
+</body>
+</html>

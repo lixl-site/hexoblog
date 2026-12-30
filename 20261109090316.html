@@ -132,12 +132,12 @@
   </li>
         <li class="menu-item menu-item-tags">
 
-    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">35</span></a>
+    <a href="/hexoblog/tags/" rel="section"><i class="fa fa-fw fa-tags"></i>标签<span class="badge">107</span></a>
 
   </li>
         <li class="menu-item menu-item-archives">
 
-    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">93</span></a>
+    <a href="/hexoblog/./archives/" rel="section"><i class="fa fa-fw fa-archive"></i>归档<span class="badge">109</span></a>
 
   </li>
       <li class="menu-item menu-item-search">
@@ -468,7 +468,7 @@
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://gitee.com/lixl/sse-progress-demo.git</span><br><span class="line"><span class="built_in">cd</span> sse-progress-demo</span><br><span class="line">mvn spring-boot:run</span><br></pre></td></tr></table></figure>
 
 <p>浏览器打开 <code>http://localhost:9090/</code>，点「开始任务」，就能看到进度条和实时日志。也可以用 <code>curl</code> 直接观察原始事件流：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -N http://localhost:9090/api/tasks/&lt;taskId&gt;/events</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl <span class="attr">-N</span> http://localhost:9090/api/tasks/&lt;taskId&gt;/events</span><br></pre></td></tr></table></figure>
 
 <p><code>-N</code> 关闭 curl 自己的缓冲，预期能看到连续的 <code>event:</code> &#x2F; <code>id:</code> &#x2F; <code>data:</code> 块，以及每 15 秒一条 <code>heartbeat</code>。</p>
 <p>几个值得实测的场景：</p>
@@ -537,7 +537,10 @@
     <a href="/hexoblog/20261015152853.html" rel="prev" title="JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这">
       <i class="fa fa-chevron-left"></i> JDK 自带命令大全：运行、编译、打包、诊断、性能分析全在这
     </a></div>
-      <div class="post-nav-item"></div>
+      <div class="post-nav-item">
+    <a href="/hexoblog/20261116184931.html" rel="next" title="Spring Boot 应用 Docker 部署规范（含日志）">
+      Spring Boot 应用 Docker 部署规范（含日志） <i class="fa fa-chevron-right"></i>
+    </a></div>
     </div>
       </footer>
     
@@ -613,14 +616,14 @@
       <div class="site-state-item site-state-posts">
           <a href="/hexoblog/./archives/">
         
-          <span class="site-state-item-count">93</span>
+          <span class="site-state-item-count">109</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
       <div class="site-state-item site-state-tags">
             <a href="/hexoblog/tags/">
           
-        <span class="site-state-item-count">35</span>
+        <span class="site-state-item-count">107</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
